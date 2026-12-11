@@ -841,6 +841,664 @@
             <button class="job-btn" onclick="selectJob('sales')">💼 金融Sales<small>$18k/月</small></button>
             <button class="job-btn" onclick="selectJob('security')">👮 保安<small>$14k/月</small></button>
             <button class="job-btn" onclick="selectJob('cleaner')">🧹 清潔姐姐<small>$13k/月</small></button>
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>社畜人生 3D：終極地獄版</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;700;900&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+
+    html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #070a13;
+        font-family: 'Noto Sans HK', sans-serif;
+        color: #f4f7ff;
+    }
+
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: radial-gradient(circle at top, #1b2848 0%, #070a13 72%);
+    }
+
+    #game-container {
+        width: 100%;
+        max-width: 480px;
+        height: 100dvh;
+        background: #0c1020;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 0 55px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+
+    /* 頂部列 */
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 7px 10px;
+        background: rgba(11, 16, 32, 0.94);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 25;
+        flex-shrink: 0;
+        backdrop-filter: blur(10px);
+    }
+
+    .back-btn, .voice-btn, .reset-btn {
+        background: rgba(255, 255, 255, 0.08);
+        color: #eef3ff;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.18s ease;
+    }
+    .back-btn:hover, .voice-btn:hover, .reset-btn:hover {
+        background: rgba(255, 255, 255, 0.16);
+        border-color: rgba(255, 212, 59, 0.7);
+    }
+    .top-right-btns { display: flex; gap: 6px; }
+
+    /* 狀態 HUD */
+    #hud {
+        background: rgba(13, 19, 38, 0.95);
+        padding: 8px 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 10px;
+        font-size: 12.5px;
+        z-index: 20;
+        flex-shrink: 0;
+    }
+
+    .stat-item { display: flex; align-items: center; gap: 6px; }
+    .stat-label { width: 24px; text-align: center; font-size: 12px; font-weight: 700; color: #dbe4ff; }
+    .stat-bar {
+        flex: 1;
+        height: 16px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 999px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+    }
+    .stat-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+    .fill-money { background: linear-gradient(90deg, #f59f00, #ffd43b); }
+    .fill-energy { background: linear-gradient(90deg, #2f9e44, #69db7c); }
+    .fill-mood { background: linear-gradient(90deg, #1971c2, #74c0fc); }
+    .fill-stress { background: linear-gradient(90deg, #e03131, #ff8787); }
+    .fill-health { background: linear-gradient(90deg, #c2255c, #faa2c1); }
+
+    .stat-val {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10.5px;
+        font-weight: 900;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        color: #fff;
+    }
+
+    #status-display {
+        grid-column: span 2;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: #ffd43b;
+        margin-top: 2px;
+        padding-top: 5px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.14);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    @keyframes flashWarning {
+        0%, 100% { filter: brightness(1); }
+        50% { filter: brightness(1.55); box-shadow: 0 0 10px #ff6b6b; }
+    }
+    .warning-flash { animation: flashWarning 0.8s infinite; }
+
+    /* 3D 立體場景區（整合生成背景圖與時段濾鏡） */
+    #scene {
+        flex: 1;
+        min-height: 215px;
+        position: relative;
+        overflow: hidden;
+        background: #131b2e url('bg-office.jpg') center/cover no-repeat;
+        transition: filter 0.6s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+    #scene::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        transition: background 0.6s ease;
+        z-index: 1;
+    }
+    .bg-morning::before { background: linear-gradient(180deg, rgba(56, 189, 248, 0.22) 0%, rgba(15, 23, 42, 0.25) 100%); }
+    .bg-noon::before { background: linear-gradient(180deg, rgba(253, 224, 71, 0.14) 0%, rgba(15, 23, 42, 0.2) 100%); }
+    .bg-night::before { background: linear-gradient(180deg, rgba(7, 11, 24, 0.35) 0%, rgba(10, 15, 29, 0.45) 100%); }
+    .bg-boss::before { background: linear-gradient(180deg, rgba(245, 159, 0, 0.22) 0%, rgba(23, 16, 8, 0.4) 100%); }
+    .bg-luxury::before { background: linear-gradient(180deg, rgba(168, 85, 247, 0.24) 0%, rgba(13, 12, 28, 0.4) 100%); }
+
+    /* 社畜與老細走動舞台 */
+    #character-stage {
+        position: relative;
+        z-index: 6;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .roaming-actor {
+        position: absolute;
+        bottom: 14px;
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        z-index: 7;
+        will-change: transform;
+    }
+
+    .actor-bubble {
+        font-size: 10px;
+        font-weight: 900;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(12, 18, 36, 0.92);
+        border: 1.5px solid rgba(255, 212, 59, 0.65);
+        color: #ffe066;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+    }
+    .actor-bubble.alert {
+        border-color: #ff6b6b;
+        color: #ffa8a8;
+    }
+
+    /* 3D Q版角色立繪容器與動態 */
+    .sprite-wrap {
+        width: 82px;
+        height: 92px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        transform-origin: bottom center;
+        filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.65));
+    }
+    .sprite-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 0.15s ease;
+    }
+
+    .sprite-wrap.walking { animation: chibiWalk 0.42s ease-in-out infinite; }
+    .sprite-wrap.working { animation: chibiWork 0.28s ease-in-out infinite; }
+    .sprite-wrap.slacking { transform: rotate(8deg) translateY(3px); }
+    .sprite-wrap.sleeping { transform: rotate(24deg) translateY(10px); opacity: 0.85; }
+
+    @keyframes chibiWalk {
+        0%, 100% { transform: translateY(0) rotate(-3deg); }
+        50% { transform: translateY(-5px) rotate(3deg); }
+    }
+    @keyframes chibiWork {
+        0%, 100% { transform: translateY(0) scaleY(1); }
+        50% { transform: translateY(-3px) scaleY(0.96); }
+    }
+
+    .actor-tag {
+        font-size: 10px;
+        font-weight: 900;
+        color: #f8fafc;
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid rgba(255,255,255,0.2);
+        padding: 2px 8px;
+        border-radius: 999px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    /* 老闆員工走動辦公區 */
+    #office-view {
+        display: none;
+        position: relative;
+        z-index: 7;
+        padding: 8px 10px;
+        height: 100%;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    #office-view.active { display: flex; }
+    .office-title {
+        font-size: 12px;
+        font-weight: 900;
+        color: #ffd43b;
+        background: rgba(10, 15, 30, 0.82);
+        padding: 4px 10px;
+        border-radius: 999px;
+        align-self: center;
+        text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+        z-index: 4;
+    }
+
+    .office-floor-stage {
+        position: relative;
+        flex: 1;
+        margin-top: 6px;
+        border-radius: 12px;
+        background: rgba(10, 15, 30, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        overflow: hidden;
+    }
+
+    .roaming-staff {
+        position: absolute;
+        bottom: 8px;
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        cursor: pointer;
+        z-index: 8;
+    }
+    .roaming-staff .sprite-wrap { width: 68px; height: 76px; }
+    .roaming-staff.slacking .actor-tag {
+        border-color: #ff6b6b;
+        background: rgba(185, 28, 28, 0.92);
+        color: #fff;
+    }
+
+    /* 面試對話框 */
+    #dialogue-box {
+        display: none;
+        position: relative;
+        z-index: 12;
+        margin: 10px;
+        padding: 12px;
+        background: rgba(11, 16, 32, 0.95);
+        border: 1px solid rgba(255, 212, 59, 0.45);
+        border-radius: 14px;
+        flex-direction: column;
+        gap: 8px;
+        backdrop-filter: blur(10px);
+    }
+    #speaker-name { font-size: 12px; font-weight: 900; color: #ffd43b; }
+    #dialogue-text { font-size: 13.5px; line-height: 1.5; color: #fff; }
+    #choices { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+    .choice-btn {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #fff;
+        padding: 8px 10px;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .choice-btn:hover { background: rgba(255, 212, 59, 0.18); border-color: #ffd43b; }
+
+    /* 彈窗系統 */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(4, 7, 15, 0.82);
+        z-index: 100;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+        backdrop-filter: blur(6px);
+    }
+    .modal-box {
+        width: 100%;
+        max-width: 420px;
+        max-height: 86dvh;
+        overflow-y: auto;
+        background: linear-gradient(165deg, #151d36 0%, #0d1224 100%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 16px;
+        padding: 18px 16px;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+    .modal-box h2 { font-size: 19px; font-weight: 900; margin-bottom: 8px; color: #ffd43b; }
+    .modal-box p { font-size: 12.5px; color: #c9d4ec; line-height: 1.55; margin-bottom: 12px; }
+
+    .modal-btn {
+        width: 100%;
+        padding: 11px 14px;
+        margin-bottom: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 11px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #fff;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        transition: all 0.16s ease;
+    }
+    .modal-btn small { font-size: 10.5px; font-weight: 400; opacity: 0.88; }
+    .modal-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .modal-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .modal-btn.primary { background: linear-gradient(145deg, #339af0, #1c7ed6); }
+    .modal-btn.warning { background: linear-gradient(145deg, #f59f00, #d9480f); }
+    .modal-btn.danger { background: linear-gradient(145deg, #ff6b6b, #c92a2a); }
+    .modal-btn.casino { background: linear-gradient(145deg, #f06595, #a61e4d); }
+    .modal-btn.boss { background: linear-gradient(145deg, #ffe066, #f08c00); color: #121524; }
+
+    .staff-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 8px 10px;
+        margin-bottom: 7px;
+    }
+    .staff-info { display: flex; flex-direction: column; text-align: left; font-size: 12px; }
+    .staff-info small { font-size: 10.5px; color: #b8c4e0; margin-top: 2px; }
+
+    .bet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .bet-btn {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #fff;
+        padding: 11px 8px;
+        border-radius: 11px;
+        font-weight: 700;
+        font-size: 12.5px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+    .bet-btn:hover { background: rgba(255, 212, 59, 0.16); border-color: #ffd43b; }
+    .bet-btn:active { transform: scale(0.96); background: #f59f00; color: #111; }
+
+    .job-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px; }
+    .job-btn {
+        background: linear-gradient(145deg, rgba(51, 154, 240, 0.18), rgba(28, 126, 214, 0.12));
+        border: 1px solid rgba(77, 171, 247, 0.45);
+        color: #fff;
+        padding: 9px 6px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 11.5px;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.18s ease;
+    }
+    .job-btn:hover { border-color: #ffd43b; transform: translateY(-1px); }
+    .job-btn small { display: block; font-size: 9.5px; font-weight: 400; margin-top: 2px; color: #ffd43b; }
+
+    /* 底部操作區 */
+    #actions {
+        background: rgba(10, 14, 28, 0.94);
+        padding: 8px 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        z-index: 10;
+        max-height: 42vh;
+        overflow-y: auto;
+        flex-shrink: 0;
+        padding-bottom: calc(8px + env(safe-area-inset-bottom));
+        -webkit-overflow-scrolling: touch;
+        backdrop-filter: blur(12px);
+    }
+    .action-btn {
+        background: linear-gradient(145deg, #339af0, #1c7ed6);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 11px;
+        padding: 10px 6px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 48px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        transition: all 0.16s ease;
+    }
+    .action-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .action-btn:active { transform: translateY(2px); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+    .action-btn.work { background: linear-gradient(145deg, #ff922b, #d9480f); }
+    .action-btn.rest { background: linear-gradient(145deg, #40c057, #2b8a3e); }
+    .action-btn.buy { background: linear-gradient(145deg, #9775fa, #6741d9); }
+    .action-btn.casino { background: linear-gradient(145deg, #f06595, #a61e4d); }
+    .action-btn.boss { background: linear-gradient(145deg, #ffe066, #f08c00); color: #121524; }
+    .action-btn small { font-size: 9.5px; font-weight: 400; opacity: 0.9; }
+
+    /* Toast */
+    #toast {
+        position: absolute;
+        top: 14%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(13, 18, 36, 0.95);
+        border: 1.5px solid #ffd43b;
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-weight: 700;
+        z-index: 200;
+        opacity: 0;
+        transition: opacity 0.28s ease;
+        pointer-events: none;
+        text-align: center;
+        color: #ffe066;
+        font-size: 12.5px;
+        max-width: 90%;
+        word-wrap: break-word;
+        white-space: normal;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 16px rgba(255, 212, 59, 0.25);
+    }
+
+    /* 事件畫面與結算 */
+    .event-screen { position: fixed; inset: 0; z-index: 150; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; backdrop-filter: blur(12px); }
+    .event-screen h1 { font-size: 34px; margin-bottom: 16px; font-weight: 900; text-shadow: 0 0 24px currentColor; }
+    .event-icon { font-size: 92px; margin-bottom: 16px; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    @keyframes popIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+    #wedding-screen { background: rgba(240, 101, 149, 0.92); }
+    #wedding-screen h1 { color: #fff; }
+    #baby-screen { background: rgba(116, 192, 252, 0.92); }
+    #baby-screen h1 { color: #121524; text-shadow: 0 0 20px rgba(255,255,255,0.8); }
+    .confetti { position: fixed; font-size: 24px; animation: fall 2.2s linear infinite; top: -50px; pointer-events: none; z-index: 155; }
+    @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+    #family-interact-screen { background: rgba(20, 28, 48, 0.96); z-index: 160; }
+    #family-interact-screen h1 { color: #ffd43b; font-size: 24px; margin-bottom: 10px; }
+    .interact-avatar { font-size: 76px; margin-bottom: 10px; animation: float 2.2s infinite ease-in-out; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+    #slacking-caught-modal .modal-box { border-color: #ff6b6b; border-width: 2px; }
+    #slacking-excuse-input {
+        width: 100%;
+        height: 96px;
+        background: rgba(8, 11, 22, 0.92);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        padding: 10px;
+        font-family: 'Noto Sans HK', sans-serif;
+        font-size: 13px;
+        resize: none;
+        margin-bottom: 10px;
+        outline: none;
+        user-select: text;
+        -webkit-user-select: text;
+    }
+    #slacking-excuse-input:focus { border-color: #ffd43b; }
+    .excuse-tip { font-size: 11px; color: #b8c2dc; text-align: left; margin-bottom: 10px; line-height: 1.5; }
+    #boss-verdict { display: none; font-size: 13px; padding: 10px; border-radius: 10px; margin-bottom: 10px; line-height: 1.6; text-align: left; }
+    #boss-verdict.success { background: rgba(64, 192, 87, 0.18); border: 1.5px solid #51cf66; color: #8ce99a; }
+    #boss-verdict.fail { background: rgba(255, 107, 107, 0.18); border: 1.5px solid #ff6b6b; color: #ffa8a8; }
+
+    #stock-chart {
+        width: 100%;
+        height: 104px;
+        background: rgba(8, 11, 22, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 6px;
+        gap: 3px;
+    }
+    .stock-bar { flex: 1; background: linear-gradient(180deg, #ff8787, #e03131); border-radius: 3px 3px 0 0; transition: height 0.3s; }
+    .stock-bar.up { background: linear-gradient(180deg, #69db7c, #2f9e44); }
+
+    #end-screen { position: fixed; inset: 0; background: rgba(6, 9, 18, 0.97); z-index: 220; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; backdrop-filter: blur(10px); }
+    #end-screen h1 { color: #ffd43b; font-size: 32px; margin-bottom: 14px; font-weight: 900; }
+    #end-screen p { font-size: 14px; line-height: 1.8; margin-bottom: 24px; color: #d0d9f0; }
+    #end-screen button { padding: 12px 30px; background: linear-gradient(135deg, #ffe066, #f59f00); color: #121524; border: none; border-radius: 12px; font-size: 15px; font-weight: 900; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="toast"></div>
+
+    <div class="top-bar">
+        <a href="../" class="back-btn">⬅ 返回大廳</a>
+        <div class="top-right-btns">
+            <div class="voice-btn" id="voice-toggle" onclick="toggleVoice()">🔊 粵語</div>
+            <div class="reset-btn" onclick="resetGame()">🗑️ 重玩</div>
+        </div>
+    </div>
+
+    <div id="hud">
+        <div class="stat-item"><span class="stat-label">💰錢</span><div class="stat-bar"><div class="stat-fill fill-money" id="bar-money" style="width: 5%;"></div><span class="stat-val" id="val-money">$10,000</span></div></div>
+        <div class="stat-item"><span class="stat-label">🔋體</span><div class="stat-bar"><div class="stat-fill fill-energy" id="bar-energy" style="width: 100%;"></div><span class="stat-val" id="val-energy">100</span></div></div>
+        <div class="stat-item"><span class="stat-label">😊情</span><div class="stat-bar"><div class="stat-fill fill-mood" id="bar-mood" style="width: 80%;"></div><span class="stat-val" id="val-mood">80</span></div></div>
+        <div class="stat-item"><span class="stat-label">🤯壓</span><div class="stat-bar"><div class="stat-fill fill-stress" id="bar-stress" style="width: 10%;"></div><span class="stat-val" id="val-stress">10</span></div></div>
+        <div class="stat-item"><span class="stat-label">❤️健</span><div class="stat-bar"><div class="stat-fill fill-health" id="bar-health" style="width: 100%;"></div><span class="stat-val" id="val-health">100</span></div></div>
+        <div id="status-display">🎂 22歲 | 第1天 ☀️ 早晨 | 💼 求職中</div>
+    </div>
+
+    <div id="scene" class="bg-morning">
+        <div id="character-stage">
+            <div class="roaming-actor" id="player-actor">
+                <div class="actor-bubble" id="player-bubble">開工大吉</div>
+                <div class="sprite-wrap walking" id="player-fig">
+                    <img id="player-sprite" class="sprite-img" src="char-male.png" alt="社畜主角">
+                </div>
+                <div class="actor-tag" id="player-tag">社畜主角</div>
+            </div>
+
+            <div class="roaming-actor" id="boss-actor">
+                <div class="actor-bubble" id="boss-bubble">巡視緊你</div>
+                <div class="sprite-wrap walking" id="boss-fig">
+                    <img id="boss-sprite" class="sprite-img" src="char-boss.png" alt="老細">
+                </div>
+                <div class="actor-tag" id="boss-tag">老細 / HR</div>
+            </div>
+        </div>
+
+        <div id="office-view">
+            <div class="office-title">🏢 社畜無限公司 · 員工走動巡視區（點摸魚員工捉包！）</div>
+            <div class="office-floor-stage" id="office-floor-stage"></div>
+        </div>
+
+        <div id="dialogue-box">
+            <div id="speaker-name">面試官</div>
+            <div id="dialogue-text"></div>
+            <div id="choices"></div>
+        </div>
+    </div>
+
+    <div id="actions"></div>
+</div>
+
+<!-- 各種事件與彈窗 -->
+<div id="wedding-screen" class="event-screen">
+    <div class="event-icon">👰‍♀️🤵‍♂️</div>
+    <h1>💒 恭喜晒！</h1>
+    <p style="color:#fff; font-size:18px; font-weight:bold; margin-bottom:20px;">你成功結婚啦！展開人生新一頁！</p>
+    <button class="modal-btn boss" style="max-width:200px; text-align:center;" onclick="closeEventScreen('wedding-screen')">繼續</button>
+</div>
+
+<div id="baby-gender-screen" class="event-screen" style="background: rgba(135, 206, 235, 0.95);">
+    <h1 style="color:#1e1e2f;">👶 BB 出世啦！</h1>
+    <p style="color:#1e1e2f; font-size:18px; font-weight:bold; margin-bottom:20px;">你生咗個男仔定女仔？</p>
+    <div style="display:flex; gap:20px;">
+        <button class="modal-btn primary" style="background:#3498db; text-align:center; font-size:24px; padding:20px; border-radius:20px;" onclick="setBabyGender('boy')">👦 男仔</button>
+        <button class="modal-btn casino" style="text-align:center; font-size:24px; padding:20px; border-radius:20px;" onclick="setBabyGender('girl')">👧 女仔</button>
+    </div>
+</div>
+
+<div id="baby-screen" class="event-screen">
+    <div class="event-icon">👶🍼</div>
+    <h1>👶 BB 出世啦！</h1>
+    <p style="color:#1e1e2f; font-size:18px; font-weight:bold; margin-bottom:20px;">恭喜你組織咗一個完整嘅家庭！</p>
+    <button class="modal-btn primary" style="max-width:200px; text-align:center;" onclick="closeEventScreen('baby-screen')">繼續</button>
+</div>
+
+<div id="divorce-screen" class="event-screen" style="background: rgba(65, 68, 82, 0.96);">
+    <div class="event-icon">💔</div>
+    <h1 style="color:#ff8787;">離婚收場</h1>
+    <p style="color:#fff; font-size:18px; font-weight:bold; margin-bottom:14px;">因為長期爭執同壓力，另一半決定離開你...</p>
+    <p style="color:#ced6ec; font-size:14px; margin-bottom:20px;">你被分走了一半財產！</p>
+    <button class="modal-btn danger" style="max-width:200px; text-align:center;" onclick="closeDivorceScreen()">繼續做社畜</button>
+</div>
+
+<div id="family-interact-screen" class="event-screen">
+    <div class="interact-avatar" id="family-interact-avatar">👨‍👩‍👦</div>
+    <h1 id="family-interact-title">家庭小劇場</h1>
+    <p id="family-interact-text" style="color:#fff; font-size:16px; margin-bottom:20px; padding:0 20px; line-height:1.6;"></p>
+    <div id="family-interact-options" style="width:100%; max-width:300px;"></div>
+</div>
+
+<div id="gender-modal" class="modal-overlay" style="display: flex;">
+    <div class="modal-box" style="border-color: rgba(0, 210, 211, 0.78);">
+        <h2 style="color: #5ef2f3;">👤 選擇性別</h2>
+        <p>你想以咩身份開始你嘅社畜人生？</p>
+        <button class="modal-btn primary" onclick="selectGender('male')">👨 男社畜<small>短頭髮、藍色恤衫、紅色領帶</small></button>
+        <button class="modal-btn casino" onclick="selectGender('female')">👩 女社畜<small>長頭髮、粉紫套裝</small></button>
+    </div>
+</div>
+
+<div id="job-modal" class="modal-overlay">
+    <div class="modal-box" style="border-color: rgba(0, 210, 211, 0.78);">
+        <h2 style="color: #5ef2f3;">🏢 求職中心</h2>
+        <p>請選擇你想從事的工種：</p>
+        <div class="job-grid">
+            <button class="job-btn" onclick="selectJob('clerk')">📁 文員<small>$15k/月</small></button>
+            <button class="job-btn" onclick="selectJob('it')">💻 IT狗<small>$25k/月</small></button>
+            <button class="job-btn" onclick="selectJob('sales')">💼 金融Sales<small>$18k/月</small></button>
+            <button class="job-btn" onclick="selectJob('security')">👮 保安<small>$14k/月</small></button>
             <button class="job-btn" onclick="selectJob('delivery')">🛵 外賣仔<small>$16k/月</small></button>
             <button class="job-btn" onclick="selectJob('driver')">🚕 的士司機<small>$18k/月</small></button>
             <button class="job-btn" onclick="selectJob('chef')">🍳 廚房佬<small>$20k/月</small></button>
@@ -949,7 +1607,7 @@
         <h2 style="color:#ff8787;">🚨 摸魚被老細當場捉包！</h2>
         <p>老細行咗埋嚟，黑住塊面望實你個 Mon！快啲作個藉口拆掂佢！</p>
         <div id="boss-verdict"></div>
-        <textarea id="slacking-excuse-input" placeholder="例如：老細，我啱啱喺度幫緊你測試系統穩定性，顺便查緊競品數據..."></textarea>
+        <textarea id="slacking-excuse-input" placeholder="例如：老細，我啱啱喺度幫緊你測試系統穩定性，順便查緊競品數據..."></textarea>
         <div class="excuse-tip">💡 提示：提到報表、數據、客戶、系統、優化或進度會較易過關；太敷衍會被扣人工或扣心情。</div>
         <button class="modal-btn warning" onclick="submitExcuse()">🗣️ 呈上藉口</button>
         <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('slacking-caught-modal')">認命挨鬧</button>
@@ -988,12 +1646,12 @@ const SIDE_HUSTLES = [
 ];
 
 const HIRE_POOL = [
-    { name: '阿明', role: '初級文員', cost: 30000, salary: 4000, output: 7500, color: '#4dabf7', female: false },
-    { name: '阿儀', role: '數碼行銷', cost: 60000, salary: 7000, output: 13000, color: '#f783ac', female: true },
-    { name: '阿強', role: '全端工程師', cost: 120000, salary: 13000, output: 25000, color: '#69db7c', female: false }
+    { name: '阿明', role: '初級文員', cost: 30000, salary: 4000, output: 7500, female: false },
+    { name: '阿儀', role: '數碼行銷', cost: 60000, salary: 7000, output: 13000, female: true },
+    { name: '阿強', role: '全端工程師', cost: 120000, salary: 13000, output: 25000, female: false }
 ];
 
-const SAVE_KEY = 'shachiku_3d_hell_v2';
+const SAVE_KEY = 'shachiku_3d_hell_v3';
 const TIMES_OF_DAY = ['☀️ 早晨', '🌤️ 午間', '🌙 夜晚'];
 
 function createDefaultState() {
@@ -1033,7 +1691,6 @@ function createDefaultState() {
 
 let state = createDefaultState();
 
-/* 走動角色動態狀態 */
 const roamActors = {
     player: { x: 88, targetX: 88, dir: 1, speed: 0.75 },
     boss: { x: 260, targetX: 260, dir: -1, speed: 0.9 }
@@ -1047,7 +1704,10 @@ function saveGame() {
 function loadGame() {
     try {
         const raw = localStorage.getItem(SAVE_KEY);
-        if (raw) state = Object.assign(createDefaultState(), JSON.parse(raw));
+        if (raw) {
+            state = Object.assign(createDefaultState(), JSON.parse(raw));
+            document.getElementById('gender-modal').style.display = 'none';
+        }
     } catch (e) {}
 }
 
@@ -1081,15 +1741,14 @@ function resetGame() {
     localStorage.removeItem(SAVE_KEY);
     state = createDefaultState();
     staffWalkers.length = 0;
+    updateCharacterVisuals();
     updateUI();
     renderActions();
     document.getElementById('end-screen').style.display = 'none';
     document.getElementById('gender-modal').style.display = 'flex';
 }
 
-function closeModal(id) {
-    document.getElementById(id).style.display = 'none';
-}
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
 function closeEventScreen(id) {
     document.getElementById(id).style.display = 'none';
@@ -1156,9 +1815,7 @@ function showDialogue(speaker, text, choices) {
     box.style.display = 'flex';
 }
 
-function hideDialogue() {
-    document.getElementById('dialogue-box').style.display = 'none';
-}
+function hideDialogue() { document.getElementById('dialogue-box').style.display = 'none'; }
 
 function advanceTurn(energyDelta = 0, stressDelta = 0, moodDelta = 0, healthDelta = 0) {
     state.energy = Math.max(0, Math.min(100, state.energy + energyDelta));
@@ -1188,6 +1845,7 @@ function advanceTurn(energyDelta = 0, stressDelta = 0, moodDelta = 0, healthDelt
 
     checkLifeEvents();
     saveGame();
+    updateCharacterVisuals();
     updateUI();
 }
 
@@ -1262,17 +1920,17 @@ function doWork() {
     state.money += earned;
     state.workCount++;
     state.actorState = 'working';
-    roamActors.player.targetX = 66;
+    roamActors.player.targetX = 82;
     showToast(`💼 努力工作 +$${earned.toLocaleString()}`);
     speakHK(`努力工作，賺咗 ${earned} 蚊`);
     advanceTurn(-18, 12, -5, -2);
 }
 
 function doSlouch() {
-    const bossNearPlayer = Math.abs(roamActors.boss.x - roamActors.player.x) < 95;
+    const bossNearPlayer = Math.abs(roamActors.boss.x - roamActors.player.x) < 105;
     if (Math.random() < (bossNearPlayer ? 0.55 : 0.3)) {
         state.actorState = 'slacking';
-        roamActors.boss.targetX = Math.max(40, roamActors.player.x + 36);
+        roamActors.boss.targetX = Math.max(40, roamActors.player.x + 56);
         updateCharacterVisuals();
         document.getElementById('boss-verdict').style.display = 'none';
         document.getElementById('boss-verdict').className = '';
@@ -1282,7 +1940,7 @@ function doSlouch() {
         return;
     }
     state.actorState = 'slacking';
-    roamActors.player.targetX = 165;
+    roamActors.player.targetX = 175;
     showToast('🐟 摸魚成功！心情回升，壓力略減');
     advanceTurn(-5, -8, 12, 0);
 }
@@ -1434,6 +2092,7 @@ function startBusiness() {
     showToast('🚀 恭喜做老闆！而家員工同你都會喺公司走嚟走去！');
     speakHK('恭喜做老闆！而家輪到你管人啦');
     saveGame();
+    updateCharacterVisuals();
     updateUI();
     renderActions();
 }
@@ -1463,7 +2122,7 @@ function openStaffModal() {
 function syncStaffWalkers() {
     const stage = document.getElementById('office-floor-stage');
     if (!stage) return;
-    const maxW = Math.max(240, stage.clientWidth - 62);
+    const maxW = Math.max(240, stage.clientWidth - 74);
     while (staffWalkers.length > state.staff.length) {
         const popped = staffWalkers.pop();
         if (popped && popped.el) popped.el.remove();
@@ -1474,16 +2133,11 @@ function syncStaffWalkers() {
             const el = document.createElement('div');
             el.className = 'roaming-staff';
             const startX = Math.min(maxW, 24 + i * 68);
+            const spriteSrc = s.female ? 'char-female.png' : 'char-male.png';
             el.innerHTML = `
-                <div class="actor-bubble">${s.slacking ? '摸魚偷笑...' : '搬磚走動'}</div>
-                <div class="actor-figure walking">
-                    <div class="fig-head"><div class="fig-hair ${s.female ? 'female' : ''}"></div></div>
-                    <div class="fig-torso-row">
-                        <div class="fig-arm left"></div>
-                        <div class="fig-body ${s.female ? 'female' : ''}" style="background:linear-gradient(180deg,${s.color},#1e293b);"></div>
-                        <div class="fig-arm right"></div>
-                    </div>
-                    <div class="fig-legs"><div class="fig-leg left"></div><div class="fig-leg right"></div></div>
+                <div class="actor-bubble">${s.slacking ? '🚨 摸魚中！點我' : `${s.role}巡走`}</div>
+                <div class="sprite-wrap walking">
+                    <img class="sprite-img" src="${spriteSrc}" alt="${s.name}">
                 </div>
                 <div class="actor-tag">${s.name} Lv.${s.level}</div>
             `;
@@ -1521,9 +2175,7 @@ function syncStaffWalkers() {
     }
 }
 
-function renderOfficeView() {
-    syncStaffWalkers();
-}
+function renderOfficeView() { syncStaffWalkers(); }
 
 function openCharity() {
     const rank = state.reputation >= 500 ? '城中鉅子' : (state.reputation >= 100 ? '慈善家' : '平民');
@@ -1568,16 +2220,14 @@ function buyHorse() {
 
 function updateCharacterVisuals() {
     const isFemale = state.gender === 'female';
-    const hair = document.getElementById('player-hair');
-    const body = document.getElementById('player-body');
-    const tie = document.getElementById('player-tie');
     const fig = document.getElementById('player-fig');
+    const sprite = document.getElementById('player-sprite');
     const pBubble = document.getElementById('player-bubble');
     const bBubble = document.getElementById('boss-bubble');
+    const pTag = document.getElementById('player-tag');
 
-    hair.className = 'fig-hair' + (isFemale ? ' female' : '');
-    body.className = 'fig-body' + (state.isBoss ? ' boss' : (isFemale ? ' female' : ''));
-    tie.style.display = isFemale || state.isBoss ? 'none' : 'block';
+    sprite.src = state.isBoss ? 'char-boss.png' : (isFemale ? 'char-female.png' : 'char-male.png');
+    pTag.textContent = state.isBoss ? '新晉老細' : '社畜主角';
 
     fig.classList.remove('working', 'slacking', 'sleeping', 'walking');
     if (state.actorState === 'working') {
@@ -1588,168 +2238,139 @@ function updateCharacterVisuals() {
         pBubble.textContent = '偷摸魚...';
     } else if (state.actorState === 'sleeping') {
         fig.classList.add('sleeping');
-        pBubble.textContent = 'Zzz 補眠';
+        pBubble.textContent = 'Zzz 補眠中';
     } else {
         fig.classList.add('walking');
-        pBubble.textContent = state.isBoss ? '老闆巡場' : '行來行去';
+        pBubble.textContent = state.isBoss ? '巡視業務中' : '開工大吉';
     }
 
-    document.getElementById('player-tag').textContent = state.isBoss ? '老闆你' : '社畜主角';
-    document.getElementById('boss-tag').textContent = state.isBoss ? '財務總監' : '老細 / HR';
-    bBubble.textContent = state.isBoss ? '盯住盤數' : '巡視緊你';
+    bBubble.textContent = state.stress > 70 ? '準備派通告' : '巡視緊你';
 }
 
 function updateUI() {
-    const moneyPct = Math.max(4, Math.min(100, Math.round((state.money / 500000) * 100)));
-    document.getElementById('bar-money').style.width = moneyPct + '%';
     document.getElementById('val-money').textContent = '$' + state.money.toLocaleString();
+    document.getElementById('bar-money').style.width = Math.min(100, Math.max(4, Math.log10(Math.max(10, state.money)) * 14)) + '%';
 
-    document.getElementById('bar-energy').style.width = state.energy + '%';
     document.getElementById('val-energy').textContent = state.energy;
+    document.getElementById('bar-energy').style.width = state.energy + '%';
 
-    document.getElementById('bar-mood').style.width = state.mood + '%';
     document.getElementById('val-mood').textContent = state.mood;
+    document.getElementById('bar-mood').style.width = state.mood + '%';
 
+    document.getElementById('val-stress').textContent = state.stress;
     const stressBar = document.getElementById('bar-stress');
     stressBar.style.width = state.stress + '%';
     stressBar.classList.toggle('warning-flash', state.stress >= 80);
-    document.getElementById('val-stress').textContent = state.stress;
 
-    document.getElementById('bar-health').style.width = state.health + '%';
     document.getElementById('val-health').textContent = state.health;
+    const healthBar = document.getElementById('bar-health');
+    healthBar.style.width = state.health + '%';
+    healthBar.classList.toggle('warning-flash', state.health <= 25);
 
-    const jobTitle = state.isBoss
-        ? (state.isGroup ? '跨國集團主席' : '社畜無限公司老闆')
-        : (state.jobKey ? `${JOBS[state.jobKey].name}${state.promoLevel > 0 ? ` Lv.${state.promoLevel}` : ''}` : '求職中');
-
+    const jobText = state.isBoss
+        ? (state.isGroup ? '👑 跨國集團主席' : '🏢 社畜無限公司老細')
+        : (state.jobKey ? `💼 ${JOBS[state.jobKey].name} Lv.${state.promoLevel + 1}` : '💼 求職中');
     document.getElementById('status-display').textContent =
-        `🎂 ${state.age}歲 | 第${state.day}天 ${TIMES_OF_DAY[state.timeIndex]} | 💼 ${jobTitle}`;
+        `🎂 ${state.age}歲 | 第${state.day}天 ${TIMES_OF_DAY[state.timeIndex]} | ${jobText}`;
 
     const scene = document.getElementById('scene');
-    scene.className = state.isGroup || state.luxury.yacht
+    scene.className = state.luxury.jet || state.luxury.yacht
         ? 'bg-luxury'
-        : (state.isBoss ? 'bg-boss' : (state.timeIndex === 0 ? 'bg-morning' : (state.timeIndex === 1 ? 'bg-noon' : 'bg-night')));
+        : (state.isBoss ? 'bg-boss' : ['bg-morning', 'bg-noon', 'bg-night'][state.timeIndex]);
 
-    const stage = document.getElementById('character-stage');
+    const charStage = document.getElementById('character-stage');
     const officeView = document.getElementById('office-view');
     if (state.isBoss) {
-        stage.style.display = 'none';
+        charStage.style.display = 'none';
         officeView.classList.add('active');
         renderOfficeView();
     } else {
+        charStage.style.display = 'block';
         officeView.classList.remove('active');
-        stage.style.display = 'block';
     }
-    updateCharacterVisuals();
 }
 
 function renderActions() {
-    const actions = document.getElementById('actions');
-    actions.innerHTML = '';
+    const wrap = document.getElementById('actions');
+    wrap.innerHTML = '';
+    const btns = [];
 
-    const defs = [
-        { cls: 'work', title: '💼 努力工作', sub: state.isBoss ? '巡視業務賺錢' : '賺取薪金與升職進度', fn: doWork },
-        { cls: '', title: '🐟 摸魚', sub: '有機會被老細捉包', fn: doSlouch },
-        { cls: 'rest', title: '🛌 睡覺休息', sub: '壓力 -25，體力回滿', fn: doSleep },
-        { cls: '', title: '🎮 休閒減壓', sub: '按摩 / 食大餐 / 唱K', fn: openRelax },
-        { cls: 'buy', title: '💼 副業外快', sub: '網店 / YouTube / 寫作', fn: openSideHustle },
-        { cls: '', title: '📈 真實 K 線股市', sub: `現價 $${state.stockPrice}`, fn: openStock },
-        { cls: '', title: '🏦 銀行系統', sub: '定期 / 信用卡 / 信用分', fn: openBank },
-        { cls: 'boss', title: '🏛️ 慈善與聲望', sub: `聲望 ${state.reputation}`, fn: openCharity },
-        { cls: 'casino', title: '🛥️ 頂級奢侈品', sub: '飛機 / 遊艇 / 賽馬', fn: openLuxury }
-    ];
-
-    if (state.isBoss) {
-        defs.splice(1, 0, { cls: 'work', title: '👥 招聘與管人', sub: '請人打工 / 捉摸魚', fn: openStaffModal });
+    if (!state.jobKey && !state.isBoss) {
+        btns.push({ label: '🏢 前往求職中心', sub: '揀份工開始地獄人生', cls: 'work', fn: () => { document.getElementById('job-modal').style.display = 'flex'; } });
+    } else if (!state.isBoss) {
+        btns.push({ label: '💼 努力工作', sub: '賺取薪金與升級進度', cls: 'work', fn: doWork });
+        btns.push({ label: '📈 申請升職', sub: `需工作 ${(state.promoLevel + 1) * 10} 次`, cls: 'buy', fn: doPromote });
+        btns.push({ label: '🐟 摸魚', sub: '有機會被老細捉包', cls: '', fn: doSlouch });
+        btns.push({ label: '🛌 瞓覺休息', sub: '壓力 -25，體力回滿', cls: 'rest', fn: doSleep });
+        btns.push({ label: '🎮 休閒減壓', sub: '按摩 / 食大餐 / 唱K', cls: 'buy', fn: openRelax });
+        btns.push({ label: '💻 副業外快', sub: '網店 / YouTube / 寫作', cls: 'buy', fn: openSideHustle });
+        btns.push({ label: '📈 真實 K 線股市', sub: `現價 $${state.stockPrice}`, cls: '', fn: openStock });
+        btns.push({ label: '🏦 銀行系統', sub: '定期 / 信用卡 / 信用分', cls: '', fn: openBank });
+        btns.push({ label: '🏆 慈善與聲望', sub: `聲望 ${state.reputation}`, cls: 'boss', fn: openCharity });
+        btns.push({ label: '🛥️ 頂級奢侈品', sub: '飛機 / 遊艇 / 賽馬', cls: 'casino', fn: openLuxury });
+        btns.push({ label: '🚀 創業做老闆', sub: '需 $300,000 資本', cls: 'boss', span: true, fn: startBusiness });
     } else {
-        defs.splice(1, 0, { cls: 'buy', title: '📈 申請升職', sub: `需工作 ${(state.promoLevel + 1) * 10} 次`, fn: doPromote });
-        defs.push({ cls: 'boss', title: '🚀 創業做老闆', sub: '需 $300,000 資本', fn: startBusiness });
+        btns.push({ label: '💼 親自傾大單', sub: '老闆親自落場賺大錢', cls: 'work', fn: doWork });
+        btns.push({ label: '👥 招聘與管理員工', sub: `現有員工 ${state.staff.length}/6 人`, cls: 'boss', fn: openStaffModal });
+        btns.push({ label: '🛌 瞓覺休息', sub: '體力回滿，壓力大減', cls: 'rest', fn: doSleep });
+        btns.push({ label: '🎮 休閒減壓', sub: '按摩 / 食大餐 / 唱K', cls: 'buy', fn: openRelax });
+        btns.push({ label: '📈 真實 K 線股市', sub: `現價 $${state.stockPrice}`, cls: '', fn: openStock });
+        btns.push({ label: '🏦 銀行系統', sub: '定期 / 信用卡 / 信用分', cls: '', fn: openBank });
+        btns.push({ label: '🏆 慈善與聲望', sub: `聲望 ${state.reputation}`, cls: 'boss', fn: openCharity });
+        btns.push({ label: '🛥️ 頂級奢侈品', sub: '飛機 / 遊艇 / 集團', cls: 'casino', fn: openLuxury });
     }
 
-    defs.forEach(d => {
-        const btn = document.createElement('button');
-        btn.className = 'action-btn ' + d.cls;
-        btn.innerHTML = `${d.title}<small>${d.sub}</small>`;
-        btn.onclick = d.fn;
-        actions.appendChild(btn);
+    btns.forEach(b => {
+        const el = document.createElement('button');
+        el.className = 'action-btn ' + (b.cls || '');
+        if (b.span) el.style.gridColumn = 'span 2';
+        el.innerHTML = `${b.label}<small>${b.sub}</small>`;
+        el.onclick = b.fn;
+        wrap.appendChild(el);
     });
 }
 
-/* 實時走動迴圈：令主角、老細同員工真正行嚟行去 */
-function startRoamingLoop() {
-    setInterval(() => {
-        const stage = document.getElementById('character-stage');
-        const maxStageW = Math.max(220, (stage ? stage.clientWidth : 440) - 70);
-
-        // 主角走動（打字或瞓覺時定住）
-        const pActor = roamActors.player;
-        const pEl = document.getElementById('player-actor');
-        const pFig = document.getElementById('player-fig');
-        if (!state.isBoss && state.actorState !== 'working' && state.actorState !== 'sleeping') {
-            const diffP = pActor.targetX - pActor.x;
-            if (Math.abs(diffP) < 3) {
-                pActor.targetX = 48 + Math.random() * Math.max(80, maxStageW * 0.45);
-            } else {
-                pActor.dir = diffP >= 0 ? 1 : -1;
-                pActor.x += pActor.dir * pActor.speed;
+function animateStage() {
+    const stage = document.getElementById('character-stage');
+    if (stage && stage.style.display !== 'none') {
+        const maxX = Math.max(220, stage.clientWidth - 96);
+        ['player', 'boss'].forEach(key => {
+            const a = roamActors[key];
+            const el = document.getElementById(key + '-actor');
+            const sprite = document.getElementById(key + '-sprite');
+            if (Math.abs(a.targetX - a.x) < 4) {
+                a.targetX = 32 + Math.random() * (maxX - 48);
             }
-            pFig.classList.add('walking');
-        }
-        if (pEl) {
-            pEl.style.transform = `translateX(${Math.round(pActor.x)}px) scaleX(${pActor.dir})`;
-            pEl.querySelectorAll('.actor-bubble, .actor-tag').forEach(node => {
-                node.style.transform = `scaleX(${pActor.dir})`;
-            });
-        }
-
-        // 老細 / HR 走動巡視
-        const bActor = roamActors.boss;
-        const bEl = document.getElementById('boss-actor');
-        const bFig = document.getElementById('boss-fig');
-        if (!state.isBoss) {
-            const diffB = bActor.targetX - bActor.x;
-            if (Math.abs(diffB) < 3) {
-                bActor.targetX = Math.max(110, maxStageW * 0.45) + Math.random() * Math.max(70, maxStageW * 0.45);
-            } else {
-                bActor.dir = diffB >= 0 ? 1 : -1;
-                bActor.x += bActor.dir * bActor.speed;
-            }
-            bFig.classList.add('walking');
-        }
-        if (bEl) {
-            bEl.style.transform = `translateX(${Math.round(bActor.x)}px) scaleX(${bActor.dir})`;
-            bEl.querySelectorAll('.actor-bubble, .actor-tag').forEach(node => {
-                node.style.transform = `scaleX(${bActor.dir})`;
-            });
-        }
-
-        // 老闆模式下，員工喺公司走嚟走去
-        const offStage = document.getElementById('office-floor-stage');
-        const maxOffW = Math.max(210, (offStage ? offStage.clientWidth : 420) - 66);
-        staffWalkers.forEach(w => {
-            const diff = w.targetX - w.x;
-            if (Math.abs(diff) < 3) {
-                w.targetX = 16 + Math.random() * maxOffW;
-            } else {
-                w.dir = diff >= 0 ? 1 : -1;
-                w.x += w.dir * w.speed;
-            }
-            w.el.style.bottom = (8 + w.yOffset) + 'px';
-            w.el.style.transform = `translateX(${Math.round(w.x)}px) scaleX(${w.dir})`;
-            w.el.querySelectorAll('.actor-bubble, .actor-tag').forEach(node => {
-                node.style.transform = `scaleX(${w.dir})`;
-            });
+            const step = a.targetX > a.x ? a.speed : -a.speed;
+            a.x += step;
+            if (sprite) sprite.style.transform = step >= 0 ? 'scaleX(1)' : 'scaleX(-1)';
+            if (el) el.style.transform = `translate3d(${Math.round(a.x)}px, 0, 0)`;
         });
-    }, 30);
+    }
+
+    const officeStage = document.getElementById('office-floor-stage');
+    if (officeStage && document.getElementById('office-view').classList.contains('active')) {
+        const maxW = Math.max(220, officeStage.clientWidth - 80);
+        staffWalkers.forEach(w => {
+            if (Math.abs(w.targetX - w.x) < 4) {
+                w.targetX = 16 + Math.random() * (maxW - 24);
+            }
+            const step = w.targetX > w.x ? w.speed : -w.speed;
+            w.x += step;
+            const img = w.el.querySelector('.sprite-img');
+            if (img) img.style.transform = step >= 0 ? 'scaleX(1)' : 'scaleX(-1)';
+            w.el.style.transform = `translate3d(${Math.round(w.x)}px, ${-w.yOffset}px, 0)`;
+        });
+    }
+
+    requestAnimationFrame(animateStage);
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-    loadGame();
-    document.getElementById('voice-toggle').textContent = state.voiceEnabled ? '🔊 粵語' : '🔇 靜音';
-    updateUI();
-    renderActions();
-    startRoamingLoop();
-});
+loadGame();
+updateCharacterVisuals();
+updateUI();
+renderActions();
+requestAnimationFrame(animateStage);
 </script>
 </body>
 </html>
