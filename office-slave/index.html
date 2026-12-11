@@ -134,13 +134,13 @@
     /* 場景區 */
     #scene {
         flex: 1;
-        min-height: 150px;
+        min-height: 170px;
         position: relative;
         overflow: hidden;
         transition: background 0.6s ease;
         display: flex;
         flex-direction: column;
-        justify-content: flex-end;
+        justify-content: center;
     }
     .bg-morning { background: linear-gradient(180deg, #2b5876 0%, #4e4376 100%); }
     .bg-noon { background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%); }
@@ -153,15 +153,116 @@
         inset: 0;
         pointer-events: none;
         background-image:
-            radial-gradient(circle at 20% 20%, rgba(255, 212, 59, 0.12) 0%, transparent 40%),
-            radial-gradient(circle at 80% 30%, rgba(77, 171, 247, 0.14) 0%, transparent 45%);
+            radial-gradient(circle at 20% 20%, rgba(255, 212, 59, 0.15) 0%, transparent 42%),
+            radial-gradient(circle at 80% 30%, rgba(77, 171, 247, 0.18) 0%, transparent 45%);
     }
+
+    /* 社畜與老闆立體小人舞台 */
+    #character-stage {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-around;
+        padding: 12px 18px 10px;
+        position: relative;
+        z-index: 6;
+        height: 100%;
+    }
+    .actor-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        background: rgba(10, 16, 32, 0.56);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 14px;
+        padding: 10px 14px 8px;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+    .actor-figure {
+        width: 56px;
+        height: 64px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        animation: charIdle 2.2s ease-in-out infinite;
+    }
+    .actor-figure.working { animation: charWork 0.35s ease-in-out infinite; }
+    .actor-figure.slacking { animation: charSlouch 1.6s ease-in-out infinite; }
+    .actor-figure.sleeping { transform: rotate(18deg); animation: none; opacity: 0.85; }
+    @keyframes charIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes charWork { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-3px) rotate(3deg); } }
+    @keyframes charSlouch { 0%, 100% { transform: translateY(0) rotate(6deg); } 50% { transform: translateY(2px) rotate(9deg); } }
+
+    .fig-head {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ffe8cc, #f5b971);
+        position: relative;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+        z-index: 2;
+    }
+    .fig-hair {
+        position: absolute;
+        top: -4px;
+        left: -1px;
+        right: -1px;
+        height: 11px;
+        border-radius: 12px 12px 4px 4px;
+        background: #1e293b;
+    }
+    .fig-hair.female {
+        height: 18px;
+        border-radius: 14px 14px 10px 10px;
+        background: #4c1d95;
+    }
+    .fig-body {
+        width: 30px;
+        height: 24px;
+        margin-top: -2px;
+        border-radius: 10px 10px 6px 6px;
+        background: linear-gradient(180deg, #4dabf7, #1c7ed6);
+        position: relative;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.35);
+    }
+    .fig-body.female {
+        background: linear-gradient(180deg, #f783ac, #c2255c);
+    }
+    .fig-body.boss {
+        background: linear-gradient(180deg, #ffd43b, #e67700);
+    }
+    .fig-tie {
+        position: absolute;
+        top: 3px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 5px;
+        height: 13px;
+        background: #fa5252;
+        border-radius: 2px;
+    }
+    .fig-legs {
+        display: flex;
+        gap: 5px;
+        margin-top: 1px;
+    }
+    .fig-leg {
+        width: 7px;
+        height: 12px;
+        border-radius: 4px;
+        background: #1e293b;
+    }
+    .actor-label { font-size: 11px; font-weight: 900; color: #fff; }
+    .actor-sub { font-size: 9.5px; color: #cbd5e1; }
 
     /* 老闆員工辦公區 */
     #office-view {
         display: none;
         position: relative;
-        z-index: 6;
+        z-index: 7;
         padding: 10px;
         height: 100%;
         overflow-y: auto;
@@ -182,7 +283,7 @@
         gap: 7px;
     }
     .staff-desk {
-        background: rgba(15, 23, 42, 0.78);
+        background: rgba(15, 23, 42, 0.82);
         border: 1px solid rgba(255, 255, 255, 0.14);
         border-radius: 10px;
         padding: 8px 5px 6px;
@@ -214,18 +315,17 @@
         margin-top: 2px;
     }
     .empty-desk {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px dashed rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px dashed rgba(255, 255, 255, 0.16);
         border-radius: 10px;
         min-height: 92px;
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 11px;
-        color: rgba(255, 255, 255, 0.35);
+        color: rgba(255, 255, 255, 0.42);
     }
 
-    /* 簡化角色小人 */
     .staff-char {
         width: 34px;
         height: 36px;
@@ -258,7 +358,7 @@
         z-index: 12;
         margin: 10px;
         padding: 12px;
-        background: rgba(11, 16, 32, 0.94);
+        background: rgba(11, 16, 32, 0.95);
         border: 1px solid rgba(255, 212, 59, 0.45);
         border-radius: 14px;
         flex-direction: column;
@@ -448,7 +548,7 @@
     }
 
     /* 事件畫面與結算 */
-    .event-screen { position: absolute; inset: 0; z-index: 150; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; backdrop-filter: blur(12px); }
+    .event-screen { position: fixed; inset: 0; z-index: 150; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; backdrop-filter: blur(12px); }
     .event-screen h1 { font-size: 34px; margin-bottom: 16px; font-weight: 900; text-shadow: 0 0 24px currentColor; }
     .event-icon { font-size: 92px; margin-bottom: 16px; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
     @keyframes popIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
@@ -456,7 +556,7 @@
     #wedding-screen h1 { color: #fff; }
     #baby-screen { background: rgba(116, 192, 252, 0.92); }
     #baby-screen h1 { color: #121524; text-shadow: 0 0 20px rgba(255,255,255,0.8); }
-    .confetti { position: absolute; font-size: 24px; animation: fall 2.2s linear infinite; top: -50px; pointer-events: none; }
+    .confetti { position: fixed; font-size: 24px; animation: fall 2.2s linear infinite; top: -50px; pointer-events: none; z-index: 155; }
     @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
     #family-interact-screen { background: rgba(20, 28, 48, 0.96); z-index: 160; }
     #family-interact-screen h1 { color: #ffd43b; font-size: 24px; margin-bottom: 10px; }
@@ -502,7 +602,7 @@
     .stock-bar { flex: 1; background: linear-gradient(180deg, #ff8787, #e03131); border-radius: 3px 3px 0 0; transition: height 0.3s; }
     .stock-bar.up { background: linear-gradient(180deg, #69db7c, #2f9e44); }
 
-    #end-screen { position: absolute; inset: 0; background: rgba(6, 9, 18, 0.97); z-index: 220; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; backdrop-filter: blur(10px); }
+    #end-screen { position: fixed; inset: 0; background: rgba(6, 9, 18, 0.97); z-index: 220; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; backdrop-filter: blur(10px); }
     #end-screen h1 { color: #ffd43b; font-size: 32px; margin-bottom: 14px; font-weight: 900; }
     #end-screen p { font-size: 14px; line-height: 1.8; margin-bottom: 24px; color: #d0d9f0; }
     #end-screen button { padding: 12px 30px; background: linear-gradient(135deg, #ffe066, #f59f00); color: #121524; border: none; border-radius: 12px; font-size: 15px; font-weight: 900; cursor: pointer; }
@@ -527,6 +627,8 @@
 <body>
 
 <div id="game-container">
+    <div id="toast"></div>
+
     <div class="top-bar">
         <a href="../" class="back-btn">⬅ 返回大廳</a>
         <div class="top-right-btns">
@@ -536,7 +638,7 @@
     </div>
 
     <div id="hud">
-        <div class="stat-item"><span class="stat-label">💰錢</span><div class="stat-bar"><div class="stat-fill fill-money" id="bar-money" style="width: 0%;"></div><span class="stat-val" id="val-money">$0</span></div></div>
+        <div class="stat-item"><span class="stat-label">💰錢</span><div class="stat-bar"><div class="stat-fill fill-money" id="bar-money" style="width: 5%;"></div><span class="stat-val" id="val-money">$10,000</span></div></div>
         <div class="stat-item"><span class="stat-label">🔋體</span><div class="stat-bar"><div class="stat-fill fill-energy" id="bar-energy" style="width: 100%;"></div><span class="stat-val" id="val-energy">100</span></div></div>
         <div class="stat-item"><span class="stat-label">😊情</span><div class="stat-bar"><div class="stat-fill fill-mood" id="bar-mood" style="width: 80%;"></div><span class="stat-val" id="val-mood">80</span></div></div>
         <div class="stat-item"><span class="stat-label">🤯壓</span><div class="stat-bar"><div class="stat-fill fill-stress" id="bar-stress" style="width: 10%;"></div><span class="stat-val" id="val-stress">10</span></div></div>
@@ -546,6 +648,26 @@
 
     <div id="scene" class="bg-morning">
         <div id="scene3d"></div>
+        <div id="character-stage">
+            <div class="actor-card">
+                <div class="actor-figure" id="player-fig">
+                    <div class="fig-head"><div class="fig-hair" id="player-hair"></div></div>
+                    <div class="fig-body" id="player-body"><div class="fig-tie" id="player-tie"></div></div>
+                    <div class="fig-legs"><div class="fig-leg"></div><div class="fig-leg"></div></div>
+                </div>
+                <div class="actor-label" id="player-name-label">社畜主角</div>
+                <div class="actor-sub" id="player-pose-label">準備開工</div>
+            </div>
+            <div class="actor-card">
+                <div class="actor-figure" id="npc-fig">
+                    <div class="fig-head"><div class="fig-hair" style="background:#334155;"></div></div>
+                    <div class="fig-body boss"></div>
+                    <div class="fig-legs"><div class="fig-leg"></div><div class="fig-leg"></div></div>
+                </div>
+                <div class="actor-label" id="npc-name-label">老細 / 同事</div>
+                <div class="actor-sub" id="npc-sub-label">監視緊你</div>
+            </div>
+        </div>
         <div id="office-view">
             <div class="office-title">🏢 社畜無限公司 · 員工辦公區</div>
             <div class="staff-grid" id="staff-grid"></div>
@@ -604,7 +726,7 @@
         <h2 style="color: #5ef2f3;">👤 選擇性別</h2>
         <p>你想以咩身份開始你嘅社畜人生？</p>
         <button class="modal-btn primary" onclick="selectGender('male')">👨 男社畜<small>短頭髮、藍色恤衫、紅色領帶</small></button>
-        <button class="modal-btn casino" onclick="selectGender('female')">👩 女社畜<small>長頭髮、粉紫套裝、高跟鞋</small></button>
+        <button class="modal-btn casino" onclick="selectGender('female')">👩 女社畜<small>長頭髮、粉紫套裝</small></button>
     </div>
 </div>
 
@@ -613,20 +735,20 @@
         <h2 style="color: #5ef2f3;">🏢 求職中心</h2>
         <p>請選擇你想從事的工種：</p>
         <div class="job-grid">
-            <button class="job-btn" onclick="selectJob('clerk')">📁 文員<small>$15k</small></button>
-            <button class="job-btn" onclick="selectJob('it')">💻 IT狗<small>$25k</small></button>
-            <button class="job-btn" onclick="selectJob('sales')">💼 金融Sales<small>$18k</small></button>
-            <button class="job-btn" onclick="selectJob('security')">👮 保安<small>$14k</small></button>
-            <button class="job-btn" onclick="selectJob('cleaner')">🧹 清潔姐姐<small>$13k</small></button>
-            <button class="job-btn" onclick="selectJob('delivery')">🛵 外賣仔<small>$16k</small></button>
-            <button class="job-btn" onclick="selectJob('driver')">🚕 的士司機<small>$18k</small></button>
-            <button class="job-btn" onclick="selectJob('chef')">🍳 廚房佬<small>$20k</small></button>
-            <button class="job-btn" onclick="selectJob('waiter')">🍽️ 侍應<small>$15k</small></button>
-            <button class="job-btn" onclick="selectJob('agent')">🏠 地產經紀<small>$10k+</small></button>
-            <button class="job-btn" onclick="selectJob('safety')">🦺 安全督導員<small>$22k</small></button>
-            <button class="job-btn" onclick="selectJob('construction')">🏗️ 地盤佬<small>$20k</small></button>
-            <button class="job-btn" onclick="selectJob('surveyor')">📐 測量師<small>$24k</small></button>
-            <button class="job-btn" onclick="selectJob('engineer')">⚙️ 工程師<small>$26k</small></button>
+            <button class="job-btn" onclick="selectJob('clerk')">📁 文員<small>$15k/月</small></button>
+            <button class="job-btn" onclick="selectJob('it')">💻 IT狗<small>$25k/月</small></button>
+            <button class="job-btn" onclick="selectJob('sales')">💼 金融Sales<small>$18k/月</small></button>
+            <button class="job-btn" onclick="selectJob('security')">👮 保安<small>$14k/月</small></button>
+            <button class="job-btn" onclick="selectJob('cleaner')">🧹 清潔姐姐<small>$13k/月</small></button>
+            <button class="job-btn" onclick="selectJob('delivery')">🛵 外賣仔<small>$16k/月</small></button>
+            <button class="job-btn" onclick="selectJob('driver')">🚕 的士司機<small>$18k/月</small></button>
+            <button class="job-btn" onclick="selectJob('chef')">🍳 廚房佬<small>$20k/月</small></button>
+            <button class="job-btn" onclick="selectJob('waiter')">🍽️ 侍應<small>$15k/月</small></button>
+            <button class="job-btn" onclick="selectJob('agent')">🏠 地產經紀<small>$10k+/月</small></button>
+            <button class="job-btn" onclick="selectJob('safety')">🦺 安全督導員<small>$22k/月</small></button>
+            <button class="job-btn" onclick="selectJob('construction')">🏗️ 地盤佬<small>$20k/月</small></button>
+            <button class="job-btn" onclick="selectJob('surveyor')">📐 測量師<small>$24k/月</small></button>
+            <button class="job-btn" onclick="selectJob('engineer')">⚙️ 工程師<small>$26k/月</small></button>
             <button class="job-btn" style="grid-column: span 2;" onclick="selectJob('kol')">📱 KOL 網紅<small>$5k底薪 / 靠流量</small></button>
         </div>
     </div>
@@ -713,1301 +835,720 @@
     </div>
 </div>
 
-<div id="black-market-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: rgba(255, 107, 107, 0.75);">
-        <h2 style="color: #ff8787;">🕶️ 地下黑市</h2>
-        <div style="background: rgba(8,11,22,0.75); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 9px; margin-bottom: 12px;">
-            <p style="font-size: 12px; margin: 0; text-align: left; color:#fff;" id="black-status">高利貸欠款：$0<br>洗黑錢額度：$0</p>
-        </div>
-        <button class="modal-btn casino" onclick="takeBlackLoan()">💸 借高利貸 ($500,000)<small>3個月還，否則淋紅油</small></button>
-        <button class="modal-btn warning" onclick="repayBlackLoan()">💰 還清高利貸<small>連本帶利還清</small></button>
-        <button class="modal-btn primary" onclick="launderMoney()">🧼 洗黑錢 ($100,000)<small>每次抽 10% 水，有機率被 ICAC 查</small></button>
-        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('black-market-modal')">離開</button>
-    </div>
-</div>
-
-<div id="family-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: rgba(240, 101, 149, 0.85);">
-        <h2 style="color: #faa2c1;">💍 感情與家庭</h2>
-        <p id="family-status">你目前單身，專心做社畜。</p>
-        <div id="family-options">
-            <button class="modal-btn primary" onclick="findPartner()">🌸 去交友App識人 ($5,000)<small>增加心情，有機會拍拖</small></button>
-        </div>
-        <div id="partner-actions" style="display:none;">
-            <button class="modal-btn danger" onclick="getMarried()" id="btn-marry" style="display:none;">💒 結婚擺酒 ($100,000)<small>人生大事，但會大出血</small></button>
-            <button class="modal-btn warning" onclick="haveBaby()" id="btn-baby" style="display:none;">👶 生仔 ($50,000)<small>傳宗接代，但每月要畀大筆奶粉錢</small></button>
-            <button class="modal-btn casino" onclick="goDate()">💖 浪漫約會 ($3,000)<small>同另一半去拍拖，大增心情減壓力</small></button>
-            <button class="modal-btn primary" style="background:linear-gradient(135deg,#9775fa,#6741d9);" onclick="triggerFamilyEvent(true)">🏠 家庭互動<small>陪伴家人，處理家庭大小事</small></button>
-        </div>
-        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('family-modal')">離開</button>
-    </div>
-</div>
-
-<div id="pet-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: rgba(240, 101, 149, 0.85);">
-        <h2 style="color: #faa2c1;">🐱 寵物領養中心</h2>
-        <p id="pet-status">你未養寵物。有主子陪可以減壓！</p>
-        <div id="pet-options">
-            <button class="modal-btn primary" onclick="buyPet('貓貓', 10000, 2000)">🐱 領養貓貓 ($10,000)<small>每月花費 $2,000，大幅減壓</small></button>
-            <button class="modal-btn primary" onclick="buyPet('狗狗', 15000, 3000)">🐶 領養狗狗 ($15,000)<small>每月花費 $3,000，大幅減壓</small></button>
-        </div>
-        <div id="pet-actions" style="display:none;">
-            <button class="modal-btn warning" onclick="healPet()">🏥 帶主子睇獸醫 ($5,000)<small>回復主子健康</small></button>
-            <button class="modal-btn primary" onclick="petShow()">🏆 帶主子去寵物展<small>有機率贏取獎金</small></button>
-        </div>
-        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('pet-modal')">離開</button>
-    </div>
-</div>
-
-<div id="car-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: rgba(77, 171, 247, 0.8);">
-        <h2 style="color: #74c0fc;">🚗 汽車銷售中心</h2>
-        <p id="car-status">買車代步，但有機會被抄牌罰款同扣分！</p>
-        <div id="car-buy-options">
-            <button class="modal-btn primary" onclick="buyCar('二手車', 20000, 320)">🚙 買二手車 ($20,000)<small>抄牌罰款 $320，心情 +10</small></button>
-            <button class="modal-btn primary" onclick="buyCar('私家車', 100000, 500)">🚗 買私家車 ($100,000)<small>抄牌罰款 $500，心情 +20</small></button>
-            <button class="modal-btn casino" onclick="buyCar('跑車', 500000, 800)">🏎️ 買跑車 ($500,000)<small>抄牌罰款 $800，心情 +30</small></button>
-        </div>
-        <div id="car-parking-options" style="display:none; margin-top:10px; border-top:1px dashed rgba(255,255,255,0.16); padding-top:10px;">
-            <button class="modal-btn warning" id="btn-monthly-parking" onclick="rentParking('monthly')">🏠 租月租停車場 ($2,500/月)<small>有車位就絕對唔會再被抄牌</small></button>
-            <button class="modal-btn primary" id="btn-daily-parking" onclick="rentParking('daily')">⏱️ 租日租停車場 ($150/日)<small>只限今日有效，聽日要再租</small></button>
-        </div>
-        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('car-modal')">返回</button>
-    </div>
-</div>
-
-<div id="property-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: rgba(255, 169, 77, 0.85);">
-        <h2 style="color: #ffa94d;">🏠 地產霸權與財務</h2>
-        <p id="property-status" style="color:#fff; font-size:12px; text-align:left; background:rgba(8,11,22,0.75); padding:8px; border-radius:10px; border:1px solid rgba(255,255,255,0.08);">載入中...</p>
-        <p id="property-list" style="color:#fff; font-size:12px; text-align:left; background:rgba(8,11,22,0.75); padding:8px; border-radius:10px; border:1px solid rgba(255,255,255,0.08);">📜 物業清單：載入中...</p>
-        <p id="mpf-status" style="color:#ffd43b; font-size:12px; text-align:left; background:rgba(8,11,22,0.75); padding:8px; border-radius:10px; border:1px solid rgba(255,255,255,0.08);">強積金：載入中...</p>
-        <button class="modal-btn warning" onclick="drawHousing('public')">🎲 抽公屋 (首期 $50k / 月供 $2k)<small>中籤率 20%，租出收 $4k</small></button>
-        <button class="modal-btn warning" onclick="drawHousing('subsidized')">🎲 抽居屋 (首期 $150k / 月供 $6k)<small>中籤率 15%，租出收 $10k</small></button>
-        <button class="modal-btn primary" onclick="buyProperty('private', 500000, 15000, 20000)">🏢 買私樓 (首期 $500k)<small>月供 $15k，租出收 $20k</small></button>
-        <button class="modal-btn primary" onclick="buyProperty('luxury', 1500000, 40000, 55000)">🏰 買豪宅 (首期 $1.5m)<small>月供 $40k，租出收 $55k</small></button>
-        <button class="modal-btn danger" onclick="takeLoan()">💸 向財仔借 $100,000<small>每月 10% 利息，還唔到即破產</small></button>
-        <button class="modal-btn primary" onclick="repayLoan()">💰 還清貸款<small>清還所有本金及利息</small></button>
-        <button class="modal-btn warning" onclick="buyLifeInsurance()">🛡️ 買人壽保險 ($10,000/年)<small>死後留筆錢俾家人</small></button>
-        <button class="modal-btn primary" style="background:linear-gradient(135deg,#40c057,#2b8a3e);" onclick="buyVHIS()">🏥 買自願醫保 VHIS ($15,000/年)<small>醫療費大減，保障更好</small></button>
-        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('property-modal')">離開</button>
-    </div>
-</div>
-
-<div id="parttime-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: rgba(81, 207, 102, 0.8);">
-        <h2 style="color: #69db7c;">🛵 放工搵外快</h2>
-        <p>趁後生捱下世界！</p>
-        <button class="modal-btn primary" onclick="doPartTime(1500, 25, 5, '送外賣')">🛵 送外賣 (+$1500)<small>扣 25 體力 / 加 5 壓力</small></button>
-        <button class="modal-btn primary" onclick="doPartTime(2500, 35, 8, '做地盤散工')">🏗️ 地盤散工 (+$2500)<small>扣 35 體力 / 加 8 壓力</small></button>
-        <button class="modal-btn primary" onclick="doPartTime(2000, 15, 10, '私補')">📚 幫人補習 (+$2000)<small>扣 15 體力 / 加 10 壓力</small></button>
-        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('parttime-modal')">返回</button>
-    </div>
-</div>
-
-<div id="invest-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: rgba(240, 101, 149, 0.85);">
-        <h2 style="color: #faa2c1;">💸 終極賭徒</h2>
-        <button class="modal-btn casino" onclick="openHorseBet()">🐎 賽馬 (每注 $500)</button>
-        <button class="modal-btn casino" onclick="openFootballBet()">⚽ 賭波 (每注 $500)</button>
-        <button class="modal-btn danger" onclick="openIllegalBet()">🕶️ 外圍波 (高賠率，有機會被拉)</button>
-        <button class="modal-btn danger" onclick="playLottery()">🎰 六合彩 ($100 贏 500萬)</button>
-        <button class="modal-btn primary" onclick="playStock()">📈 炒股 (舊版)</button>
-        <button class="modal-btn primary" style="background:linear-gradient(135deg,#40c057,#2b8a3e);" onclick="openStockModal()">📊 真實 K 線股市</button>
-        <button class="modal-btn warning" onclick="playCrypto()">🪙 炒幣 ($10,000)<small>90% 歸零，10% 暴漲 10 倍</small></button>
-        <button class="modal-btn warning" onclick="buyInsurance()">🛡️ 買醫保 ($5,000)</button>
-        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('invest-modal')">離開</button>
-    </div>
-</div>
-
-<div id="horse-modal" class="modal-overlay">
-    <div class="modal-box">
-        <h2>🐎 香港賽馬日</h2>
-        <div id="racing-anim" style="display:none; font-size:30px; margin-bottom:20px;">🐎💨 🐎💨 🐎💨</div>
-        <div class="bet-grid" id="horse-buttons">
-            <button class="bet-btn" onclick="betHorse(1)">1號<span class="odds">5倍</span></button>
-            <button class="bet-btn" onclick="betHorse(2)">2號<span class="odds">5倍</span></button>
-            <button class="bet-btn" onclick="betHorse(3)">3號<span class="odds">5倍</span></button>
-            <button class="bet-btn" onclick="betHorse(4)">4號<span class="odds">5倍</span></button>
-        </div>
-        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('horse-modal')">返回</button>
-    </div>
-</div>
-
-<div id="football-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: rgba(0, 210, 211, 0.78);">
-        <h2 style="color: #5ef2f3;">⚽ 英超大戰</h2>
-        <div id="football-anim" style="display:none; font-size:20px; margin-bottom:20px;">⚽ 賽事進行中...</div>
-        <div class="bet-grid" id="football-buttons">
-            <button class="bet-btn" onclick="betFootball('home')">主勝<span class="odds">2倍</span></button>
-            <button class="bet-btn" onclick="betFootball('draw')">和局<span class="odds">3倍</span></button>
-            <button class="bet-btn" onclick="betFootball('away')">客勝<span class="odds">2倍</span></button>
-        </div>
-        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('football-modal')">返回</button>
-    </div>
-</div>
-
 <div id="staff-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: rgba(0, 210, 211, 0.78);">
-        <h2 style="color: #5ef2f3;">👥 員工管理</h2>
-        <div style="background: rgba(8,11,22,0.75); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 9px; margin-bottom: 12px;">
-            <p style="font-size: 12px; margin: 0; text-align: left; color:#fff;">
-                員工總數：<span id="total-staff">0</span> / 12 人<br>
-                每月總人工：<span id="total-salary" style="color: #ff8787;">$0</span><br>
-                每月總利潤：<span id="total-profit" style="color: #69db7c;">$0</span>
-            </p>
-        </div>
-        <div id="candidate-list" style="margin-bottom: 12px;"></div>
-        <div id="current-staff-list" style="margin-bottom: 12px;"></div>
+    <div class="modal-box">
+        <h2>👥 招聘與管理員工</h2>
+        <div id="staff-list"></div>
         <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('staff-modal')">關閉</button>
-    </div>
-</div>
-
-<div id="company-modal" class="modal-overlay">
-    <div class="modal-box">
-        <h2>🚀 創業做老闆</h2>
-        <p>用 $300,000 積蓄成立自己嘅公司！<br><br>請選擇你以後每月嘅老闆強積金 (MPF) 供款比例：</p>
-        <button class="modal-btn warning" onclick="startCompany(0)">0% (唔供)<small>賺幾多袋幾多</small></button>
-        <button class="modal-btn primary" onclick="startCompany(0.05)">5% (正常)<small>跟足打工仔標準</small></button>
-        <button class="modal-btn primary" onclick="startCompany(0.10)">10% (進取)<small>為未來退休鋪路</small></button>
-        <button class="modal-btn casino" onclick="startCompany(0.15)">15% (激進)<small>全力儲錢！</small></button>
-        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('company-modal')">繼續打工</button>
-    </div>
-</div>
-
-<div id="account-modal" class="modal-overlay">
-    <div class="modal-box">
-        <h2>💰 公司帳目</h2>
-        <p id="account-status" style="color:#fff; font-size:13px; text-align:left; background:rgba(8,11,22,0.75); padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,0.08);">載入中...</p>
-        <p style="font-size:11px; color:#a4b0be; text-align:left; margin-top:10px;">*註：公司每月淨利潤將直接入你袋，作為老闆出糧。</p>
-        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('account-modal')">關閉</button>
-    </div>
-</div>
-
-<div id="competitor-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #ff6b6b; border-width: 2px;">
-        <h2 style="color: #ff8787;">⚔️ 競爭對手來襲！</h2>
-        <p id="competitor-text"></p>
-        <div id="competitor-options"></div>
-    </div>
-</div>
-
-<div id="slacking-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #ff6b6b; border-width: 2px;">
-        <h2 style="color: #ff8787;">🚨 捉到摸魚！</h2>
-        <div style="font-size: 50px; margin-bottom: 10px;" id="slacking-emoji">😴</div>
-        <p><b id="slacking-name" style="color:#ffd43b;">員工</b> 正在偷懶！你要點處理？</p>
-        <button class="modal-btn warning" onclick="resolveSlacking('warn')">⚠️ 口頭警告<small>心情 +5，員工即刻扮工</small></button>
-        <button class="modal-btn primary" onclick="resolveSlacking('fine')">💰 罰款 $5,000<small>心情 +10，袋 $5,000</small></button>
-        <button class="modal-btn danger" onclick="resolveSlacking('fire')">🔥 直接解僱<small>心情 -10，殺一儆百</small></button>
-        <button class="modal-btn casino" onclick="resolveSlacking('forgive')">😌 原諒佢<small>心情 +10，壓力 -5</small></button>
     </div>
 </div>
 
 <div id="slacking-caught-modal" class="modal-overlay">
     <div class="modal-box">
-        <h2 style="color: #ff8787;">😱 被老闆捉到摸魚！</h2>
-        <p id="boss-catch-text">老闆行埋你身邊：「你喺度做咩？」<br>你要點解釋？</p>
-        <textarea id="slacking-excuse-input" maxlength="100" placeholder="打字求情...例如：老闆，我啱啱做完晒啲嘢，諗住唞一唞再繼續搏殺！"></textarea>
-        <div class="excuse-tip">
-            💡 貼士：寫得越多、越有誠意，成功機會越高。<br>
-            關鍵詞：老闆、辛苦、加班、公司、努力、貢獻、體諒、業績、跟進、交貨
-        </div>
+        <h2 style="color:#ff8787;">🚨 摸魚被老細當場捉包！</h2>
+        <p>老細企咗喺你身後，黑住塊面望實你個 Mon！快啲作個藉口拆掂佢！</p>
         <div id="boss-verdict"></div>
-        <button id="slacking-submit-btn" class="modal-btn danger" onclick="submitSlackingExcuse()">🗣️ 解釋！</button>
-        <button id="slacking-close-btn" class="modal-btn primary" style="display:none;" onclick="closeSlackingCaught()">繼續做社畜</button>
+        <textarea id="slacking-excuse-input" placeholder="例如：老細，我啱啱喺度幫緊你測試系統穩定性，顺便查緊競品數據..."></textarea>
+        <div class="excuse-tip">💡 提示：提到報表、數據、客戶、系統、優化或進度會較易過關；太敷衍會被扣人工或扣心情。</div>
+        <button class="modal-btn warning" onclick="submitExcuse()">🗣️ 呈上藉口</button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('slacking-caught-modal')">認命挨鬧</button>
     </div>
 </div>
 
-<div id="mpf-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: rgba(77, 171, 247, 0.8);">
-        <h2 style="color: #74c0fc;">📊 強積金 (MPF) 投資組合</h2>
-        <p id="mpf-balance">當前結餘：$0</p>
-        <button class="modal-btn warning" onclick="setMPF('conservative')">🛡️ 保守基金<small>保證唔會蝕，回報極低</small></button>
-        <button class="modal-btn primary" onclick="setMPF('index')">📈 恒指基金<small>跟隨大市，有升有跌</small></button>
-        <button class="modal-btn casino" onclick="setMPF('tech')">🚀 高風險科技基金<small>有機率賺 20%，亦有大機會蝕 30%</small></button>
-        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('mpf-modal')">關閉</button>
-    </div>
-</div>
-
-<div id="weather-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: rgba(255, 169, 77, 0.85);">
-        <h2 style="color: #ffa94d;">🌪️ 極端天氣警告！</h2>
-        <p id="weather-desc"></p>
-        <button class="modal-btn primary" onclick="resolveWeather('wfh')">🏠 申請 WFH<small>壓力微增，但安全</small></button>
-        <button class="modal-btn danger" onclick="resolveWeather('brave')">🚇 冒死返公司<small>扣健康，但有機會加 Bonus</small></button>
-    </div>
-</div>
-
-<div id="jail-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #ff6b6b; border-width: 2px;">
-        <h2 style="color: #ff8787;">🚨 警署扣留</h2>
-        <p id="jail-reason">你因為參與非法外圍賭博被警察拘捕！<br><br>你想點做？</p>
-        <button class="modal-btn primary" onclick="hireLawyer()">👨‍⚖️ 請大律師 ($30,000)<small>有 60% 機率打甩，40% 機率敗訴入獄</small></button>
-        <button class="modal-btn danger" onclick="goToJail('你自己認罪，放棄抗辯。')">🙇‍♂️ 自己認罪<small>直接坐監，罰款 $50,000</small></button>
-    </div>
-</div>
-
-<div id="hospital-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #ff6b6b; border-width: 2px;">
-        <h2 style="color: #ff8787;">🏥 身體到達極限！</h2>
-        <p id="hospital-text"></p>
-        <button class="modal-btn primary" onclick="goToHospital('private')">🏥 去私家醫院 ($1,000)<small>即刻回滿體力，大幅減壓</small></button>
-        <button class="modal-btn warning" onclick="goToHospital('public')">🏥 去公立醫院 ($400)<small>排隊排到傻，只回 60% 體力</small></button>
-        <button class="modal-btn danger" onclick="goToHospital('none')">🏠 咩都唔睇 ($0)<small>扣 30 健康值，強制昏迷一日</small></button>
-    </div>
-</div>
-
-<div id="toast">提示訊息</div>
 <div id="end-screen">
-    <h1 id="end-title">人生落幕</h1>
-    <p id="end-stats"></p>
-    <button onclick="resetGame()">重新投胎</button>
+    <h1 id="end-title">人生結算</h1>
+    <p id="end-summary"></p>
+    <button onclick="resetGame()">重新開始新一世</button>
 </div>
 
 <script>
-    const SAVE_KEY = 'officeSlaveSave_v53';
-    const MAX_STAFF = 12;
+const JOBS = {
+    clerk: { name: '文員', salary: 15000, payPerWork: 1200 },
+    it: { name: 'IT狗', salary: 25000, payPerWork: 2200 },
+    sales: { name: '金融Sales', salary: 18000, payPerWork: 2600 },
+    security: { name: '保安', salary: 14000, payPerWork: 1100 },
+    cleaner: { name: '清潔姐姐', salary: 13000, payPerWork: 1000 },
+    delivery: { name: '外賣仔', salary: 16000, payPerWork: 1500 },
+    driver: { name: '的士司機', salary: 18000, payPerWork: 1700 },
+    chef: { name: '廚房佬', salary: 20000, payPerWork: 1900 },
+    waiter: { name: '侍應', salary: 15000, payPerWork: 1250 },
+    agent: { name: '地產經紀', salary: 10000, payPerWork: 3200 },
+    safety: { name: '安全督導員', salary: 22000, payPerWork: 2100 },
+    construction: { name: '地盤佬', salary: 20000, payPerWork: 2000 },
+    surveyor: { name: '測量師', salary: 24000, payPerWork: 2300 },
+    engineer: { name: '工程師', salary: 26000, payPerWork: 2500 },
+    kol: { name: 'KOL 網紅', salary: 5000, payPerWork: 2800 }
+};
 
-    const jobDatabase = {
-        clerk: { name: '文員', baseSalary: 15000, energyCost: 15, stressCost: 5, levels: ['見習文員', '初級文員', '高級文員', '部門主管', '總經理'] },
-        it: { name: 'IT狗', baseSalary: 25000, energyCost: 25, stressCost: 10, levels: ['Junior IT', 'IT狗', 'Senior IT', 'IT經理', 'CTO'] },
-        sales: { name: 'Sales', baseSalary: 18000, energyCost: 20, stressCost: 8, levels: ['見習Sales', '初級Sales', '高級Sales', '銷售總監', '副總裁'] },
-        security: { name: '保安', baseSalary: 14000, energyCost: 10, stressCost: 2, levels: ['見習保安', '初級保安', '高級保安', '保安隊長', '物業經理'] },
-        cleaner: { name: '清潔', baseSalary: 13000, energyCost: 20, stressCost: 4, levels: ['清潔雜工', '清潔姐姐', '清潔組長', '清潔主任', '環境部經理'] },
-        delivery: { name: '外賣仔', baseSalary: 16000, energyCost: 30, stressCost: 6, levels: ['步兵', '單車手', '電單車手', '外賣隊長', '物流主管'] },
-        driver: { name: '司機', baseSalary: 18000, energyCost: 20, stressCost: 8, levels: ['替更司機', '的士司機', 'Uber司機', '車隊隊長', '車行老闆'] },
-        chef: { name: '廚房佬', baseSalary: 20000, energyCost: 25, stressCost: 9, levels: ['打荷', '砧板', '炒鑊', '大廚', '行政總廚'] },
-        waiter: { name: '侍應', baseSalary: 15000, energyCost: 20, stressCost: 6, levels: ['樓面', '侍應', '部長', '經理', '店長'] },
-        agent: { name: '地產經紀', baseSalary: 10000, energyCost: 15, stressCost: 10, levels: ['見習經紀', '地產代理', '高級代理', '分行經理', '樓神'] },
-        safety: { name: '安全督導員', baseSalary: 22000, energyCost: 15, stressCost: 8, levels: ['安全助理', '安全督導員', '註冊安全主任', '安全經理', '集團安全總監'] },
-        construction: { name: '地盤佬', baseSalary: 20000, energyCost: 35, stressCost: 8, levels: ['地盤雜工', '扎鐵/釘板', '地盤判頭', '地盤主管', '建築大亨'] },
-        surveyor: { name: '測量師', baseSalary: 24000, energyCost: 15, stressCost: 9, levels: ['測量助理', '測量師', '高級測量師', '首席測量師', '發展局局長'] },
-        engineer: { name: '工程師', baseSalary: 26000, energyCost: 20, stressCost: 10, levels: ['見習工程師', '助理工程師', '註冊工程師', '總工程師', '工程總監'] },
-        kol: { name: 'KOL', baseSalary: 5000, energyCost: 10, stressCost: 12, levels: ['素人', '小網紅', '帶貨主播', '百萬KOL', 'MCN老闆'] }
+const SIDE_HUSTLES = [
+    { id: 'shop', name: '🛍️ 網店代購', cost: 25000, income: 3500 },
+    { id: 'yt', name: '🎬 YouTube 頻道', cost: 40000, income: 6000 },
+    { id: 'write', name: '✍️ 網絡寫作', cost: 15000, income: 2200 }
+];
+
+const HIRE_POOL = [
+    { name: '阿明', role: '初級文員', cost: 30000, salary: 4000, output: 7500, color: '#4dabf7' },
+    { name: '阿儀', role: '數碼行銷', cost: 60000, salary: 7000, output: 13000, color: '#f783ac' },
+    { name: '阿強', role: '全端工程師', cost: 120000, salary: 13000, output: 25000, color: '#69db7c' }
+];
+
+const SAVE_KEY = 'shachiku_3d_hell_v1';
+const TIMES_OF_DAY = ['☀️ 早晨', '🌤️ 午間', '🌙 夜晚'];
+
+function createDefaultState() {
+    return {
+        gender: 'male',
+        jobKey: null,
+        money: 10000,
+        energy: 100,
+        mood: 80,
+        stress: 10,
+        health: 100,
+        age: 22,
+        day: 1,
+        timeIndex: 0,
+        workCount: 0,
+        promoLevel: 0,
+        isBoss: false,
+        isListed: false,
+        isGroup: false,
+        hasHorse: false,
+        luxury: { jet: false, yacht: false },
+        hustles: [],
+        staff: [],
+        fdBalance: 0,
+        ccDebt: 0,
+        creditScore: 100,
+        reputation: 0,
+        married: false,
+        hasBaby: false,
+        babyGender: null,
+        stockPrice: 100,
+        stockHistory: [92, 96, 94, 102, 105, 99, 101, 104, 98, 100],
+        position: null,
+        voiceEnabled: true,
+        actorState: 'idle'
     };
+}
 
-    const SIDE_HUSTLES = [
-        { id: 'shop', name: '網店', cost: 50000, income: 3000, energy: 5, stress: 5 },
-        { id: 'youtuber', name: 'YouTuber', cost: 20000, income: 1500, energy: 10, stress: 10 },
-        { id: 'novel', name: '寫小說', cost: 10000, income: 800, energy: 5, stress: 5 },
-        { id: 'miner', name: '加密礦機', cost: 100000, income: 6000, energy: 2, stress: 2 }
-    ];
+let state = createDefaultState();
 
-    let player = {
-        gender: 'male', age: 22, money: 0, energy: 100, mood: 80, stress: 10, health: 100,
-        job: '求職中', salary: 0, stage: 'gender_select', isInHospital: false, workCount: 0, hasInsurance: false, hasVHIS: false,
-        isBoss: false, companyName: '社畜無限公司', staffList: [], promotionLevel: 0,
-        properties: [], mortgage: 0, loan: 0, jobType: null,
-        car: null, hasParking: false, hasDailyParking: false, demeritPoints: 0, pet: null,
-        isDating: false, isMarried: false, hasKid: false, kidGender: null, kidAge: 1, mpf: 0, mpfTrend: "", mpfChoice: 'index', hasLifeInsurance: false,
-        companyValue: 0, isListed: false, dividendPerMonth: 0, competitor: null, competitorMultiplier: 1, permanentProfitBonus: 1,
-        slackCount: 0, autoBusiness: false, bossMpfRate: 0.05, hasBootlicked: false,
-        sideHustles: [], fixedDeposit: 0, creditCardDebt: 0, creditScore: 100, divorceWarnings: 0,
-        reputation: 0, luxury: { jet: false, yacht: false }, isGroup: false, hasHorse: false,
-        blackLoan: 0, blackDue: 0, stockPos: null, stockLeverage: 1, stockPrice: 100, stockHistory: Array(10).fill(100)
-    };
+function saveGame() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+}
 
-    let currentMonth = 0, candidates = [], timeOfDay = 0, currentDay = 1, hospitalFlag = false, interviewStep = 0;
-    const sceneEl = document.getElementById('scene');
-    const actionsEl = document.getElementById('actions');
-    const statusDisplay = document.getElementById('status-display');
-    const toastEl = document.getElementById('toast');
+function loadGame() {
+    try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) state = Object.assign(createDefaultState(), JSON.parse(raw));
+    } catch (e) {}
+}
 
-    let voiceMode = 0, voices = [];
-    function loadVoices() {
-        if ('speechSynthesis' in window) voices = window.speechSynthesis.getVoices();
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.opacity = '1';
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 2200);
+}
+
+function speakHK(text) {
+    if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+    try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-HK';
+        u.rate = 1.05;
+        window.speechSynthesis.speak(u);
+    } catch (e) {}
+}
+
+function toggleVoice() {
+    state.voiceEnabled = !state.voiceEnabled;
+    document.getElementById('voice-toggle').textContent = state.voiceEnabled ? '🔊 粵語' : '🔇 靜音';
+    saveGame();
+}
+
+function resetGame() {
+    if (!confirm('確定要重玩新一世？')) return;
+    localStorage.removeItem(SAVE_KEY);
+    state = createDefaultState();
+    updateUI();
+    renderActions();
+    document.getElementById('end-screen').style.display = 'none';
+    document.getElementById('gender-modal').style.display = 'flex';
+}
+
+function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+}
+
+function closeEventScreen(id) {
+    document.getElementById(id).style.display = 'none';
+    document.querySelectorAll('.confetti').forEach(el => el.remove());
+    updateUI();
+    renderActions();
+}
+
+function closeDivorceScreen() {
+    state.money = Math.floor(state.money * 0.5);
+    state.married = false;
+    state.mood = Math.max(10, state.mood - 25);
+    state.stress = Math.min(100, state.stress + 25);
+    closeEventScreen('divorce-screen');
+}
+
+function spawnConfetti() {
+    const emojis = ['🎉', '✨', '🎊', '💖', '🌟'];
+    for (let i = 0; i < 18; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.textContent = emojis[i % emojis.length];
+        c.style.left = (Math.random() * 94) + '%';
+        c.style.animationDelay = (Math.random() * 1.2) + 's';
+        document.body.appendChild(c);
     }
-    if ('speechSynthesis' in window) {
-        loadVoices();
-        speechSynthesis.onvoiceschanged = loadVoices;
-    }
-    function toggleVoice() {
-        voiceMode = (voiceMode + 1) % 3;
-        const btn = document.getElementById('voice-toggle');
-        if (voiceMode === 0) { btn.innerText = "🔊 粵語"; speakText("已切換至廣東話"); }
-        else if (voiceMode === 1) { btn.innerText = "🔊 國語"; speakText("已切换至普通话"); }
-        else { btn.innerText = "🔇 靜音"; if (window.speechSynthesis) window.speechSynthesis.cancel(); }
-    }
-    function speakText(text) {
-        try {
-            if (voiceMode === 2 || !('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            const ut = new SpeechSynthesisUtterance(text);
-            ut.lang = voiceMode === 0 ? 'zh-HK' : 'zh-CN';
-            const match = voices.find(v => v.lang.includes(ut.lang));
-            if (match) ut.voice = match;
-            ut.rate = 1.1;
-            window.speechSynthesis.speak(ut);
-        } catch (e) {}
-    }
+}
 
-    function saveGame() {
-        try {
-            if (['end', 'job_select', 'gender_select'].includes(player.stage)) {
-                localStorage.removeItem(SAVE_KEY);
-                return;
-            }
-            localStorage.setItem(SAVE_KEY, JSON.stringify({ player, currentMonth, timeOfDay, currentDay }));
-        } catch (e) {}
-    }
-
-    function loadGame() {
-        try {
-            const saved = localStorage.getItem(SAVE_KEY);
-            if (!saved) return false;
-            const d = JSON.parse(saved);
-            player = Object.assign({}, player, d.player);
-            currentMonth = d.currentMonth || 0;
-            timeOfDay = d.timeOfDay || 0;
-            currentDay = d.currentDay || 1;
-            return true;
-        } catch (e) { return false; }
-    }
-
-    function resetGame() {
-        if (confirm("確定要清除所有進度，重新投胎嗎？")) {
-            localStorage.removeItem(SAVE_KEY);
-            location.reload();
-        }
-    }
-
-    function selectGender(g) {
-        player.gender = g;
-        closeModal('gender-modal');
-        player.stage = 'job_select';
+function selectGender(g) {
+    state.gender = g;
+    closeModal('gender-modal');
+    updateCharacterVisuals();
+    if (!state.jobKey && !state.isBoss) {
         document.getElementById('job-modal').style.display = 'flex';
-        showToast(g === 'male' ? "👨 男社畜，準備接受社會毒打！" : "👩 女社畜，準備接受社會毒打！");
     }
+    saveGame();
+    updateUI();
+}
 
-    function addActionBtn(label, sub, cls, fn) {
+function selectJob(key) {
+    state.jobKey = key;
+    closeModal('job-modal');
+    showDialogue('HR 經理', `歡迎加入！你而家係「${JOBS[key].name}」，記住準時交貨、唔好成日摸魚！`, [
+        { text: '收到，努力開工！', onClick: () => { hideDialogue(); renderActions(); } }
+    ]);
+    saveGame();
+    updateUI();
+    renderActions();
+}
+
+function showDialogue(speaker, text, choices) {
+    const box = document.getElementById('dialogue-box');
+    document.getElementById('speaker-name').textContent = speaker;
+    document.getElementById('dialogue-text').textContent = text;
+    const cWrap = document.getElementById('choices');
+    cWrap.innerHTML = '';
+    (choices || []).forEach(ch => {
         const btn = document.createElement('button');
-        btn.className = `action-btn ${cls || ''}`;
-        btn.innerHTML = `${label}<small>${sub}</small>`;
-        btn.onclick = fn;
-        actionsEl.appendChild(btn);
-    }
+        btn.className = 'choice-btn';
+        btn.textContent = ch.text;
+        btn.onclick = ch.onClick;
+        cWrap.appendChild(btn);
+    });
+    box.style.display = 'flex';
+}
 
-    function gameOver(reason) {
-        stopAutoBusiness();
-        document.getElementById('end-title').innerText = "人生落幕";
-        document.getElementById('end-stats').innerHTML =
-            `${reason}<br><br>` +
-            `享年：<b>${player.age} 歲</b><br>` +
-            `最終資產：<b>$${Math.floor(player.money).toLocaleString()}</b><br>` +
-            `累計打工次數：<b>${player.workCount} 次</b>`;
-        document.getElementById('end-screen').style.display = 'flex';
-        localStorage.removeItem(SAVE_KEY);
-    }
+function hideDialogue() {
+    document.getElementById('dialogue-box').style.display = 'none';
+}
 
-    function updateHUD() {
-        document.getElementById('bar-money').style.width = `${Math.min(100, (player.money / 1000000) * 100)}%`;
-        document.getElementById('val-money').innerText = `$${Math.floor(player.money).toLocaleString()}`;
-        document.getElementById('bar-energy').style.width = `${Math.max(0, player.energy)}%`;
-        document.getElementById('val-energy').innerText = Math.floor(player.energy);
-        document.getElementById('bar-mood').style.width = `${Math.max(0, player.mood)}%`;
-        document.getElementById('val-mood').innerText = Math.floor(player.mood);
-        document.getElementById('bar-stress').style.width = `${Math.min(100, player.stress)}%`;
-        document.getElementById('val-stress').innerText = Math.floor(player.stress);
-        document.getElementById('bar-health').style.width = `${Math.max(0, player.health)}%`;
-        document.getElementById('val-health').innerText = Math.floor(player.health);
+function advanceTurn(energyDelta = 0, stressDelta = 0, moodDelta = 0, healthDelta = 0) {
+    state.energy = Math.max(0, Math.min(100, state.energy + energyDelta));
+    state.stress = Math.max(0, Math.min(100, state.stress + stressDelta));
+    state.mood = Math.max(0, Math.min(100, state.mood + moodDelta));
+    state.health = Math.max(0, Math.min(100, state.health + healthDelta));
 
-        let timeStr = timeOfDay === 0 ? '☀️早' : (timeOfDay === 1 ? '🌤️午' : '🌙晚');
-        let displayStr = `🎂 ${player.age}歲 | D${currentDay} ${timeStr} | `;
-
-        if (player.isGroup) { statusDisplay.innerText = displayStr + `🌐 跨國集團`; statusDisplay.style.color = '#ffd43b'; }
-        else if (player.luxury.jet || player.luxury.yacht) { statusDisplay.innerText = displayStr + `🛥️ 超級富豪`; statusDisplay.style.color = '#ffa94d'; }
-        else if (player.reputation >= 5000) { statusDisplay.innerText = displayStr + `🌟 大慈善家`; statusDisplay.style.color = '#ffa94d'; }
-        else if (player.reputation >= 1000) { statusDisplay.innerText = displayStr + `🏛️ 慈善家`; statusDisplay.style.color = '#69db7c'; }
-        else if (player.isListed) { statusDisplay.innerText = displayStr + `💹 資本家`; statusDisplay.style.color = '#69db7c'; }
-        else if (player.isBoss) { statusDisplay.innerText = displayStr + `👑 老闆`; statusDisplay.style.color = '#ffd43b'; }
-        else { statusDisplay.innerText = displayStr + `💼 ${player.job}`; statusDisplay.style.color = '#c5d0e6'; }
-
-        const barEnergy = document.getElementById('bar-energy');
-        const barStress = document.getElementById('bar-stress');
-        if (player.stage === 'work') {
-            barEnergy.classList.toggle('warning-flash', player.energy <= 20);
-            barStress.classList.toggle('warning-flash', player.stress >= 80);
-        }
-
-        if (player.isGroup || player.luxury.jet || player.luxury.yacht) sceneEl.className = 'bg-luxury';
-        else if (player.isBoss || player.isListed) sceneEl.className = 'bg-boss';
-        else sceneEl.className = timeOfDay === 0 ? 'bg-morning' : (timeOfDay === 1 ? 'bg-noon' : 'bg-night');
-
-        if (player.health <= 0) { gameOver("你因為長期過勞，不幸猝死..."); return; }
-        if (player.stage === 'work' && (player.energy <= 0 || player.stress >= 100) && !hospitalFlag) triggerHospital();
-        renderStaffScene();
-        saveGame();
-    }
-
-    const STAFF_STATUSES = [
-        { emoji: '⌨️', text: '打字中' }, { emoji: '📞', text: '傾緊電話' }, { emoji: '😴', text: '摸魚中' },
-        { emoji: '☕', text: '沖緊咖啡' }, { emoji: '📄', text: '睇文件' }, { emoji: '🐟', text: '偷懶中' },
-        { emoji: '💼', text: '見客中' }, { emoji: '🤔', text: '諗緊嘢' }, { emoji: '🖨️', text: '印嘢' }, { emoji: '😰', text: 'OT 中' }
-    ];
-
-    function renderStaffScene() {
-        const officeView = document.getElementById('office-view');
-        const staffGrid = document.getElementById('staff-grid');
-        if (!officeView || !staffGrid) return;
-        if (!player.isBoss || player.isListed) { officeView.classList.remove('active'); return; }
-        officeView.classList.add('active');
-        staffGrid.innerHTML = '';
-        const colors = ['#4dabf7', '#ff6b6b', '#b197fc', '#38d9a9', '#ffd43b', '#ffa94d'];
-
-        player.staffList.forEach((s, idx) => {
-            if (!s.status) s.status = STAFF_STATUSES[0];
-            let isSlacking = s.status.text === '摸魚中' || s.status.text === '偷懶中';
-            let shirtColor = s.isManager ? '#ffd43b' : (s.hasOptions ? '#f06595' : colors[idx % colors.length]);
-            let div = document.createElement('div');
-            div.className = 'staff-desk' + (s.isManager ? ' manager' : '') + (s.hasOptions ? ' optioned' : '') + (isSlacking ? ' slacking' : '');
-            let faceEmoji = isSlacking ? '> <' : (s.status.text === 'OT 中' ? '😰' : '^ ^');
-            div.innerHTML = `
-                <div class="desk-level">${s.isManager ? '👔 主管' : (s.hasOptions ? '🚀 期權' : 'Lv.' + (s.level || 1))}</div>
-                <div class="staff-char" style="--c-color: ${shirtColor};">
-                    <div class="s-torso"></div>
-                    <div class="s-face">${faceEmoji}</div>
-                </div>
-                <div class="desk-name">${s.name}</div>
-                <div class="desk-status">${s.status.emoji} ${s.status.text}</div>
-                ${isSlacking ? '<div class="catch-hint">👆 點擊抓摸魚</div>' : ''}
-            `;
-            if (isSlacking) div.onclick = () => catchSlacking(idx);
-            staffGrid.appendChild(div);
-        });
-
-        for (let i = player.staffList.length; i < MAX_STAFF; i++) {
-            let div = document.createElement('div');
-            div.className = 'empty-desk';
-            div.innerText = '空位';
-            staffGrid.appendChild(div);
+    state.timeIndex++;
+    if (state.timeIndex >= 3) {
+        state.timeIndex = 0;
+        state.day++;
+        if (state.day % 30 === 0) {
+            state.age++;
+            onMonthlySettlement();
         }
     }
 
-    let staffStatusTimer = null;
-    function startStaffStatusTimer() {
-        if (staffStatusTimer) return;
-        staffStatusTimer = setInterval(() => {
-            if (!player.isBoss || player.isListed || !player.staffList.length) return;
-            let canSlackList = player.staffList.filter(s => !s.hasOptions);
-            if (!canSlackList.length) return;
-            let idx = player.staffList.indexOf(canSlackList[Math.floor(Math.random() * canSlackList.length)]);
-            player.staffList[idx].status = STAFF_STATUSES[Math.floor(Math.random() * STAFF_STATUSES.length)];
-            renderStaffScene();
-        }, 4000);
+    // 隨機抽查員工摸魚
+    if (state.isBoss && state.staff.length > 0 && Math.random() < 0.35) {
+        const idx = Math.floor(Math.random() * state.staff.length);
+        state.staff[idx].slacking = true;
     }
 
-    function catchSlacking(idx) {
-        const s = player.staffList[idx];
-        if (!s || s.hasOptions) return;
-        document.getElementById('slacking-name').innerText = s.name;
-        document.getElementById('slacking-modal').style.display = 'flex';
-        window._slackingIdx = idx;
+    // 股票走勢波動
+    const delta = (Math.random() - 0.48) * 14;
+    state.stockPrice = Math.max(20, Math.round((state.stockPrice + delta) * 10) / 10);
+    state.stockHistory.push(state.stockPrice);
+    if (state.stockHistory.length > 14) state.stockHistory.shift();
+
+    checkLifeEvents();
+    saveGame();
+    updateUI();
+}
+
+function onMonthlySettlement() {
+    let income = 0;
+    if (state.isBoss) {
+        const staffNet = state.staff.reduce((acc, s) => acc + (s.slacking ? -s.salary * 0.5 : (s.output - s.salary)), 0);
+        income += 25000 + staffNet;
+    } else if (state.jobKey) {
+        income += Math.round(JOBS[state.jobKey].salary * (1 + state.promoLevel * 0.25));
     }
-
-    function resolveSlacking(action) {
-        const idx = window._slackingIdx;
-        const s = player.staffList[idx];
-        document.getElementById('slacking-modal').style.display = 'none';
-        if (!s) return;
-        if (action === 'warn') { player.mood = Math.min(100, player.mood + 5); showToast(`⚠️ 口頭警告咗 ${s.name}！`); }
-        else if (action === 'fine') { player.money += 5000; player.mood = Math.min(100, player.mood + 10); showToast(`💰 罰咗 ${s.name} $5,000！`); }
-        else if (action === 'fire') { player.staffList.splice(idx, 1); player.mood = Math.max(0, player.mood - 10); showToast(`🔥 炒咗 ${s.name} 魷魚！`); }
-        else if (action === 'forgive') { player.mood = Math.min(100, player.mood + 10); player.stress = Math.max(0, player.stress - 5); showToast(`😌 原諒咗 ${s.name}！`); }
-        if (player.staffList[idx]) player.staffList[idx].status = STAFF_STATUSES[0];
-        renderStaffScene();
-        updateHUD();
+    state.hustles.forEach(hid => {
+        const h = SIDE_HUSTLES.find(x => x.id === hid);
+        if (h) income += h.income;
+    });
+    if (state.fdBalance > 0) {
+        income += Math.round(state.fdBalance * 0.003);
     }
+    if (state.luxury.jet) income -= 50000;
+    if (state.luxury.yacht) income -= 100000;
+    if (state.ccDebt > 0) {
+        const interest = Math.round(state.ccDebt * 0.05);
+        income -= interest;
+        state.creditScore = Math.max(0, state.creditScore - 5);
+    }
+    state.money += income;
+    showToast(`📅 月結算：淨現金流 ${income >= 0 ? '+' : ''}$${income.toLocaleString()}`);
+}
 
-    const EXCUSE_KEYWORDS = ['老闆', '辛苦', '加班', '公司', '努力', '貢獻', '體諒', '業績', '跟進', '交貨', '搏殺', '做嘢', '完成'];
+function checkLifeEvents() {
+    if (state.health <= 0) {
+        showEndScreen('💀 過勞倒下', `你喺 ${state.age} 歲第 ${state.day} 天因健康歸零入院，最終財產 $${state.money.toLocaleString()}。`);
+        return;
+    }
+    if (state.stress >= 100 && state.mood <= 5) {
+        showEndScreen('🧠 精神爆煲', `長期高壓令你決定辭職環遊世界，留下 $${state.money.toLocaleString()} 存款。`);
+        return;
+    }
+    if (!state.married && state.age >= 26 && state.money >= 80000 && Math.random() < 0.14) {
+        state.married = true;
+        document.getElementById('wedding-screen').style.display = 'flex';
+        spawnConfetti();
+        speakHK('恭喜晒！你成功結婚啦！');
+    } else if (state.married && !state.hasBaby && Math.random() < 0.14) {
+        document.getElementById('baby-gender-screen').style.display = 'flex';
+        spawnConfetti();
+    } else if (state.married && state.stress >= 85 && state.mood <= 25 && Math.random() < 0.18) {
+        document.getElementById('divorce-screen').style.display = 'flex';
+    }
+}
 
-    function showSlackingCaughtModal() {
-        document.getElementById('slacking-excuse-input').value = '';
+function setBabyGender(g) {
+    state.hasBaby = true;
+    state.babyGender = g;
+    document.getElementById('baby-gender-screen').style.display = 'none';
+    document.getElementById('baby-screen').style.display = 'flex';
+    speakHK(g === 'boy' ? '恭喜生咗個健康男仔！' : '恭喜生咗個可愛女仔！');
+}
+
+function showEndScreen(title, summary) {
+    document.getElementById('end-title').textContent = title;
+    document.getElementById('end-summary').textContent = summary;
+    document.getElementById('end-screen').style.display = 'flex';
+}
+
+function doWork() {
+    if (state.energy < 15) {
+        showToast('體力不足！');
+        state.actorState = 'sleeping';
+        updateCharacterVisuals();
+        return;
+    }
+    const base = state.isBoss ? 8000 : (state.jobKey ? JOBS[state.jobKey].payPerWork : 800);
+    const earned = Math.round(base * (1 + state.promoLevel * 0.2));
+    state.money += earned;
+    state.workCount++;
+    state.actorState = 'working';
+    showToast(`💼 努力工作 +$${earned.toLocaleString()}`);
+    speakHK(`努力工作，賺咗 ${earned} 蚊`);
+    advanceTurn(-18, 12, -5, -2);
+}
+
+function doSlouch() {
+    if (Math.random() < 0.32) {
+        state.actorState = 'slacking';
+        updateCharacterVisuals();
         document.getElementById('boss-verdict').style.display = 'none';
         document.getElementById('boss-verdict').className = '';
-        document.getElementById('slacking-submit-btn').style.display = 'block';
-        document.getElementById('slacking-close-btn').style.display = 'none';
+        document.getElementById('slacking-excuse-input').value = '';
         document.getElementById('slacking-caught-modal').style.display = 'flex';
-        speakText("你被老闆捉到摸魚！快啲解釋！");
+        speakHK('喂！你喺度做緊乜嘢？');
+        return;
     }
+    state.actorState = 'slacking';
+    showToast('🐟 摸魚成功！心情回升，壓力略減');
+    advanceTurn(-5, -8, 12, 0);
+}
 
-    function submitSlackingExcuse() {
-        const text = document.getElementById('slacking-excuse-input').value.trim();
-        const submitBtn = document.getElementById('slacking-submit-btn');
-        const closeBtn = document.getElementById('slacking-close-btn');
-        const verdict = document.getElementById('boss-verdict');
+function submitExcuse() {
+    const excuse = document.getElementById('slacking-excuse-input').value.trim();
+    const verdict = document.getElementById('boss-verdict');
+    const keywords = ['報表', '數據', '客戶', '系統', '優化', '進度', '報告', 'ai', '測試'];
+    const passed = excuse.length >= 6 && keywords.some(k => excuse.toLowerCase().includes(k));
+    verdict.style.display = 'block';
+    if (passed) {
+        verdict.className = 'success';
+        verdict.textContent = '老細：「算你有道理，繼續跟進，唔好再喺度發呆！」（免受罰款）';
+        setTimeout(() => { closeModal('slacking-caught-modal'); advanceTurn(-5, 5, 4, 0); }, 1100);
+    } else {
+        verdict.className = 'fail';
+        verdict.textContent = '老細：「借口多多！今個月扣你 $1,500 津貼！」';
+        state.money = Math.max(0, state.money - 1500);
+        setTimeout(() => { closeModal('slacking-caught-modal'); advanceTurn(-5, 16, -12, 0); }, 1200);
+    }
+}
 
-        if (text.length < 5) {
-            verdict.className = 'fail'; verdict.style.display = 'block'; verdict.innerHTML = '😠 老闆：「罰 $1,000！」';
-            applySlackingCaughtPenalty(); submitBtn.style.display = 'none'; closeBtn.style.display = 'block';
-            advanceTime(); triggerTicketEvent(); checkMonthEnd(); updateHUD(); updateActionButtons(); return;
+function doPromote() {
+    const need = (state.promoLevel + 1) * 10;
+    if (state.workCount < need) {
+        showToast(`需累積工作 ${need} 次先可申請升職（現有 ${state.workCount} 次）`);
+        return;
+    }
+    state.promoLevel++;
+    showToast(`📈 升職成功！目前職級 Lv.${state.promoLevel}`);
+    speakHK('恭喜升職，人工加咗！');
+    advanceTurn(-10, 6, 18, 0);
+}
+
+function doSleep() {
+    state.actorState = 'sleeping';
+    state.energy = 100;
+    state.stress = Math.max(0, state.stress - 25);
+    state.health = Math.min(100, state.health + 8);
+    showToast('🛌 瞓覺休息：體力回滿，壓力大減！');
+    advanceTurn(0, -10, 8, 5);
+}
+
+function openRelax() { document.getElementById('relax-modal').style.display = 'flex'; }
+function doRelax(cost, stressDrop, moodGain, label) {
+    if (state.money < cost) { showToast('資金不足！'); return; }
+    state.money -= cost;
+    closeModal('relax-modal');
+    showToast(`🎮 ${label}完成！壓力 -${stressDrop}，心情 +${moodGain}`);
+    advanceTurn(-5, -stressDrop, moodGain, 4);
+}
+
+function openSideHustle() {
+    const list = document.getElementById('sidehustle-list');
+    list.innerHTML = '';
+    SIDE_HUSTLES.forEach(h => {
+        const owned = state.hustles.includes(h.id);
+        const row = document.createElement('div');
+        row.className = 'staff-card';
+        row.innerHTML = `<div class="staff-info"><b>${h.name}</b><small>成本 $${h.cost.toLocaleString()} · 每月 +$${h.income.toLocaleString()}</small></div>`;
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.style.textAlign = 'center';
+        btn.textContent = owned ? '已擁有' : '投資';
+        btn.disabled = owned || state.money < h.cost;
+        btn.onclick = () => {
+            state.money -= h.cost;
+            state.hustles.push(h.id);
+            saveGame();
+            updateUI();
+            openSideHustle();
+        };
+        row.appendChild(btn);
+        list.appendChild(row);
+    });
+    document.getElementById('sidehustle-modal').style.display = 'flex';
+}
+
+function openBank() {
+    document.getElementById('bank-status').innerHTML =
+        `定期存款：$${state.fdBalance.toLocaleString()}<br>信用卡欠款：$${state.ccDebt.toLocaleString()}<br>信用評分：${state.creditScore} 分`;
+    document.getElementById('bank-modal').style.display = 'flex';
+}
+function depositFD(amt) {
+    if (state.money < amt) { showToast('現金不足！'); return; }
+    state.money -= amt;
+    state.fdBalance += amt;
+    saveGame(); updateUI(); openBank();
+}
+function withdrawFD() {
+    if (state.fdBalance <= 0) { showToast('冇定期存款可提取'); return; }
+    state.money += state.fdBalance;
+    state.fdBalance = 0;
+    saveGame(); updateUI(); openBank();
+}
+function useCreditCard(amt) {
+    state.money += amt;
+    state.ccDebt += amt;
+    saveGame(); updateUI(); openBank();
+}
+function repayCreditCard() {
+    if (state.ccDebt <= 0) { showToast('冇信用卡欠款'); return; }
+    if (state.money < state.ccDebt) { showToast('現金唔夠還清全數'); return; }
+    state.money -= state.ccDebt;
+    state.ccDebt = 0;
+    state.creditScore = Math.min(100, state.creditScore + 5);
+    saveGame(); updateUI(); openBank();
+}
+
+function openStock() {
+    const chart = document.getElementById('stock-chart');
+    chart.innerHTML = '';
+    const maxV = Math.max(...state.stockHistory, 120);
+    state.stockHistory.forEach((v, i) => {
+        const bar = document.createElement('div');
+        const prev = i > 0 ? state.stockHistory[i - 1] : v;
+        bar.className = 'stock-bar' + (v >= prev ? ' up' : '');
+        bar.style.height = Math.max(14, Math.min(100, Math.round((v / maxV) * 90))) + '%';
+        chart.appendChild(bar);
+    });
+    const posText = state.position
+        ? `${state.position.side === 'buy' ? '買升' : '買跌'} @ $${state.position.entry}（現價 $${state.stockPrice}）`
+        : '無';
+    const levText = state.position ? `${state.position.leverage}x` : '1x';
+    document.getElementById('stock-status').innerHTML = `現價：$${state.stockPrice} | 當前倉位：${posText}<br>槓桿：${levText}`;
+    document.getElementById('stock-modal').style.display = 'flex';
+}
+function tradeStock(side, leverage) {
+    const margin = Math.min(state.money, 10000);
+    if (margin < 1000) { showToast('本金不足 $1,000'); return; }
+    if (state.position) closePosition();
+    state.money -= margin;
+    state.position = { side, leverage, margin, entry: state.stockPrice };
+    saveGame(); updateUI(); openStock();
+}
+function closePosition() {
+    if (!state.position) { showToast('目前冇持倉'); return; }
+    const diffRatio = (state.stockPrice - state.position.entry) / state.position.entry;
+    const signed = state.position.side === 'buy' ? diffRatio : -diffRatio;
+    const pnl = Math.max(-state.position.margin, Math.round(state.position.margin * signed * state.position.leverage));
+    state.money += state.position.margin + pnl;
+    state.position = null;
+    showToast(`📈 平倉結算：${pnl >= 0 ? '+' : ''}$${pnl.toLocaleString()}`);
+    saveGame(); updateUI(); openStock();
+}
+
+function startBusiness() {
+    if (state.money < 300000) { showToast('創業需要 $300,000 資本'); return; }
+    state.money -= 300000;
+    state.isBoss = true;
+    if (state.staff.length === 0) {
+        state.staff.push(Object.assign({}, HIRE_POOL[0], { level: 1, slacking: false, optioned: false }));
+    }
+    showToast('🚀 恭喜做老闆！社畜無限公司正式開張！');
+    speakHK('恭喜做老闆！而家輪到你管人啦');
+    saveGame();
+    updateUI();
+    renderActions();
+}
+
+function openStaffModal() {
+    const wrap = document.getElementById('staff-list');
+    wrap.innerHTML = '';
+    HIRE_POOL.forEach(emp => {
+        const card = document.createElement('div');
+        card.className = 'staff-card';
+        card.innerHTML = `<div class="staff-info"><b>${emp.name} · ${emp.role}</b><small>招聘費 $${emp.cost.toLocaleString()} · 產出 $${emp.output.toLocaleString()}/月</small></div>`;
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = '聘請';
+        btn.disabled = state.money < emp.cost || state.staff.length >= 6;
+        btn.onclick = () => {
+            state.money -= emp.cost;
+            state.staff.push(Object.assign({}, emp, { level: 1, slacking: false, optioned: false }));
+            saveGame(); updateUI(); renderOfficeView(); openStaffModal();
+        };
+        card.appendChild(btn);
+        wrap.appendChild(card);
+    });
+    document.getElementById('staff-modal').style.display = 'flex';
+}
+
+function renderOfficeView() {
+    const grid = document.getElementById('staff-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+        const s = state.staff[i];
+        if (!s) {
+            const empty = document.createElement('div');
+            empty.className = 'empty-desk';
+            empty.textContent = '＋ 空置工位';
+            grid.appendChild(empty);
+            continue;
         }
-        let chance = 0.15;
-        if (text.length >= 15) chance += 0.20;
-        if (text.length >= 30) chance += 0.15;
-        if (text.length >= 60) chance += 0.10;
-        let hitKeywords = 0;
-        EXCUSE_KEYWORDS.forEach(k => { if (text.includes(k)) hitKeywords++; });
-        chance += Math.min(3, hitKeywords) * 0.10;
-        chance = Math.min(0.90, chance);
-
-        if (Math.random() < chance) {
-            player.mood = Math.min(100, player.mood + 15); player.stress = Math.max(0, player.stress - 5);
-            verdict.className = 'success'; verdict.innerHTML = `😅 老闆：「算你講得有道理，下次唔好咁明目張膽。」<br><span style="color:#69db7c;">免罰！心情 +15，壓力 -5</span>`;
-            showToast("🎉 成功狡辯！");
-        } else {
-            verdict.className = 'fail'; verdict.innerHTML = `😡 老闆：「你當我傻嘅？罰 $1,000！」`;
-            applySlackingCaughtPenalty();
-        }
-        verdict.style.display = 'block'; submitBtn.style.display = 'none'; closeBtn.style.display = 'block';
-        advanceTime(); triggerTicketEvent(); checkMonthEnd(); updateHUD(); updateActionButtons();
+        const desk = document.createElement('div');
+        desk.className = 'staff-desk' + (s.level >= 2 ? ' manager' : '') + (s.optioned ? ' optioned' : '') + (s.slacking ? ' slacking' : '');
+        desk.innerHTML = `
+            <span class="desk-level">Lv.${s.level} ${s.role}</span>
+            <div class="staff-char">
+                <div class="s-torso" style="--c-color:${s.color};"></div>
+                <span class="s-face">${s.slacking ? '摸魚' : '開工'}</span>
+            </div>
+            <span class="desk-name">${s.name}</span>
+            <span class="desk-status">+$${s.output.toLocaleString()}/月</span>
+            ${s.slacking ? '<span class="catch-hint">點我捉摸魚！</span>' : ''}
+        `;
+        desk.onclick = () => {
+            if (s.slacking) {
+                s.slacking = false;
+                s.output += 1200;
+                showToast(`👀 捉到 ${s.name} 摸魚！勒令加班，產出 +$1,200/月`);
+            } else {
+                s.level++;
+                s.output = Math.round(s.output * 1.2);
+                showToast(`⬆️ ${s.name} 升級至 Lv.${s.level}`);
+            }
+            saveGame();
+            renderOfficeView();
+        };
+        grid.appendChild(desk);
     }
+}
 
-    function applySlackingCaughtPenalty() {
-        player.stress = Math.min(100, player.stress + 15); player.mood = Math.max(0, player.mood - 5);
-        if (player.money >= 1000) player.money -= 1000;
-        else { player.money = 0; player.stress = Math.min(100, player.stress + 10); }
+function openCharity() {
+    const rank = state.reputation >= 500 ? '城中鉅子' : (state.reputation >= 100 ? '慈善家' : '平民');
+    document.getElementById('charity-status').innerHTML = `目前聲望：${state.reputation}<br>稱號：${rank}`;
+    document.getElementById('charity-modal').style.display = 'flex';
+}
+function doDonate(cost, repGain, moodGain) {
+    if (state.money < cost) { showToast('資金不足！'); return; }
+    state.money -= cost;
+    state.reputation += repGain;
+    state.mood = Math.min(100, state.mood + moodGain);
+    showToast(`🏛️ 善舉完成！聲望 +${repGain}`);
+    saveGame(); updateUI(); openCharity();
+}
+
+function openLuxury() {
+    const owned = [];
+    if (state.luxury.jet) owned.push('私人飛機');
+    if (state.luxury.yacht) owned.push('超級遊艇');
+    if (state.isGroup) owned.push('跨國集團');
+    if (state.hasHorse) owned.push('專屬賽馬');
+    document.getElementById('luxury-status').textContent = owned.length ? `已擁有：${owned.join('、')}` : '你未有頂級資產';
+    document.getElementById('btn-group').disabled = state.isGroup || state.money < 100000000;
+    document.getElementById('btn-horse').disabled = state.hasHorse || state.money < 10000000;
+    document.getElementById('luxury-modal').style.display = 'flex';
+}
+function buyLuxury(key, cost) {
+    if (state.luxury[key]) { showToast('已經擁有'); return; }
+    if (state.money < cost) { showToast('資金不足'); return; }
+    state.money -= cost;
+    state.luxury[key] = true;
+    state.mood = 100;
+    saveGame(); updateUI(); openLuxury();
+}
+function buyGroup() {
+    if (state.money < 100000000) { showToast('需 $100M 資金'); return; }
+    state.money -= 100000000;
+    state.isGroup = true;
+    saveGame(); updateUI(); openLuxury();
+}
+function buyHorse() {
+    if (state.money < 10000000) { showToast('需 $10M 資金'); return; }
+    state.money -= 10000000;
+    state.hasHorse = true;
+    saveGame(); updateUI(); openLuxury();
+}
+
+function updateCharacterVisuals() {
+    const isFemale = state.gender === 'female';
+    const hair = document.getElementById('player-hair');
+    const body = document.getElementById('player-body');
+    const tie = document.getElementById('player-tie');
+    const fig = document.getElementById('player-fig');
+    const poseLabel = document.getElementById('player-pose-label');
+
+    hair.className = 'fig-hair' + (isFemale ? ' female' : '');
+    body.className = 'fig-body' + (state.isBoss ? ' boss' : (isFemale ? ' female' : ''));
+    tie.style.display = isFemale || state.isBoss ? 'none' : 'block';
+
+    fig.className = 'actor-figure';
+    if (state.actorState === 'working') { fig.classList.add('working'); poseLabel.textContent = '瘋狂打字中'; }
+    else if (state.actorState === 'slacking') { fig.classList.add('slacking'); poseLabel.textContent = '偷偷摸魚中'; }
+    else if (state.actorState === 'sleeping') { fig.classList.add('sleeping'); poseLabel.textContent = '昏睡補眠中'; }
+    else { poseLabel.textContent = state.isBoss ? '坐鎮辦公室' : '準備開工'; }
+
+    document.getElementById('npc-name-label').textContent = state.isBoss ? '財務總監' : '老細 / HR';
+    document.getElementById('npc-sub-label').textContent = state.isBoss ? `員工 ${state.staff.length}/6 人` : '睇緊你表現';
+}
+
+function updateUI() {
+    const moneyPct = Math.max(4, Math.min(100, Math.round((state.money / 500000) * 100)));
+    document.getElementById('bar-money').style.width = moneyPct + '%';
+    document.getElementById('val-money').textContent = '$' + state.money.toLocaleString();
+
+    document.getElementById('bar-energy').style.width = state.energy + '%';
+    document.getElementById('val-energy').textContent = state.energy;
+
+    document.getElementById('bar-mood').style.width = state.mood + '%';
+    document.getElementById('val-mood').textContent = state.mood;
+
+    const stressBar = document.getElementById('bar-stress');
+    stressBar.style.width = state.stress + '%';
+    stressBar.classList.toggle('warning-flash', state.stress >= 80);
+    document.getElementById('val-stress').textContent = state.stress;
+
+    document.getElementById('bar-health').style.width = state.health + '%';
+    document.getElementById('val-health').textContent = state.health;
+
+    const jobTitle = state.isBoss
+        ? (state.isGroup ? '跨國集團主席' : '社畜無限公司老闆')
+        : (state.jobKey ? `${JOBS[state.jobKey].name}${state.promoLevel > 0 ? ` Lv.${state.promoLevel}` : ''}` : '求職中');
+
+    document.getElementById('status-display').textContent =
+        `🎂 ${state.age}歲 | 第${state.day}天 ${TIMES_OF_DAY[state.timeIndex]} | 💼 ${jobTitle}`;
+
+    const scene = document.getElementById('scene');
+    scene.className = state.isGroup || state.luxury.yacht
+        ? 'bg-luxury'
+        : (state.isBoss ? 'bg-boss' : (state.timeIndex === 0 ? 'bg-morning' : (state.timeIndex === 1 ? 'bg-noon' : 'bg-night')));
+
+    const stage = document.getElementById('character-stage');
+    const officeView = document.getElementById('office-view');
+    if (state.isBoss) {
+        stage.style.display = 'none';
+        officeView.classList.add('active');
+        renderOfficeView();
+    } else {
+        officeView.classList.remove('active');
+        stage.style.display = 'flex';
     }
+    updateCharacterVisuals();
+}
 
-    function closeSlackingCaught() { document.getElementById('slacking-caught-modal').style.display = 'none'; }
+function renderActions() {
+    const actions = document.getElementById('actions');
+    actions.innerHTML = '';
 
-    function advanceTime() {
-        timeOfDay++;
-        if (timeOfDay > 2) {
-            timeOfDay = 0; currentDay++;
-            player.hasBootlicked = false;
-            if (player.hasDailyParking) { player.hasDailyParking = false; showToast("⏱️ 日租停車場已到期！"); }
-            if (player.isMarried && player.hasKid && Math.random() < 0.2 && player.stage === 'work') triggerFamilyEvent(false);
-        }
-        updateHUD();
-    }
-
-    function showToast(msg) {
-        if (!toastEl) return;
-        toastEl.innerText = msg; toastEl.style.opacity = 1;
-        clearTimeout(window.toastTimer);
-        window.toastTimer = setTimeout(() => { toastEl.style.opacity = 0; }, 3000);
-        speakText(msg);
-    }
-
-    function closeModal(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
-    function closeEventScreen(id) { document.getElementById(id).style.display = 'none'; advanceTime(); checkMonthEnd(); updateHUD(); updateActionButtons(); }
-
-    function selectJob(type) { player.jobType = type; interviewStep = 0; closeModal('job-modal'); startInterview(); }
-
-    const questionBank = [
-        { q: "第一題：你覺得自己有咩優點？", opts: [{ t: "我勤力、聽話、唔怕蝕底！", m: 10, s: 5 }, { t: "我優點係無缺點。", m: -10, s: 15 }, { t: "我準時收工，絕不OT。", m: -20, s: 30 }] },
-        { q: "第二題：你點睇OT（加班）？", opts: [{ t: "OT係社畜嘅光榮！", m: 5, s: 10 }, { t: "有補水就OT。", m: 10, s: 5 }, { t: "OT犯法，我報勞工處。", m: -30, s: 20 }] },
-        { q: "第三題：工作量多到做唔完，你會點？", opts: [{ t: "死頂通宵！", m: -10, s: 15 }, { t: "同老闆反映。", m: 5, s: 5 }, { t: "直接辭職！", m: -20, s: 10 }] },
-        { q: "第四題：遇到無理取鬧嘅客，你會點？", opts: [{ t: "笑住道歉攬上身。", m: -10, s: 10 }, { t: "據理力爭同佢死過！", m: 10, s: 15 }, { t: "左耳入右耳出。", m: 5, s: 2 }] },
-        { q: "第五題：有更好嘅公司挖角，你會走嗎？", opts: [{ t: "誓死追隨公司！", m: 20, s: 5 }, { t: "邊度人工高就去邊度。", m: 5, s: 8 }, { t: "帶埋成個Team走！", m: -20, s: 20 }] }
+    const defs = [
+        { cls: 'work', title: '💼 努力工作', sub: state.isBoss ? '巡視業務賺錢' : '賺取薪金與升職進度', fn: doWork },
+        { cls: '', title: '🐟 摸魚', sub: '有機會被老細捉包', fn: doSlouch },
+        { cls: 'rest', title: '🛌 睡覺休息', sub: '壓力 -25，體力回滿', fn: doSleep },
+        { cls: '', title: '🎮 休閒減壓', sub: '按摩 / 食大餐 / 唱K', fn: openRelax },
+        { cls: 'buy', title: '💼 副業外快', sub: '網店 / YouTube / 寫作', fn: openSideHustle },
+        { cls: '', title: '📈 真實 K 線股市', sub: `現價 $${state.stockPrice}`, fn: openStock },
+        { cls: '', title: '🏦 銀行系統', sub: '定期 / 信用卡 / 信用分', fn: openBank },
+        { cls: 'boss', title: '🏛️ 慈善與聲望', sub: `聲望 ${state.reputation}`, fn: openCharity },
+        { cls: 'casino', title: '🛥️ 頂級奢侈品', sub: '飛機 / 遊艇 / 賽馬', fn: openLuxury }
     ];
 
-    function startInterview() {
-        player.stage = 'interview';
-        document.getElementById('dialogue-box').style.display = 'flex';
-        const speaker = document.getElementById('speaker-name'), text = document.getElementById('dialogue-text'), choices = document.getElementById('choices');
-        speaker.innerText = `${jobDatabase[player.jobType].name}面試官`;
-        let currentQ = questionBank[interviewStep];
-        text.innerText = currentQ.q; speakText(currentQ.q);
-        choices.innerHTML = '';
-        currentQ.opts.forEach(o => {
-            let btn = document.createElement('button'); btn.className = 'choice-btn'; btn.innerText = o.t;
-            btn.onclick = () => {
-                player.mood += o.m; player.stress += o.s; interviewStep++;
-                if (interviewStep < 5) startInterview();
-                else {
-                    text.innerText = "好！見你答得咁有誠意，聽日開始返工啦！"; speakText(text.innerText);
-                    choices.innerHTML = '<button class="choice-btn" onclick="finishInterview()" style="text-align:center;border-color:#ffd43b;">接受 Offer，開始社畜人生</button>';
-                }
-                updateHUD();
-            };
-            choices.appendChild(btn);
-        });
+    if (state.isBoss) {
+        defs.splice(1, 0, { cls: 'work', title: '👥 招聘與管人', sub: '請人打工 / 捉摸魚', fn: openStaffModal });
+    } else {
+        defs.splice(1, 0, { cls: 'buy', title: '📈 申請升職', sub: `需工作 ${(state.promoLevel + 1) * 10} 次`, fn: doPromote });
+        defs.push({ cls: 'boss', title: '🚀 創業做老闆', sub: '需 $300,000 資本', fn: startBusiness });
     }
 
-    function finishInterview() {
-        player.stage = 'work'; player.money = 5000; player.job = jobDatabase[player.jobType].levels[0]; player.salary = jobDatabase[player.jobType].baseSalary;
-        document.getElementById('dialogue-box').style.display = 'none'; sceneEl.className = 'bg-morning';
-        updateActionButtons(); updateHUD(); showToast(`💼 入職成功！你現在係 ${player.job}！`);
-    }
-
-    function askPromotion() {
-        let nextLevel = player.promotionLevel + 1, reqWork = nextLevel * 15;
-        if (nextLevel >= jobDatabase[player.jobType].levels.length) { showToast("已經升無可升啦！"); return; }
-        if (player.workCount >= reqWork) {
-            player.promotionLevel = nextLevel; player.job = jobDatabase[player.jobType].levels[nextLevel]; player.salary += jobDatabase[player.jobType].baseSalary * 0.5;
-            showToast(`🎉 升職啦！你現在係 ${player.job}！`);
-        } else { showToast(`未夠資格！需要工作 ${reqWork} 次。`); }
-        updateHUD(); updateActionButtons();
-    }
-
-    function suckUpToBoss() {
-        if (player.hasBootlicked) { showToast("今日擦咗啦！"); return; }
-        if (player.money < 100) { showToast("連 $100 咖啡錢都冇！"); return; }
-        player.money -= 100; player.mood = Math.min(100, player.mood + 15); player.hasBootlicked = true;
-        showToast("☕ 你幫老細買咗杯咖啡，佢對你笑咗笑！心情+15");
-        advanceTime(); updateHUD(); updateActionButtons();
-    }
-
-    function shiftBlame() {
-        if (Math.random() < 0.6) {
-            player.mood = Math.min(100, player.mood + 10); player.stress = Math.max(0, player.stress - 10);
-            showToast("🤫 你成功將個鑊卸咗俾同事，心情放鬆晒！");
-        } else {
-            player.stress = Math.min(100, player.stress + 20); player.health -= 10;
-            showToast("😱 老細發現咗你篤灰，鬧到你狗血淋頭！");
-        }
-        advanceTime(); updateHUD(); updateActionButtons();
-    }
-
-    function openRelaxModal() { document.getElementById('relax-modal').style.display = 'flex'; }
-    function doRelax(cost, stressReduce, moodAdd, name) {
-        if (player.money < cost) { showToast(`連 $${cost} 都冇？`); return; }
-        player.money -= cost; player.stress = Math.max(0, player.stress - stressReduce); player.mood = Math.min(100, player.mood + moodAdd);
-        showToast(`🎮 去咗${name}，減壓成功！`);
-        closeModal('relax-modal'); advanceTime(); checkMonthEnd(); updateHUD(); updateActionButtons();
-    }
-
-    function openSideHustleModal() { document.getElementById('sidehustle-modal').style.display = 'flex'; renderSideHustles(); }
-    function renderSideHustles() {
-        let list = document.getElementById('sidehustle-list'); list.innerHTML = '';
-        SIDE_HUSTLES.forEach(sh => {
-            let owned = player.sideHustles.includes(sh.id);
-            let div = document.createElement('div'); div.className = 'staff-card';
-            div.innerHTML = `<div class="staff-info"><b>${sh.name}</b><small>月入: $${sh.income} | 體力: -${sh.energy}</small></div>
-                <button ${owned ? 'disabled style="background:#555;"' : `onclick="buySideHustle('${sh.id}', ${sh.cost})"`} style="background:#40c057; border:none; color:#fff; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:12px;">
-                ${owned ? '已開設' : `開設 $${sh.cost}`}</button>`;
-            list.appendChild(div);
-        });
-    }
-    function buySideHustle(id, cost) {
-        if (player.money < cost) { showToast("錢唔夠！"); return; }
-        player.money -= cost; player.sideHustles.push(id); showToast("✅ 成功開設副業！"); renderSideHustles(); updateHUD();
-    }
-
-    function openBankModal() { document.getElementById('bank-modal').style.display = 'flex'; updateBankUI(); }
-    function updateBankUI() {
-        document.getElementById('bank-status').innerHTML = `定期：$${player.fixedDeposit.toLocaleString()}<br>卡數：$${player.creditCardDebt.toLocaleString()}<br>信用分：${player.creditScore}`;
-    }
-    function depositFD(amount) { if (player.money < amount) { showToast("錢唔夠！"); return; } player.money -= amount; player.fixedDeposit += amount; showToast(`💰 存入 $${amount}！`); updateBankUI(); updateHUD(); }
-    function withdrawFD() { if (player.fixedDeposit === 0) { showToast("冇定期！"); return; } let amt = player.fixedDeposit; player.money += amt; player.fixedDeposit = 0; showToast(`💸 提取 $${amt}！`); updateBankUI(); updateHUD(); }
-    function useCreditCard(amount) { let maxLimit = 50000 + (player.creditScore * 500); if (player.creditCardDebt + amount > maxLimit) { showToast(`超額！上限 $${maxLimit}`); return; } player.money += amount; player.creditCardDebt += amount; showToast(`💳 套現 $${amount}！`); updateBankUI(); updateHUD(); }
-    function repayCreditCard() { if (player.creditCardDebt === 0) { showToast("冇卡數！"); return; } if (player.money < player.creditCardDebt) { showToast("錢唔夠！"); return; } player.money -= player.creditCardDebt; player.creditCardDebt = 0; showToast("✅ 還清卡數！"); updateBankUI(); updateHUD(); }
-
-    function openCharityModal() {
-        document.getElementById('charity-modal').style.display = 'flex';
-        let title = player.reputation >= 5000 ? "🌟 大慈善家" : (player.reputation >= 1000 ? "🏛️ 慈善家" : "平民");
-        document.getElementById('charity-status').innerHTML = `聲望：${player.reputation}<br>稱號：${title}`;
-    }
-    function doDonate(cost, repAdd, moodAdd) {
-        if (player.money < cost) { showToast("錢唔夠！"); return; }
-        player.money -= cost; player.reputation += repAdd; player.mood = Math.min(100, player.mood + moodAdd);
-        showToast(`🏛️ 捐款成功！聲望 +${repAdd}`); openCharityModal(); updateHUD();
-    }
-
-    function openLuxuryModal() {
-        document.getElementById('luxury-modal').style.display = 'flex';
-        let status = "你未有頂級資產";
-        if (player.isGroup) status = "跨國集團總裁"; else if (player.luxury.jet && player.luxury.yacht) status = "私人飛機 + 超級遊艇"; else if (player.luxury.jet) status = "私人飛機"; else if (player.luxury.yacht) status = "超級遊艇";
-        document.getElementById('luxury-status').innerText = status;
-        let btnGroup = document.getElementById('btn-group');
-        if (player.isListed && !player.isGroup && player.money >= 100000000) { btnGroup.disabled = false; btnGroup.innerHTML = '🏢 升級跨國集團 ($100M)'; }
-        else { btnGroup.disabled = true; btnGroup.innerHTML = '🏢 升級跨國集團 (需上市及$100M)'; }
-        let btnHorse = document.getElementById('btn-horse');
-        if (player.hasHorse) { btnHorse.disabled = true; btnHorse.innerText = '🐎 已擁有專屬賽馬'; }
-        else { btnHorse.disabled = false; btnHorse.innerHTML = '🐎 買專屬賽馬 ($10M)'; }
-    }
-    function buyLuxury(type, cost) { if (player.money < cost) { showToast("錢唔夠！"); return; } player.money -= cost; if (type === 'jet') player.luxury.jet = true; if (type === 'yacht') player.luxury.yacht = true; player.mood = Math.min(100, player.mood + 50); showToast("🛥️ 購買成功！"); openLuxuryModal(); updateHUD(); }
-    function buyGroup() { if (player.money < 100000000) { showToast("錢唔夠！"); return; } player.money -= 100000000; player.isGroup = true; showToast("🌐 升級跨國集團！"); openLuxuryModal(); updateHUD(); }
-    function buyHorse() { if (player.money < 10000000) { showToast("錢唔夠！"); return; } player.money -= 10000000; player.hasHorse = true; showToast("🐎 買入專屬賽馬！"); openLuxuryModal(); updateHUD(); }
-
-    function openStockModal() { document.getElementById('stock-modal').style.display = 'flex'; renderStockChart(); updateStockUI(); }
-    function renderStockChart() {
-        let chart = document.getElementById('stock-chart'); chart.innerHTML = '';
-        let max = Math.max(...player.stockHistory), min = Math.min(...player.stockHistory), range = Math.max(1, max - min);
-        player.stockHistory.forEach((p, i) => {
-            let h = Math.max(10, ((p - min) / range) * 80);
-            let div = document.createElement('div'); div.className = 'stock-bar' + (i > 0 && p >= player.stockHistory[i - 1] ? ' up' : '');
-            div.style.height = h + 'px'; chart.appendChild(div);
-        });
-    }
-    function updateStockUI() {
-        let pos = player.stockPos === 'buy' ? "📈 買升" : (player.stockPos === 'sell' ? "📉 買跌" : "無");
-        document.getElementById('stock-status').innerHTML = `倉位：${pos}<br>槓桿：${player.stockLeverage}x<br>股價：$${player.stockPrice.toFixed(2)}`;
-    }
-    function tradeStock(type, lev) { let margin = player.money * 0.5; if (margin < 10000) { showToast("最少 $10,000！"); return; } player.stockPos = type; player.stockLeverage = lev; player.stockPrice = 100; player.stockHistory = Array(10).fill(100); showToast(`建立 ${lev}x 倉位！`); updateStockUI(); }
-    function closePosition() {
-        if (!player.stockPos) { showToast("冇持倉！"); return; }
-        let change = (player.stockPrice - 100) / 100, pnl = 0;
-        if (player.stockPos === 'buy') pnl = player.money * 0.5 * change * player.stockLeverage;
-        else pnl = player.money * 0.5 * (-change) * player.stockLeverage;
-        if (pnl < 0 && Math.abs(pnl) >= player.money * 0.5) { showToast("💥 爆倉！"); player.money = 0; gameOver("炒股爆倉破產！"); return; }
-        player.money += pnl; if (pnl >= 0) showToast(`🎉 獲利 $${Math.floor(pnl)}！`); else showToast(`📉 止損 $${Math.floor(Math.abs(pnl))}`); player.stockPos = null; player.stockLeverage = 1; updateStockUI(); updateHUD();
-    }
-
-    function openBlackMarketModal() { document.getElementById('black-market-modal').style.display = 'flex'; document.getElementById('black-status').innerHTML = `高利貸：$${player.blackLoan.toLocaleString()}<br>洗錢額度：$${(player.money * 0.3).toLocaleString()}`; }
-    function takeBlackLoan() { if (player.blackLoan > 0) { showToast("借緊啦！"); return; } player.blackLoan = 500000; player.blackDue = currentDay + 90; player.money += 500000; showToast("💸 借咗 $500,000！"); openBlackMarketModal(); updateHUD(); }
-    function repayBlackLoan() { if (player.blackLoan === 0) { showToast("冇欠錢！"); return; } if (player.money < player.blackLoan) { showToast("錢唔夠！"); return; } player.money -= player.blackLoan; player.blackLoan = 0; player.blackDue = 0; showToast("✅ 還清！"); openBlackMarketModal(); updateHUD(); }
-    function launderMoney() { let amt = Math.min(100000, Math.floor(player.money * 0.5)); if (amt < 10000) { showToast("錢太少！"); return; } if (Math.random() < 0.3) { player.money = Math.max(0, player.money - amt); player.health = Math.max(0, player.health - 30); showToast("🚨 被 ICAC 查！"); } else { player.money += amt * 0.9; showToast(`🧼 洗白 $${Math.floor(amt * 0.9)}！`); } openBlackMarketModal(); updateHUD(); }
-
-    function openFamilyModal() {
-        document.getElementById('family-modal').style.display = 'flex';
-        let status = "單身。";
-        if (player.hasKid) status = "已婚，有小朋友。"; else if (player.isMarried) status = "已婚。"; else if (player.isDating) status = "拍緊拖。";
-        document.getElementById('family-status').innerText = status;
-        if (player.isDating) {
-            document.getElementById('family-options').style.display = 'none'; document.getElementById('partner-actions').style.display = 'block';
-            if (player.isMarried) { document.getElementById('btn-marry').style.display = 'none'; document.getElementById('btn-baby').style.display = player.hasKid ? 'none' : 'block'; }
-            else { document.getElementById('btn-marry').style.display = 'block'; document.getElementById('btn-baby').style.display = 'none'; }
-        } else { document.getElementById('family-options').style.display = 'block'; document.getElementById('partner-actions').style.display = 'none'; }
-    }
-    function goDate() {
-        if (player.money < 3000) { showToast("冇錢！"); return; } player.money -= 3000; player.mood = Math.min(100, player.mood + 25); player.stress = Math.max(0, player.stress - 15); player.divorceWarnings = Math.max(0, player.divorceWarnings - 1);
-        closeModal('family-modal'); const screen = document.getElementById('family-interact-screen'); screen.style.display = 'flex';
-        document.getElementById('family-interact-avatar').innerText = '💖'; document.getElementById('family-interact-title').innerText = '浪漫約會'; document.getElementById('family-interact-text').innerText = '你同另一半去咗食燭光晚餐！';
-        const options = document.getElementById('family-interact-options'); options.innerHTML = '';
-        let btn = document.createElement('button'); btn.className = 'modal-btn primary'; btn.innerText = '渡過愉快的一晚';
-        btn.onclick = () => { screen.style.display = 'none'; advanceTime(); checkMonthEnd(); updateHUD(); updateActionButtons(); }; options.appendChild(btn);
-    }
-    function findPartner() { if (player.money < 5000) { showToast("冇錢！"); return; } player.money -= 5000; if (Math.random() < 0.6) { player.isDating = true; player.mood = Math.min(100, player.mood + 30); showToast("🎉 脫單！"); } else { player.mood = Math.max(0, player.mood - 10); showToast("😢 收好人卡。"); } updateHUD(); openFamilyModal(); }
-    function getMarried() {
-        if (player.money < 100000) { showToast("冇錢！"); return; } player.money -= 100000; player.isMarried = true; player.divorceWarnings = 0; player.mood = Math.min(100, player.mood + 50); closeModal('family-modal');
-        const weddingScreen = document.getElementById('wedding-screen'); weddingScreen.style.display = 'flex';
-        for (let i = 0; i < 15; i++) { let confetti = document.createElement('div'); confetti.className = 'confetti'; confetti.innerText = ['🌸', '🎈', '🎉', '💖'][Math.floor(Math.random() * 4)]; confetti.style.left = Math.random() * 100 + '%'; confetti.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's'; confetti.style.animationDelay = Math.random() * 2 + 's'; weddingScreen.appendChild(confetti); } updateHUD();
-    }
-    function haveBaby() { if (!player.isMarried) { showToast("結咗婚先！"); return; } if (player.hasKid) { showToast("有啦！"); return; } if (player.money < 50000) { showToast("冇錢！"); return; } player.money -= 50000; player.mood = Math.min(100, player.mood + 50); player.stress = Math.min(100, player.stress + 20); closeModal('family-modal'); document.getElementById('baby-gender-screen').style.display = 'flex'; }
-    function setBabyGender(g) {
-        player.hasKid = true; player.kidGender = g; player.kidAge = 1; document.getElementById('baby-gender-screen').style.display = 'none';
-        const babyScreen = document.getElementById('baby-screen'); babyScreen.style.display = 'flex';
-        for (let i = 0; i < 15; i++) { let c = document.createElement('div'); c.className = 'confetti'; c.innerText = ['🍼', '👶', '🧸', '☁️'][Math.floor(Math.random() * 4)]; c.style.left = Math.random() * 100 + '%'; c.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's'; c.style.animationDelay = Math.random() * 2 + 's'; babyScreen.appendChild(c); } updateHUD();
-    }
-    function triggerDivorce() { player.isDating = false; player.isMarried = false; player.hasKid = false; player.divorceWarnings = 0; let lost = Math.floor(player.money * 0.5); player.money -= lost; player.mood = Math.max(0, player.mood - 50); player.stress = Math.min(100, player.stress + 30); document.getElementById('divorce-screen').style.display = 'flex'; updateHUD(); }
-    function closeDivorceScreen() { document.getElementById('divorce-screen').style.display = 'none'; advanceTime(); checkMonthEnd(); updateHUD(); updateActionButtons(); }
-    function triggerFamilyEvent(isManual = false) {
-        if (!player.isMarried) { showToast("未結婚！"); return; } if (isManual) closeModal('family-modal');
-        const screen = document.getElementById('family-interact-screen'); const text = document.getElementById('family-interact-text'); const options = document.getElementById('family-interact-options'); const avatar = document.getElementById('family-interact-avatar');
-        screen.style.display = 'flex'; options.innerHTML = '';
-        let events = [];
-        let spouse = player.gender === 'male' ? '老婆' : '老公'; let spouseE = player.gender === 'male' ? '👩' : '👨';
-        let kid = player.kidGender === 'boy' ? '仔仔' : '女女';
-        if (player.hasKid) events.push({ avatar: '👨‍👩‍👦', title: `${kid}問問題`, text: `你個${kid}問：「點解你成日返工唔陪我？」`, opts: [{ t: "「為咗買玩具俾你！」", m: -5, s: 5, msg: "點點頭。" }, { t: "「對唔住，今晚陪你！」", m: 20, s: -10, msg: "開心到彈起！", energy: -20 }, { t: "「行開啦！」", m: -20, s: 10, msg: "喊住跑開。", divorce: true }] });
-        events.push({ avatar: spouseE, title: `${spouse}抱怨`, text: `你${spouse}講：「幾時先肯抽時間陪我？」`, opts: [{ t: "「週末去旅行啦！」", m: 30, s: -10, msg: "笑返！", money: -10000 }, { t: "「為咗頭家啫。」", m: 0, s: 0, msg: "嘆氣。" }, { t: "「我好辛苦㗎！」", m: -20, s: 20, msg: "冷戰。", divorce: true }] });
-        let ev = events[Math.floor(Math.random() * events.length)];
-        avatar.innerText = ev.avatar; document.getElementById('family-interact-title').innerText = ev.title; text.innerText = ev.text; speakText(ev.text);
-        ev.opts.forEach(opt => {
-            let btn = document.createElement('button'); btn.className = 'modal-btn primary'; btn.innerText = opt.t;
-            btn.onclick = () => {
-                player.mood += opt.m; player.stress = Math.max(0, Math.min(100, player.stress + opt.s)); if (opt.money) player.money += opt.money; if (opt.energy) player.energy = Math.max(0, player.energy + opt.energy);
-                if (opt.divorce) { player.divorceWarnings++; if (player.divorceWarnings >= 3) { screen.style.display = 'none'; triggerDivorce(); return; } }
-                showToast(opt.msg); screen.style.display = 'none'; updateHUD(); if (!isManual) { checkMonthEnd(); updateActionButtons(); } else { advanceTime(); checkMonthEnd(); updateActionButtons(); }
-            }; options.appendChild(btn);
-        });
-        if (player.hasKid && currentDay % 30 === 0) player.kidAge++;
-    }
-
-    function openPetModal() {
-        document.getElementById('pet-modal').style.display = 'flex';
-        if (player.pet) { document.getElementById('pet-status').innerHTML = `養咗 <b>${player.pet.name}</b>！健康：${player.pet.health}%`; document.getElementById('pet-options').style.display = 'none'; document.getElementById('pet-actions').style.display = 'block'; }
-        else { document.getElementById('pet-options').style.display = 'block'; document.getElementById('pet-actions').style.display = 'none'; }
-    }
-    function buyPet(name, price, cost) { if (player.money < price) { showToast("冇錢！"); return; } if (player.pet) { showToast("有啦！"); return; } player.money -= price; player.pet = { name, cost, health: 100 }; player.mood = Math.min(100, player.mood + 30); showToast(`🎉 領養 ${name}！`); closeModal('pet-modal'); updateHUD(); updateActionButtons(); }
-    function healPet() { if (!player.pet) return; if (player.money < 5000) { showToast("冇錢！"); return; } player.money -= 5000; player.pet.health = 100; showToast("🏥 主子康復！"); closeModal('pet-modal'); updateHUD(); }
-    function petShow() {
-        if (!player.pet) return;
-        if (player.money < 1000) { showToast("連 $1000 報名費都冇！"); return; }
-        player.money -= 1000;
-        if (Math.random() < 0.4) {
-            let prize = Math.floor(Math.random() * 20000) + 5000;
-            player.money += prize; player.mood = Math.min(100, player.mood + 20);
-            showToast(`🏆 主子贏咗冠軍！獎金 $${prize}！`);
-        } else {
-            player.mood = Math.max(0, player.mood - 10);
-            showToast(`😢 主子發揮失常，輸咗...`);
-        }
-        closeModal('pet-modal'); updateHUD(); updateActionButtons();
-    }
-
-    function openCarModal() {
-        document.getElementById('car-modal').style.display = 'flex';
-        let status = document.getElementById('car-status'), buy = document.getElementById('car-buy-options'), park = document.getElementById('car-parking-options');
-        if (player.car) {
-            status.innerHTML = `愛車：<b>${player.car.name}</b><br>${player.hasParking ? '✅ 月租車位' : (player.hasDailyParking ? '✅ 日租車位 (今日)' : '⚠️ 未租車位')}`;
-            buy.style.display = 'none'; park.style.display = 'block';
-            let mBtn = document.getElementById('btn-monthly-parking'); if (player.hasParking) { mBtn.innerText = '✅ 已租月租'; mBtn.disabled = true; } else { mBtn.innerHTML = '🏠 租月租停車場 ($2,500/月)<small>有車位就絕對唔會再被抄牌</small>'; mBtn.disabled = false; }
-            let dBtn = document.getElementById('btn-daily-parking'); if (player.hasDailyParking) { dBtn.innerText = '✅ 已租日租'; dBtn.disabled = true; } else { dBtn.innerHTML = '⏱️ 租日租停車場 ($150/日)<small>只限今日有效，聽日要再租</small>'; dBtn.disabled = false; }
-        } else { status.innerText = '買車代步，但有機會被抄牌罰款同扣分！'; buy.style.display = 'block'; park.style.display = 'none'; }
-    }
-    function buyCar(name, cost, fine) { if (player.money < cost) { showToast("冇錢！"); return; } player.money -= cost; player.car = { name, fine }; player.mood = Math.min(100, player.mood + 20); showToast(`🚗 買咗 ${name}！`); openCarModal(); updateHUD(); updateActionButtons(); }
-    function rentParking(type) {
-        if (!player.car) return;
-        if (type === 'monthly') { if (player.money < 2500) { showToast("冇錢！"); return; } player.money -= 2500; player.hasParking = true; showToast("🏠 租月租！"); }
-        else if (type === 'daily') { if (player.money < 150) { showToast("冇錢！"); return; } player.money -= 150; player.hasDailyParking = true; showToast("⏱️ 租日租！"); }
-        openCarModal(); updateHUD(); updateActionButtons();
-    }
-    function triggerTicketEvent() {
-        if (player.car && !player.isBoss && !player.isListed && !player.hasParking && !player.hasDailyParking) {
-            if (Math.random() < 0.15) {
-                let fine = player.car.fine; if (player.money >= fine) player.money -= fine; else { player.money = 0; player.stress += 10; }
-                player.demeritPoints += 3; showToast(`🚓 抄牌！罰 $${fine}，扣 3 分！`);
-                if (player.demeritPoints >= 15) gameOver("你被抄牌扣滿 15 分，法庭判你停牌！");
-            }
-        }
-    }
-
-    function openPropertyModal() {
-        document.getElementById('property-modal').style.display = 'flex';
-        let propCount = player.properties.length, rentInc = player.properties.reduce((a, b) => a + b.rent, 0);
-        let propListHtml = propCount > 0 ? player.properties.map((p, i) => `<div style="border-bottom:1px solid rgba(255,255,255,0.08); padding:4px 0; color:#fff;">${i + 1}. ${p.name} (收租 $${p.rent.toLocaleString()})</div>`).join('') : '<div style="color:#888;">無物業</div>';
-        document.getElementById('property-status').innerHTML = `持有物業：${propCount} 個<br>每月供款：$${player.mortgage.toLocaleString()}<br>每月收租：$${rentInc.toLocaleString()}<br>財仔欠款：$${player.loan.toLocaleString()}`;
-        document.getElementById('property-list').innerHTML = `<b>📜 物業清單：</b><br>${propListHtml}`;
-        let mpfHtml = `🏦 強積金 (MPF)：$${player.mpf.toLocaleString()}<br>`;
-        if (player.mpfTrend) mpfHtml += `<span style="color:${player.mpfTrend.includes('升')?'#69db7c':'#ff8787'};">${player.mpfTrend}</span>`;
-        document.getElementById('mpf-status').innerHTML = mpfHtml;
-    }
-    function drawHousing(type) {
-        let cost = type === 'public' ? 50000 : 150000, prob = type === 'public' ? 0.2 : 0.15, mortgage = type === 'public' ? 2000 : 6000, rent = type === 'public' ? 4000 : 10000;
-        if (player.money < cost) { showToast("冇錢！"); return; }
-        if (Math.random() < prob) { player.money -= cost; player.mortgage += mortgage; player.properties.push({ name: type === 'public' ? '公屋' : '居屋', mortgage, rent }); player.mood += 30; showToast(`🎉 抽中！`); }
-        else showToast(`😢 抽唔中...`);
-        closeModal('property-modal'); updateHUD(); updateActionButtons();
-    }
-    function buyProperty(type, cost, mortgage, rent) {
-        if (player.money < cost) { showToast("冇錢！"); return; }
-        player.money -= cost; player.mortgage += mortgage; player.properties.push({ name: type === 'private' ? '私樓' : '豪宅', mortgage, rent }); player.mood += 30;
-        showToast(`🏢 買入成功！`); closeModal('property-modal'); updateHUD(); updateActionButtons();
-    }
-    function takeLoan() { if (player.loan >= 100000) { showToast("借爆啦！"); return; } player.money += 100000; player.loan += 100000; showToast("💸 借咗 $100,000！"); closeModal('property-modal'); updateHUD(); }
-    function repayLoan() { if (player.loan === 0) { showToast("冇欠債！"); return; } if (player.money < player.loan) { showToast("錢唔夠！"); return; } player.money -= player.loan; player.loan = 0; showToast("✅ 還清！"); closeModal('property-modal'); updateHUD(); }
-    function buyLifeInsurance() { if (player.hasLifeInsurance) { showToast("買咗啦！"); closeModal('property-modal'); return; } if (player.money < 10000) { showToast("冇錢！"); return; } player.money -= 10000; player.hasLifeInsurance = true; showToast("🛡️ 買咗人壽保險！"); closeModal('property-modal'); updateHUD(); }
-    function buyVHIS() { if (player.hasVHIS) { showToast("買咗啦！"); closeModal('property-modal'); return; } if (player.money < 15000) { showToast("冇錢！"); return; } player.money -= 15000; player.hasVHIS = true; showToast("🏥 買咗自願醫保 VHIS！"); closeModal('property-modal'); updateHUD(); }
-
-    function doPartTime(money, energyCost, stressCost, name) {
-        if (player.energy < energyCost) { showToast("體力不足！"); return; }
-        player.money += money; player.energy -= energyCost; player.stress += stressCost;
-        showToast(`🛵 做${name}，賺 $${money}！`); closeModal('parttime-modal'); advanceTime(); triggerTicketEvent(); checkMonthEnd(); updateHUD(); updateActionButtons();
-    }
-
-    function openJail() { document.getElementById('jail-modal').style.display = 'flex'; }
-    function hireLawyer() {
-        if (player.money < 30000) { showToast("冇錢請律師！"); goToJail("被迫認罪。"); return; } player.money -= 30000;
-        if (Math.random() < 0.6) { showToast("👨‍⚖️ 打甩官司！"); closeModal('jail-modal'); } else goToJail("敗訴入獄。");
-    }
-    function goToJail(msg) {
-        closeModal('jail-modal'); let fine = 50000; player.money -= fine; player.mood = Math.max(0, player.mood - 50); player.stress = Math.min(100, player.stress + 30); player.age += 1;
-        showToast(`🚓 ${msg} 罰款 $50,000，監禁一年！`);
-        if (player.money < 0) { gameOver("交唔起罰款，破產！"); return; } checkMonthEnd(); updateHUD(); updateActionButtons();
-    }
-
-    function triggerRandomEvent() {
-        if (Math.random() > 0.2) return;
-        let events = [
-            { msg: "💰 執到錢！+$1000！", effect: () => { player.money += 1000; } },
-            { msg: "🎉 老闆派 Bonus！+$5000！", effect: () => { player.money += 5000; } },
-            { msg: "🍱 食飯抽中免費餐！心情 +10！", effect: () => { player.mood = Math.min(100, player.mood + 10); } },
-            { msg: "😡 被客投訴！扣 $1000！", effect: () => { player.money = Math.max(0, player.money - 1000); player.stress += 5; } },
-            { msg: "🤕 仆街！扣 20 體力！", effect: () => { player.energy = Math.max(1, player.energy - 20); } },
-            { msg: "⛈️ 打風！心情 -20！", effect: () => { player.mood = Math.max(0, player.mood - 20); } },
-            { msg: "🥤 濁親！扣 10 體力！", effect: () => { player.energy = Math.max(1, player.energy - 10); } },
-            { msg: "🌪️ 金融風暴！扣 $5000！", effect: () => { player.money = Math.max(0, player.money - 5000); } },
-            { msg: "📉 裁員！壓力 +15！", effect: () => { player.stress = Math.min(100, player.stress + 15); player.mood -= 20; } }
-        ];
-        let ev = events[Math.floor(Math.random() * events.length)]; ev.effect(); showToast(ev.msg);
-    }
-
-    function triggerWeatherEvent() {
-        if (Math.random() > 0.15) return;
-        document.getElementById('weather-modal').style.display = 'flex';
-        document.getElementById('weather-desc').innerHTML = `天文台發出<b style="color:#ffa94d;">黑色暴雨警告</b>！<br>全港交通癱瘓，你要點做？`;
-        speakText("黑色暴雨警告！");
-    }
-
-    function resolveWeather(choice) {
-        closeModal('weather-modal');
-        if (choice === 'wfh') {
-            player.stress = Math.min(100, player.stress + 5);
-            showToast("🏠 你選擇咗 WFH，安全但沉悶...");
-            advanceTime(); checkMonthEnd(); updateHUD(); updateActionButtons();
-        } else {
-            player.health = Math.max(0, player.health - 15);
-            player.stress = Math.min(100, player.stress + 10);
-            if (Math.random() < 0.3) {
-                player.money += 5000; player.mood = Math.min(100, player.mood + 20);
-                showToast("🚇 你冒死返到公司，老細好感動，派咗 $5000 Bonus！");
-            } else {
-                showToast("🚇 你濕身返到公司，結果發現全公司得你一個...");
-            }
-            advanceTime(); checkMonthEnd(); updateHUD(); updateActionButtons();
-        }
-    }
-
-    function openMPFModal() {
-        document.getElementById('mpf-modal').style.display = 'flex';
-        document.getElementById('mpf-balance').innerHTML = `當前結餘：$${player.mpf.toLocaleString()}<br>當前選擇：<b>${player.mpfChoice === 'conservative' ? '保守基金' : (player.mpfChoice === 'index' ? '恒指基金' : '科技基金')}</b>`;
-    }
-    function setMPF(choice) {
-        player.mpfChoice = choice;
-        showToast(`📊 已將 MPF 轉為 ${choice === 'conservative' ? '保守' : (choice === 'index' ? '恒指' : '科技')} 基金！`);
-        closeModal('mpf-modal'); updateHUD();
-    }
-
-    function playCrypto() { if (player.money < 10000) { showToast("最少 $10000！"); return; } player.money -= 10000; if (Math.random() < 0.1) { player.money += 100000; showToast("🚀 暴漲！+$100,000！"); } else showToast("📉 歸零！輸 $10,000..."); closeModal('invest-modal'); updateHUD(); }
-
-    function openHorseBet() { closeModal('invest-modal'); document.getElementById('horse-modal').style.display = 'flex'; document.getElementById('racing-anim').style.display = 'none'; document.getElementById('horse-buttons').style.display = 'grid'; }
-    function betHorse(num) {
-        if (player.money < 500) { showToast("冇 $500！"); return; } player.money -= 500; document.getElementById('horse-buttons').style.display = 'none'; document.getElementById('racing-anim').style.display = 'block';
-        setTimeout(() => {
-            if (Math.random() < 0.15 && !player.hasHorse) { document.getElementById('racing-anim').style.display = 'none'; closeModal('horse-modal'); openJail(); return; }
-            if (player.hasHorse || Math.random() < 0.2) { player.money += 2500; showToast(`🐎 ${num}號跑第一！贏 $2500！`); }
-            else showToast(`🐎 ${num}號跑輸咗...`);
-            document.getElementById('racing-anim').style.display = 'none'; closeModal('horse-modal'); updateHUD(); updateActionButtons();
-        }, 1000);
-    }
-
-    function openFootballBet() { closeModal('invest-modal'); document.getElementById('football-modal').style.display = 'flex'; document.getElementById('football-anim').style.display = 'none'; document.getElementById('football-buttons').style.display = 'grid'; }
-    function betFootball(choice) {
-        if (player.money < 500) { showToast("冇 $500！"); return; } player.money -= 500; document.getElementById('football-buttons').style.display = 'none'; document.getElementById('football-anim').style.display = 'block';
-        setTimeout(() => {
-            if (Math.random() < 0.15) { document.getElementById('football-anim').style.display = 'none'; closeModal('football-modal'); openJail(); return; }
-            let res = Math.random(); let actual = res < 0.45 ? 'home' : (res < 0.75 ? 'draw' : 'away');
-            if (choice === actual) { let win = choice === 'draw' ? 1500 : 1000; player.money += win; showToast(`⚽ 贏 $${win}！`); }
-            else showToast(`⚽ 輸 $500...`);
-            document.getElementById('football-anim').style.display = 'none'; closeModal('football-modal'); updateHUD(); updateActionButtons();
-        }, 1000);
-    }
-
-    function openIllegalBet() {
-        closeModal('invest-modal');
-        if (player.money < 1000) { showToast("最少 $1000！"); return; }
-        player.money -= 1000;
-        let roll = Math.random();
-        if (roll < 0.1) {
-            document.getElementById('jail-reason').innerHTML = "你因為參與非法外圍賭博被警察拘捕！<br><br>你想點做？";
-            openJail();
-        } else if (roll < 0.5) {
-            player.money += 10000; showToast("🕶️ 外圍波贏大錢！+$10,000！"); updateHUD();
-        } else {
-            showToast("🕶️ 外圍波輸咗 $1000..."); updateHUD();
-        }
-    }
-
-    function playLottery() { if (player.money < 100) { showToast("冇 $100！"); return; } player.money -= 100; if (Math.random() < 0.01) { player.money += 5000000; showToast("🎉 中頭獎！500萬！"); } else showToast("😢 做善事。"); closeModal('invest-modal'); updateHUD(); }
-    function playStock() { if (player.money < 10000) { showToast("最少 $10000！"); return; } if (Math.random() < 0.5) { let l = Math.floor(Math.random() * 8000) + 2000; player.money -= l; showToast(`📉 蝕 $${l}`); } else { let w = Math.floor(Math.random() * 15000) + 5000; player.money += w; showToast(`📈 賺 $${w}`); } closeModal('invest-modal'); updateHUD(); }
-    function buyInsurance() { if (player.hasInsurance) { showToast("買咗啦！"); closeModal('invest-modal'); return; } if (player.money < 5000) { showToast("唔夠錢！"); return; } player.money -= 5000; player.hasInsurance = true; showToast("🛡️ 買咗醫保！"); closeModal('invest-modal'); updateHUD(); }
-
-    function triggerHospital() {
-        if (hospitalFlag) return; hospitalFlag = true;
-        document.getElementById('hospital-text').innerHTML = `你因為${player.energy <= 0 ? '體力透支' : '壓力爆煲'}暈低咗！`;
-        document.getElementById('hospital-modal').style.display = 'flex';
-    }
-    function goToHospital(type) {
-        closeModal('hospital-modal'); hospitalFlag = false;
-        if (type === 'private') { if (player.money < 1000) { showToast("冇錢！"); triggerHospital(); return; } player.money -= 1000; player.energy = 100; player.stress = Math.max(0, player.stress - 30); player.health = Math.max(10, player.health - 5); showToast("🏥 私家醫院，出院！"); }
-        else if (type === 'public') { if (player.money < 400) { showToast("冇錢！"); triggerHospital(); return; } player.money -= 400; player.energy = 60; player.stress = Math.max(0, player.stress - 15); player.health = Math.max(10, player.health - 15); showToast("🏥 公立醫院，出院！"); }
-        else { player.energy = 20; player.stress = Math.max(0, player.stress + 5); player.health -= 30; currentDay++; timeOfDay = 0; showToast("🏠 死頂，昏迷一日，健康大跌！"); if (player.health <= 0) { gameOver("延誤治療，不幸離世..."); return; } }
-        advanceTime(); checkMonthEnd(); updateHUD(); updateActionButtons();
-    }
-
-    function checkMonthEnd() {
-        currentMonth++;
-        if (player.stockPos) {
-            let change = (Math.random() - 0.5) * 0.2; player.stockPrice *= (1 + change); player.stockHistory.push(player.stockPrice); if (player.stockHistory.length > 10) player.stockHistory.shift();
-        }
-        if (currentMonth % 3 === 0) {
-            if (player.isBoss && !player.isListed && Math.random() < 0.3) { triggerCompetitorEvent(() => doMonthSettle()); return; }
-            doMonthSettle();
-        } else updateHUD();
-    }
-
-    function doMonthSettle() {
-        if (player.stockPos) {
-            let change = (player.stockPrice - 100) / 100, pnl = 0;
-            if (player.stockPos === 'buy') pnl = player.money * 0.5 * change * player.stockLeverage; else pnl = player.money * 0.5 * (-change) * player.stockLeverage;
-            if (pnl < 0 && Math.abs(pnl) >= player.money * 0.5) { showToast("💥 爆倉！"); player.money = 0; gameOver("炒股爆倉破產！"); return; }
-            player.money += pnl; player.stockPos = null; player.stockLeverage = 1; player.stockPrice = 100; player.stockHistory = Array(10).fill(100);
-        }
-        if (player.blackLoan > 0 && currentDay > player.blackDue) { showToast("🩸 大耳窿上門！"); player.health -= 50; player.money = Math.max(0, player.money - 500000); if (player.health <= 0) { gameOver("被淋紅油，傷重不治！"); return; } }
-
-        if (player.mpf > 0) {
-            if (player.mpfChoice === 'conservative') {
-                let gain = Math.floor(player.mpf * 0.001); player.mpf += gain; player.mpfTrend = `📈 回報：+$${gain}`;
-            } else if (player.mpfChoice === 'index') {
-                if (Math.random() < 0.6) { let rate = 0.01 + Math.random() * 0.05; let gain = Math.floor(player.mpf * rate); player.mpf += gain; player.mpfTrend = `📈 回報：+$${gain}`; }
-                else { let rate = 0.01 + Math.random() * 0.05; let loss = Math.floor(player.mpf * rate); player.mpf -= loss; player.mpfTrend = `📉 回報：-$${loss}`; }
-            } else if (player.mpfChoice === 'tech') {
-                if (Math.random() < 0.4) { let gain = Math.floor(player.mpf * 0.2); player.mpf += gain; player.mpfTrend = `🚀 暴漲：+$${gain}`; }
-                else { let loss = Math.floor(player.mpf * 0.3); player.mpf -= loss; player.mpfTrend = `💥 暴跌：-$${loss}`; }
-            }
-        }
-
-        if (player.isListed) { player.money += player.dividendPerMonth; showToast(`💹 收股息 $${player.dividendPerMonth.toLocaleString()}`); }
-        else if (player.isBoss) {
-            let totalSalary = 0, totalProfit = 0, managerCount = 0, hasOptions = false;
-            player.staffList.forEach(s => { totalSalary += s.salary; if (s.hasOptions) hasOptions = true; if (s.isManager) managerCount++; else if (s.type === 'sales') totalProfit += (Math.random() < 0.5 ? Math.floor(Math.random() * 40000) : 0); else totalProfit += s.profit; });
-            if (hasOptions) totalProfit = Math.floor(totalProfit * 0.9);
-            totalProfit = Math.floor(totalProfit * 1.5 * (player.competitorMultiplier || 1) * (player.permanentProfitBonus || 1) * (1 + managerCount * 0.10));
-            player.competitorMultiplier = 1;
-            let net = totalProfit - totalSalary - 2000;
-            if (net > 0) {
-                let mpfRate = player.bossMpfRate !== undefined ? player.bossMpfRate : 0.05;
-                let mpfCost = Math.floor(net * mpfRate); player.mpf += mpfCost; net -= mpfCost; player.money += net; player.companyValue += Math.floor(net * 0.8);
-                if (mpfCost > 0) showToast(`📈 淨賺 $${net} (扣 MPF $${mpfCost})`); else showToast(`📈 淨賺 $${net}`);
-            } else { player.money += net; showToast(`📉 蝕 $${Math.abs(net)}！`); if (player.money < 0) { gameOver("資金鏈斷裂，破產！"); return; } }
-        } else {
-            if (player.stress > 90) player.health -= 15;
-            let salaryPay = Math.floor(player.salary * 0.8), mpfCost = Math.floor(player.salary * 0.05);
-            player.money += salaryPay; player.mpf += mpfCost; showToast(`💼 出糧 $${salaryPay}`);
-            if (player.sideHustles.length > 0) {
-                let si = 0, se = 0, ss = 0;
-                player.sideHustles.forEach(id => { let sh = SIDE_HUSTLES.find(x => x.id === id); if (sh) { si += sh.income; se += sh.energy; ss += sh.stress; } });
-                if (player.energy >= se) { player.money += si; player.energy -= se; player.stress = Math.min(100, player.stress + ss); showToast(`💼 副業 +$${si}`); } else showToast(`💼 體力不足，副業停擺！`);
-            }
-        }
-        if (player.reputation > 0) { let repInc = player.reputation * 10; player.money += repInc; showToast(`🏛️ 名氣收入 +$${repInc}`); }
-        if (player.luxury.jet) player.money -= 50000; if (player.luxury.yacht) player.money -= 100000;
-        if (player.fixedDeposit > 0) { let int = Math.floor(player.fixedDeposit * 0.003); player.fixedDeposit += int; showToast(`🏦 定期利息 +$${int}`); }
-        if (player.creditCardDebt > 0) { let int = Math.floor(player.creditCardDebt * 0.05); player.creditCardDebt += int; player.creditScore = Math.max(0, player.creditScore - 10); showToast(`💳 卡數利息 +$${int}`); }
-        if (player.mortgage > 0) { player.money -= player.mortgage; let rentInc = player.properties.reduce((a, b) => a + b.rent, 0); player.money += rentInc; showToast(`🏠 供樓 -$${player.mortgage}，收租 +$${rentInc}`); }
-        if (player.hasParking) { player.money -= 2500; showToast(`🚗 車位月租 -$2,500`); }
-        if (player.loan > 0) { let int = Math.floor(player.loan * 0.1); player.money -= int; showToast(`💸 財仔利息 -$${int}`); if (player.money < 0) { gameOver("欠債破產！"); return; } }
-        if (player.pet) { player.money -= player.pet.cost; player.pet.health -= 10; if (player.pet.health <= 0) { showToast(`💔 ${player.pet.name} 病死...`); player.pet = null; player.mood -= 50; } else showToast(`🐱 主子開支 -$${player.pet.cost}`); }
-        if (player.hasKid) { let kidCost = 8000; player.money -= kidCost; showToast(`👶 奶粉錢 -$${kidCost}`); }
-        if (player.isMarried) { if (player.stress > 80) { player.divorceWarnings++; showToast(`⚠️ 離婚警告 (${player.divorceWarnings}/3)`); } if (player.divorceWarnings >= 3) { triggerDivorce(); return; } }
-
-        if (player.energy < 30 && Math.random() < 0.2) {
-            if (Math.random() < 0.5) {
-                showToast("🏥 你因為長期打字患上滑鼠手，睇醫生扣 $5000！");
-                if (player.money >= 5000) player.money -= 5000; else player.money = 0;
-                player.health = Math.max(0, player.health - 10);
-            } else {
-                showToast("🏥 你因為長期熬夜爆肝，健康大跌！");
-                player.health = Math.max(0, player.health - 20);
-            }
-        }
-
-        if (player.money < 0) { gameOver("破產！"); return; }
-        if (Math.random() < 0.2) { showToast("🎉 派花紅 +$2000！"); player.money += 2000; }
-        if (currentDay % 30 === 0) { player.age++; showToast(`🎂 生日！${player.age} 歲！`); if (player.hasKid) player.kidAge++; if (player.age >= 100) { gameOver("活到 100 歲，壽終正寢..."); return; } }
-        updateHUD();
-    }
-
-    function triggerCompetitorEvent(callback) {
-        const names = ['大灣區集團', '社畜帝國', '996控股', '地獄企業', '地產霸權', '離地資本'];
-        let compName = names[Math.floor(Math.random() * names.length)];
-        document.getElementById('competitor-modal').style.display = 'flex';
-        document.getElementById('competitor-text').innerHTML = `<b style="color:#ff8787;">${compName}</b> 搶你客！點應對？`;
-        let options = document.getElementById('competitor-options'); options.innerHTML = '';
-        let choices = [
-            { cost: 50000, label: `💸 打價格戰 ($50,000)`, desc: `利潤 -30%`, apply: () => { player.money -= 50000; player.competitorMultiplier = 0.7; } },
-            { cost: 100000, label: `🏴‍☠️ 挖角對手 ($100,000)`, desc: `利潤 +20%`, apply: () => { player.money -= 100000; player.competitorMultiplier = 1.2; } },
-            { cost: 300000, label: `🤝 收購對手 ($300,000)`, desc: `永久 +15% 利潤`, apply: () => { player.money -= 300000; player.permanentProfitBonus = (player.permanentProfitBonus || 1) + 0.15; } },
-            { cost: 0, label: `😴 唔理佢 ($0)`, desc: `利潤 -40%`, apply: () => { player.competitorMultiplier = 0.6; } }
-        ];
-        choices.forEach(c => {
-            let btn = document.createElement('button'); btn.className = 'modal-btn primary';
-            btn.innerHTML = `${c.label}<small>${c.desc}</small>`;
-            btn.onclick = () => {
-                if (c.cost > 0 && player.money < c.cost) { showToast("錢唔夠！"); player.competitorMultiplier = 0.6; }
-                else c.apply();
-                document.getElementById('competitor-modal').style.display = 'none'; callback();
-            }; options.appendChild(btn);
-        });
-    }
-
-    function bossPatrolAction() { player.stress = Math.max(0, player.stress - 30); player.mood = Math.min(100, player.mood + 15); showToast("👀 巡視業務！"); advanceTime(); triggerTicketEvent(); checkMonthEnd(); updateHUD(); updateActionButtons(); }
-    function bossBusinessAction() {
-        if (Math.random() < 0.6) { let p = Math.floor(Math.random() * 50000) + 20000; player.money += p; showToast(`🤝 簽大單！+$${p}`); }
-        else { let l = Math.floor(Math.random() * 10000) + 2000; player.money = Math.max(0, player.money - l); showToast(`📉 被走數！-$${l}`); }
-        advanceTime(); triggerTicketEvent(); checkMonthEnd(); updateHUD(); updateActionButtons();
-    }
-
-    let autoBusinessTimer = null;
-    function toggleAutoBusiness() { player.autoBusiness = !player.autoBusiness; if (player.autoBusiness) { showToast("🤖 開啟自動見客！"); startAutoBusiness(); } else { showToast("🛑 關閉自動見客！"); stopAutoBusiness(); } updateActionButtons(); }
-    function startAutoBusiness() {
-        if (autoBusinessTimer) clearInterval(autoBusinessTimer);
-        autoBusinessTimer = setInterval(() => {
-            if (!player.autoBusiness || !player.isBoss || player.isListed || player.stage !== 'work') return;
-            if (document.getElementById('end-screen').style.display === 'flex') return;
-            let hasModal = Array.from(document.querySelectorAll('.modal-overlay')).some(m => m.style.display === 'flex' || m.style.display === 'block');
-            if (hasModal) return;
-            let roll = Math.random();
-            if (roll < 0.80) { let p = Math.floor((Math.random() * 30000) + 15000); player.money += p; showToast(`🤖 自動簽單 +$${p}`); }
-            else if (roll < 0.95) { let l = Math.floor((Math.random() * 2000) + 1000); player.money = Math.max(0, player.money - l); showToast(`🤖 被走數 -$${l}`); }
-            else { let p = Math.floor((Math.random() * 60000) + 40000); player.money += p; showToast(`🤖 中大單 +$${p}`); }
-            updateHUD();
-        }, 3000);
-    }
-    function stopAutoBusiness() { if (autoBusinessTimer) { clearInterval(autoBusinessTimer); autoBusinessTimer = null; } }
-
-    function startCompany(mpfRate) {
-        if (player.money < 300000) { showToast("資本不足 $300,000！"); return; }
-        player.money -= 300000; player.isBoss = true; player.job = '老闆'; player.companyValue = 300000; player.bossMpfRate = mpfRate;
-        closeModal('company-modal'); sceneEl.className = 'bg-boss'; showToast(`🚀 成立公司！`);
-        startStaffStatusTimer(); updateHUD(); updateActionButtons();
-    }
-
-    function generateCandidates() {
-        candidates = []; const types = ['intern', 'it', 'sales', 'cleaner'];
-        for (let i = 0; i < 6; i++) {
-            let t = types[Math.floor(Math.random() * types.length)], name = '', salary = 0, profit = 0, cost = 0;
-            if (t === 'intern') { name = '實習生'; salary = 3000; profit = 5000; cost = 5000; }
-            else if (t === 'it') { name = 'IT狗'; salary = 10000; profit = 25000; cost = 15000; }
-            else if (t === 'sales') { name = '金融Sales'; salary = 6000; profit = -1; cost = 10000; }
-            else if (t === 'cleaner') { name = '清潔姐姐'; salary = 4000; profit = 0; cost = 8000; }
-            candidates.push({ id: Date.now() + i, type: t, name, salary, profit, cost });
-        }
-    }
-
-    function openStaffModal() {
-        document.getElementById('staff-modal').style.display = 'flex'; generateCandidates();
-        let totalSal = 0, totalProf = 0, managerCount = 0;
-        player.staffList.forEach(s => { totalSal += s.salary; if (s.isManager) managerCount++; else if (s.type !== 'sales' && !s.hasOptions) totalProf += s.profit; });
-        document.getElementById('total-staff').innerText = player.staffList.length;
-        document.getElementById('total-salary').innerText = `$${totalSal.toLocaleString()}`;
-        document.getElementById('total-profit').innerText = `$${totalProf.toLocaleString()}${managerCount > 0 ? ` (+${managerCount * 10}%)` : ''}`;
-        let candList = document.getElementById('candidate-list'); candList.innerHTML = '';
-        candidates.forEach((c, i) => {
-            let div = document.createElement('div'); div.className = 'staff-card';
-            div.innerHTML = `<div class="staff-info"><b>${c.name}</b><small>月薪: $${c.salary} | 利潤: ${c.profit === -1 ? '隨機' : ('$' + c.profit)}</small></div><button onclick="hireCandidate(${i})" style="background:#40c057; border:none; color:#fff; padding:6px 10px; border-radius:6px; cursor:pointer;">聘請</button>`;
-            candList.appendChild(div);
-        });
-        let staffList = document.getElementById('current-staff-list'); staffList.innerHTML = '';
-        if (player.staffList.length === 0) { staffList.innerHTML = '<p style="font-size:12px;color:#888;text-align:left;">暫時未有員工。</p>'; }
-        player.staffList.forEach((s, i) => {
-            let div = document.createElement('div'); div.className = 'staff-card';
-            let isManager = s.isManager, hasOptions = s.hasOptions;
-            let trainCost = isManager ? 0 : Math.floor(10000 * Math.pow(2, (s.level || 1) - 1));
-            let status = isManager ? '👔 主管' : (hasOptions ? '🚀 期權' : `Lv.${s.level || 1}`);
-            let btnHtml = '';
-            if (!isManager && !hasOptions && (s.level || 1) < 5) btnHtml += `<button onclick="trainStaff(${i})" style="background:#339af0; border:none; color:#fff; padding:5px 8px; border-radius:6px; cursor:pointer; font-size:10px;">培訓<br>$${trainCost.toLocaleString()}</button>`;
-            if (!isManager && !hasOptions && (s.level || 1) >= 3) btnHtml += `<button onclick="promoteToManager(${i})" style="background:#f59f00; border:none; color:#fff; padding:5px 8px; border-radius:6px; cursor:pointer; font-size:10px;">升職<br>$50k</button>`;
-            if (!isManager && !hasOptions) btnHtml += `<button onclick="giveOptions(${i})" style="background:#f06595; border:none; color:#fff; padding:5px 8px; border-radius:6px; cursor:pointer; font-size:10px;">發期權</button>`;
-            btnHtml += `<button onclick="fireStaff(${i})" style="background:#ff6b6b; border:none; color:#fff; padding:5px 8px; border-radius:6px; cursor:pointer; font-size:10px;">解僱</button>`;
-            div.innerHTML = `<div class="staff-info"><b>${s.name}</b> <small style="color:#ffd43b; display:inline;">[${status}]</small><small>月薪: $${s.salary} | ${isManager ? '全公司 +10% 利潤' : (hasOptions ? '不摸魚，利潤 -10%' : '利潤: $' + s.profit)}</small></div><div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">${btnHtml}</div>`;
-            staffList.appendChild(div);
-        });
-    }
-    function hireCandidate(index) { if (player.staffList.length >= MAX_STAFF) { showToast("座位滿咗啦！"); return; } let c = candidates[index]; if (player.money < c.cost) { showToast("唔夠錢！"); return; } player.money -= c.cost; player.staffList.push({ type: c.type, name: c.name, salary: c.salary, profit: c.profit, level: 1, isManager: false, hasOptions: false, status: STAFF_STATUSES[0] }); showToast(`✅ 請咗 ${c.name}！`); updateHUD(); openStaffModal(); }
-    function fireStaff(index) { let s = player.staffList[index]; player.staffList.splice(index, 1); showToast(`🔥 炒咗 ${s.name}！`); updateHUD(); openStaffModal(); }
-    function trainStaff(index) {
-        let s = player.staffList[index]; if (!s || s.isManager || s.hasOptions) return; if ((s.level || 1) >= 5) { showToast("滿級啦！"); return; }
-        let cost = Math.floor(10000 * Math.pow(2, (s.level || 1) - 1)); if (player.money < cost) { showToast(`唔夠 $${cost}！`); return; }
-        player.money -= cost; s.level = (s.level || 1) + 1; s.profit = Math.floor(s.profit * 1.5); showToast(`📚 ${s.name} 升至 Lv.${s.level}！`); updateHUD(); openStaffModal();
-    }
-    function promoteToManager(index) {
-        let s = player.staffList[index]; if (!s || s.isManager || s.hasOptions) return; if ((s.level || 1) < 3) { showToast("要 Lv.3！"); return; } if (player.money < 50000) { showToast("唔夠 $50,000！"); return; }
-        player.money -= 50000; s.isManager = true; s.profit = 0; s.salary = Math.floor(s.salary * 1.5); showToast(`👔 ${s.name} 升職主管！`); updateHUD(); openStaffModal();
-    }
-    function giveOptions(index) {
-        let s = player.staffList[index]; if (!s || s.isManager || s.hasOptions) return; s.hasOptions = true; s.status = STAFF_STATUSES[0]; showToast(`🚀 ${s.name} 獲發期權！`); updateHUD(); openStaffModal();
-    }
-
-    function doIPO() {
-        if (player.isListed) { showToast("上咗市啦！"); return; }
-        if (player.companyValue < 1000000) { showToast(`需 $1,000,000 資產！`); return; }
-        let ipoMoney = player.companyValue * 2; player.money += ipoMoney; player.isListed = true; player.autoBusiness = false; stopAutoBusiness(); player.job = '資本家'; player.dividendPerMonth = Math.floor(player.companyValue * 0.05); player.staffList = [];
-        closeModal('account-modal'); showToast(`🎉 IPO 成功！套現 $${ipoMoney.toLocaleString()}！`);
-        updateHUD(); updateActionButtons();
-    }
-
-    function openAccountModal() {
-        document.getElementById('account-modal').style.display = 'flex';
-        let totalSal = 0, totalProf = 0, managerCount = 0, hasOptions = false;
-        player.staffList.forEach(s => { totalSal += s.salary; if (s.hasOptions) hasOptions = true; if (s.isManager) managerCount++; else if (s.type !== 'sales' && !s.hasOptions) totalProf += s.profit; });
-        let baseNet = Math.floor(totalProf * (1 + managerCount * 0.10)) - totalSal - 2000;
-        let statusText = '';
-        if (player.isListed) {
-            statusText += `💹 <b style="color:#69db7c;">已上市</b><br>🏦 淨資產：$${player.companyValue.toLocaleString()}<br>💰 每月股息：$${player.dividendPerMonth.toLocaleString()}`;
-        } else {
-            statusText += `🧑‍💼 員工人數：${player.staffList.length} 人<br>💸 總人工：$${totalSal.toLocaleString()}<br>📈 基本利潤：$${totalProf.toLocaleString()}<br>`;
-            if (managerCount > 0) statusText += `👔 主管加成：+${managerCount * 10}%<br>`;
-            if (hasOptions) statusText += `🚀 期權分薄：-10%<br>`;
-            statusText += `🏢 營運費：$2,000<br><hr style="border-color:rgba(255,255,255,0.12); margin:8px 0;">💰 <b>預期老闆人工：$${baseNet.toLocaleString()}</b><br>🏦 老闆 MPF：${Math.round((player.bossMpfRate || 0) * 100)}%<br>🏦 淨資產：$${player.companyValue.toLocaleString()} / $1,000,000`;
-        }
-        document.getElementById('account-status').innerHTML = statusText;
-    }
-
-    function updateActionButtons() {
-        actionsEl.innerHTML = '';
-        if (player.stage !== 'work') return;
-
-        if (player.isListed) {
-            addActionBtn('💹 收取股息', `每月 $${player.dividendPerMonth.toLocaleString()}`, 'boss', () => { player.money += player.dividendPerMonth; showToast(`💹 收息 $${player.dividendPerMonth.toLocaleString()}`); advanceTime(); checkMonthEnd(); updateHUD(); updateActionButtons(); });
-            addActionBtn('📊 公司資料', '查看上市資訊', 'boss', openAccountModal);
-            addActionBtn('👀 休閒生活', '有錢佬嘅生活', 'rest', () => { player.stress = Math.max(0, player.stress - 20); player.mood = Math.min(100, player.mood + 15); showToast("🏖️ 遊艇派對！"); advanceTime(); checkMonthEnd(); updateHUD(); updateActionButtons(); });
-            addActionBtn('🛥️ 奢侈品', '買飛機/遊艇', 'buy', openLuxuryModal);
-            addActionBtn('🕶️ 黑市', '高利貸/洗錢', 'casino', openBlackMarketModal);
-            addActionBtn('🏛️ 慈善', '捐錢', 'buy', openCharityModal);
-            addActionBtn('🏦 銀行', '定期/信用卡', 'buy', openBankModal);
-            addActionBtn('📊 MPF 組合', '管理退休金', 'buy', openMPFModal);
-            addActionBtn('💍 感情/家庭', '拍拖/結婚/生仔', 'buy', openFamilyModal);
-            addActionBtn('🚗 車行', '買車/租車位', 'buy', openCarModal);
-            addActionBtn('🏠 地產/貸款', '買樓/供樓/借錢', 'buy', openPropertyModal);
-            addActionBtn('🐱 寵物', player.pet ? `主子: ${player.pet.name}` : '領養主子', 'buy', openPetModal);
-            addActionBtn('💸 終極賭徒', '賭馬/波/幣圈', 'casino', () => { document.getElementById('invest-modal').style.display = 'flex'; });
-        } else if (player.isBoss) {
-            addActionBtn('💰 公司帳目', '查看盈虧', 'boss', openAccountModal);
-            addActionBtn('👀 巡視業務', '睇住班員工', 'rest', bossPatrolAction);
-            addActionBtn('🤝 見客', '隨機大賺或大蝕', 'work', bossBusinessAction);
-            addActionBtn(player.autoBusiness ? '🛑 停止自動' : '🤖 自動見客', player.autoBusiness ? '自動接單...' : '每 3 秒自動接單', 'boss', toggleAutoBusiness);
-            addActionBtn('🏢 員工管理', '請人/培訓/升職', 'boss', openStaffModal);
-            addActionBtn('📈 申請上市', player.companyValue >= 1000000 ? '已達標！可 IPO' : `需 $1M (現有 $${(player.companyValue/1000000).toFixed(2)}M)`, 'boss', doIPO);
-            addActionBtn('🛥️ 奢侈品', '買飛機/遊艇', 'buy', openLuxuryModal);
-            addActionBtn('🕶️ 黑市', '高利貸/洗錢', 'casino', openBlackMarketModal);
-            addActionBtn('🏛️ 慈善', '捐錢', 'buy', openCharityModal);
-            addActionBtn('🏦 銀行', '定期/信用卡', 'buy', openBankModal);
-            addActionBtn('📊 MPF 組合', '管理退休金', 'buy', openMPFModal);
-            addActionBtn('💍 感情/家庭', '拍拖/結婚/生仔', 'buy', openFamilyModal);
-            addActionBtn('🚗 車行', '買車/租車位', 'buy', openCarModal);
-            addActionBtn('🏠 地產/貸款', '買樓/供樓/借錢', 'buy', openPropertyModal);
-            addActionBtn('🐱 寵物', player.pet ? `主子: ${player.pet.name}` : '領養主子', 'buy', openPetModal);
-            addActionBtn('💸 終極賭徒', '賭馬/波/幣圈', 'casino', () => { document.getElementById('invest-modal').style.display = 'flex'; });
-        } else {
-            addActionBtn('💼 努力工作', `每次 +$${Math.floor(player.salary / 3)}`, 'work', () => {
-                let info = jobDatabase[player.jobType];
-                let earn = Math.floor(player.salary / 3), stressAdd = info.stressCost, energyCost = info.energyCost;
-                if (timeOfDay === 0) { earn = Math.floor(earn * 1.2); stressAdd = Math.floor(stressAdd * 0.8); }
-                else if (timeOfDay === 2) { earn = Math.floor(earn * 0.8); stressAdd = Math.floor(stressAdd * 1.1); energyCost = Math.floor(energyCost * 1.1); }
-                if (player.energy < energyCost) { showToast("體力不足！"); return; }
-                player.money += earn; player.energy -= energyCost; player.stress += stressAdd; player.workCount++;
-                if (Math.random() < 0.1) triggerWeatherEvent();
-                else { advanceTime(); triggerRandomEvent(); triggerTicketEvent(); checkMonthEnd(); updateHUD(); updateActionButtons(); }
-            });
-            addActionBtn('🐟 摸魚', '有機率被老闆捉', 'rest', () => {
-                let caught = Math.random() < 0.3;
-                if (caught) showSlackingCaughtModal();
-                else { player.mood = Math.min(100, player.mood + 10); player.stress = Math.max(0, player.stress - 10); player.slackCount = (player.slackCount || 0) + 1; showToast("🐟 摸魚成功！"); advanceTime(); triggerTicketEvent(); checkMonthEnd(); updateHUD(); updateActionButtons(); }
-            });
-            addActionBtn('☕ 幫老細買咖啡', '擦鞋加心情', 'work', suckUpToBoss);
-            addActionBtn('🤫 卸鑊俾同事', '高風險高回報', 'casino', shiftBlame);
-            addActionBtn('📈 申請升職', `需工作 ${(player.promotionLevel + 1) * 15} 次`, 'buy', askPromotion);
-            addActionBtn('🛏️ 睡覺休息', '壓力清零，體力回滿', 'rest', () => { player.energy = 100; player.stress = 0; player.mood = Math.min(100, player.mood + 5); if (player.pet) player.mood = Math.min(100, player.mood + 10); currentDay++; timeOfDay = 0; triggerTicketEvent(); showToast("😴 瞓個好覺！"); checkMonthEnd(); updateHUD(); updateActionButtons(); });
-            addActionBtn('🎮 休閒減壓', '按摩/食大餐/唱K', 'rest', openRelaxModal);
-            addActionBtn('💼 副業外快', '網店/YouTube/寫作', 'buy', openSideHustleModal);
-            addActionBtn('🛵 放工搵外快', '外賣/地盤/私補', 'casino', () => { document.getElementById('parttime-modal').style.display = 'flex'; });
-            addActionBtn('🚀 創業做老闆', '需 $300,000 資本', 'boss', () => { document.getElementById('company-modal').style.display = 'flex'; });
-            addActionBtn('🏦 銀行系統', '定期/信用卡', 'buy', openBankModal);
-            addActionBtn('📊 MPF 組合', '管理退休金', 'buy', openMPFModal);
-            addActionBtn('💍 感情/家庭', '拍拖/結婚/生仔', 'buy', openFamilyModal);
-            addActionBtn('🚗 車行', '買車/租車位', 'buy', openCarModal);
-            addActionBtn('🏠 地產/貸款', '買樓/供樓/借錢', 'buy', openPropertyModal);
-            addActionBtn('🐱 寵物', player.pet ? `主子: ${player.pet.name}` : '領養主子', 'buy', openPetModal);
-            addActionBtn('💸 終極賭徒', '賭馬/波/幣圈', 'casino', () => { document.getElementById('invest-modal').style.display = 'flex'; });
-        }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-        if (loadGame()) {
-            closeModal('gender-modal');
-            updateActionButtons();
-            updateHUD();
-            if (player.isBoss && !player.isListed) startStaffStatusTimer();
-            if (player.autoBusiness) startAutoBusiness();
-        } else {
-            updateActionButtons();
-            updateHUD();
-        }
+    defs.forEach(d => {
+        const btn = document.createElement('button');
+        btn.className = 'action-btn ' + d.cls;
+        btn.innerHTML = `${d.title}<small>${d.sub}</small>`;
+        btn.onclick = d.fn;
+        actions.appendChild(btn);
     });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    loadGame();
+    document.getElementById('voice-toggle').textContent = state.voiceEnabled ? '🔊 粵語' : '🔇 靜音';
+    updateUI();
+    renderActions();
+});
 </script>
 </body>
 </html>
