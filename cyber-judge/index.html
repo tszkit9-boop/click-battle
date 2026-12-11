@@ -3,97 +3,196 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>🧑‍⚖️ 賽博判官</title>
+<title>🧑‍⚖️ 賽博判官 · 全息畫風升級版</title>
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+HK:wght@400;700&display=swap');
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
-    body { background: #050505; color: #fff; font-family: 'Noto Sans HK', sans-serif; height: 100vh; height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at center, #0a1a2e, #050505); }
+    body {
+        background:
+            radial-gradient(circle at 18% 16%, rgba(0, 210, 211, 0.16), transparent 40%),
+            radial-gradient(circle at 84% 22%, rgba(231, 76, 60, 0.14), transparent 42%),
+            radial-gradient(circle at 50% 85%, rgba(241, 196, 15, 0.1), transparent 45%),
+            #050711;
+        color: #fff; font-family: 'Noto Sans HK', sans-serif;
+        height: 100vh; height: 100dvh; overflow: hidden;
+        display: flex; align-items: center; justify-content: center;
+    }
     
-    .scanlines { position: fixed; inset: 0; z-index: 999; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15), rgba(0,0,0,0.15) 1px, transparent 1px, transparent 2px); }
-    .back-btn { position: fixed; top: 15px; left: 15px; z-index: 100; padding: 8px 16px; background: rgba(0,0,0,0.8); color: #00d2d3; border: 2px solid #00d2d3; border-radius: 8px; text-decoration: none; font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 14px; box-shadow: 0 0 10px rgba(0,210,211,0.5); transition: 0.2s; }
+    .scanlines {
+        position: fixed; inset: 0; z-index: 999; pointer-events: none;
+        background: repeating-linear-gradient(0deg, rgba(0, 210, 211, 0.03), rgba(0, 0, 0, 0.18) 1px, transparent 1px, transparent 3px);
+    }
+    .back-btn {
+        position: fixed; top: 14px; left: 14px; z-index: 100; padding: 8px 15px;
+        background: linear-gradient(155deg, rgba(12, 26, 42, 0.9), rgba(6, 11, 22, 0.94));
+        color: #67e8f9; border: 1.5px solid rgba(0, 210, 211, 0.78); border-radius: 10px;
+        text-decoration: none; font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 13px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), 0 0 16px rgba(0, 210, 211, 0.32), inset 0 1px 0 rgba(255,255,255,0.2);
+        transition: all 0.2s ease; backdrop-filter: blur(8px);
+    }
+    .back-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
     .back-btn:active { transform: scale(0.95); background: #00d2d3; color: #000; }
-    .rank-btn { position: fixed; top: 15px; right: 15px; z-index: 100; padding: 8px 16px; background: rgba(0,0,0,0.8); color: #f1c40f; border: 2px solid #f1c40f; border-radius: 8px; text-decoration: none; font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 14px; box-shadow: 0 0 10px rgba(241,196,15,0.5); transition: 0.2s; }
+
+    .rank-btn {
+        position: fixed; top: 14px; right: 14px; z-index: 100; padding: 8px 15px;
+        background: linear-gradient(155deg, rgba(42, 32, 10, 0.9), rgba(14, 11, 6, 0.94));
+        color: #fde047; border: 1.5px solid rgba(241, 196, 15, 0.82); border-radius: 10px;
+        font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 13px; cursor: pointer;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), 0 0 16px rgba(241, 196, 15, 0.32), inset 0 1px 0 rgba(255,255,255,0.2);
+        transition: all 0.2s ease; backdrop-filter: blur(8px);
+    }
+    .rank-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
     .rank-btn:active { transform: scale(0.95); background: #f1c40f; color: #000; }
 
-    #app-container { position: relative; width: 100%; max-width: 800px; height: 100%; display: flex; flex-direction: column; padding: 65px 15px 15px; z-index: 10; }
+    #app-container { position: relative; width: 100%; max-width: 800px; height: 100%; display: flex; flex-direction: column; padding: 64px 15px 15px; z-index: 10; }
 
-    .hud { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.6); border: 1px solid #333; border-radius: 10px; padding: 10px; margin-bottom: 15px; font-family: 'Orbitron', sans-serif; flex-wrap: wrap; gap: 8px; }
-    .stat-box { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 80px; }
-    .stat-label { font-size: 10px; color: #a4b0be; letter-spacing: 1px; }
-    .stat-value { font-size: 16px; font-weight: bold; }
-    #money-val { color: #f1c40f; text-shadow: 0 0 10px #f1c40f; }
-    #stability-val { color: #00d2d3; text-shadow: 0 0 10px #00d2d3; }
-    #combo-val { color: #e67e22; text-shadow: 0 0 10px #e67e22; }
-    .progress-bg { width: 100%; height: 5px; background: #111; border-radius: 3px; overflow: hidden; margin-top: 3px; }
-    .progress-fill { height: 100%; background: #00d2d3; transition: width 0.3s, background 0.3s; }
+    .hud {
+        display: flex; justify-content: space-between; align-items: center;
+        background: linear-gradient(160deg, rgba(16, 26, 46, 0.82), rgba(7, 12, 24, 0.9));
+        border: 1.5px solid rgba(0, 210, 211, 0.35); border-radius: 14px; padding: 12px;
+        margin-bottom: 14px; font-family: 'Orbitron', sans-serif; flex-wrap: wrap; gap: 10px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(10px);
+    }
+    .stat-box { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 84px; }
+    .stat-label { font-size: 10px; color: #94a3b8; letter-spacing: 1px; }
+    .stat-value { font-size: 17px; font-weight: bold; }
+    #money-val { color: #fde047; text-shadow: 0 0 14px rgba(241, 196, 15, 0.65); }
+    #stability-val { color: #67e8f9; text-shadow: 0 0 14px rgba(0, 210, 211, 0.65); }
+    #combo-val { color: #fb923c; text-shadow: 0 0 14px rgba(230, 126, 34, 0.65); }
+    .progress-bg { width: 100%; height: 6px; background: rgba(4, 8, 18, 0.9); border-radius: 999px; overflow: hidden; margin-top: 3px; border: 1px solid rgba(255,255,255,0.08); }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #00d2d3, #38bdf8); transition: width 0.3s, background 0.3s; box-shadow: 0 0 10px rgba(0, 210, 211, 0.6); }
     
-    .favor-container { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; width: 100%; font-size: 10px; font-family: 'Noto Sans HK'; }
-    .favor-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-    .favor-bar { flex: 1; height: 6px; background: #111; border-radius: 3px; overflow: hidden; }
-    .favor-citizen { height: 100%; background: #2ecc71; width: 50%; transition: 0.3s; }
-    .favor-elite { height: 100%; background: #e74c3c; width: 50%; transition: 0.3s; }
+    .favor-container { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; width: 100%; font-size: 11px; font-family: 'Noto Sans HK'; }
+    .favor-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .favor-bar { flex: 1; height: 7px; background: rgba(4, 8, 18, 0.92); border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); }
+    .favor-citizen { height: 100%; background: linear-gradient(90deg, #10b981, #4ade80); width: 50%; transition: 0.3s; box-shadow: 0 0 8px rgba(46, 204, 113, 0.5); }
+    .favor-elite { height: 100%; background: linear-gradient(90deg, #e11d48, #fb7185); width: 50%; transition: 0.3s; box-shadow: 0 0 8px rgba(231, 76, 60, 0.5); }
 
-    .courtroom { flex: 1; display: flex; flex-direction: column; position: relative; }
-    .case-file { flex: 1; background: rgba(15, 20, 30, 0.9); border: 1px solid #2c3e50; border-radius: 10px; padding: 20px; position: relative; box-shadow: 0 0 30px rgba(0,0,0,0.5); overflow-y: auto; margin-bottom: 15px; }
-    .case-file::before { content: 'CONFIDENTIAL // 案件檔案'; position: absolute; top: 10px; right: 15px; font-family: 'Orbitron', sans-serif; font-size: 10px; color: #e74c3c; opacity: 0.5; }
-    #case-title { color: #e74c3c; font-size: 18px; font-weight: bold; margin-bottom: 12px; font-family: 'Orbitron', sans-serif; }
-    #case-desc { font-size: 14px; line-height: 1.8; color: #ecf0f1; min-height: 100px; white-space: pre-wrap; }
-    #case-desc::after { content: '█'; animation: blink 1s infinite; color: #00d2d3; }
+    .courtroom { flex: 1; display: flex; flex-direction: column; position: relative; min-height: 0; }
+    .case-file {
+        flex: 1;
+        background: linear-gradient(165deg, rgba(16, 24, 42, 0.92), rgba(8, 12, 24, 0.96));
+        border: 1.5px solid rgba(0, 210, 211, 0.38); border-radius: 14px; padding: 20px;
+        position: relative; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        overflow-y: auto; margin-bottom: 14px;
+    }
+    .case-file::before {
+        content: 'CONFIDENTIAL // 案件檔案'; position: absolute; top: 12px; right: 16px;
+        font-family: 'Orbitron', sans-serif; font-size: 10px; color: #f87171;
+        letter-spacing: 0.8px; opacity: 0.75;
+    }
+    #case-title { color: #fca5a5; font-size: 18px; font-weight: bold; margin-bottom: 12px; font-family: 'Orbitron', sans-serif; text-shadow: 0 0 14px rgba(231, 76, 60, 0.4); }
+    #case-desc { font-size: 14px; line-height: 1.85; color: #e2e8f0; min-height: 100px; white-space: pre-wrap; }
+    #case-desc::after { content: '█'; animation: blink 1s infinite; color: #67e8f9; }
     @keyframes blink { 50% { opacity: 0; } }
 
     /* 黑市線人預覽掣 */
-    #predict-btn { display: none; position: absolute; bottom: 15px; right: 15px; background: rgba(241,196,15,0.2); color: #f1c40f; border: 1px solid #f1c40f; padding: 6px 12px; border-radius: 5px; font-size: 12px; cursor: pointer; z-index: 10; font-weight: bold; }
+    #predict-btn {
+        display: none; position: absolute; bottom: 14px; right: 14px;
+        background: linear-gradient(145deg, rgba(241, 196, 15, 0.28), rgba(230, 126, 34, 0.22));
+        color: #fde047; border: 1.5px solid #facc15; padding: 7px 13px; border-radius: 8px;
+        font-size: 12px; cursor: pointer; z-index: 10; font-weight: bold;
+        box-shadow: 0 0 16px rgba(241, 196, 15, 0.35); backdrop-filter: blur(6px);
+    }
     #predict-btn:active { background: #f1c40f; color: #000; }
 
-    #actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .action-btn { padding: 12px 5px; border: none; border-radius: 8px; font-family: 'Orbitron', 'Noto Sans HK', sans-serif; font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.1s; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-    .action-btn small { font-size: 9px; font-weight: normal; opacity: 0.8; }
-    .btn-guilty { background: linear-gradient(to bottom, #e74c3c, #c0392b); color: #fff; box-shadow: 0 4px 0 #7b241c; }
-    .btn-innocent { background: linear-gradient(to bottom, #2ecc71, #27ae60); color: #fff; box-shadow: 0 4px 0 #145a32; }
-    .btn-fine { background: linear-gradient(to bottom, #f1c40f, #f39c12); color: #000; box-shadow: 0 4px 0 #b38f00; }
-    .action-btn:active { transform: translateY(4px); box-shadow: none; }
-    .action-btn:disabled { background: #333; color: #666; box-shadow: 0 4px 0 #111; cursor: not-allowed; }
+    #actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .action-btn {
+        padding: 13px 6px; border: 1px solid rgba(255,255,255,0.22); border-radius: 12px;
+        font-family: 'Orbitron', 'Noto Sans HK', sans-serif; font-size: 14px; font-weight: bold;
+        cursor: pointer; transition: all 0.14s ease; display: flex; flex-direction: column;
+        align-items: center; gap: 3px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .action-btn small { font-size: 10px; font-weight: normal; opacity: 0.9; }
+    .btn-guilty { background: linear-gradient(155deg, #f43f5e, #be123c); color: #fff; }
+    .btn-innocent { background: linear-gradient(155deg, #34d399, #059669); color: #04130d; }
+    .btn-fine { background: linear-gradient(155deg, #facc15, #d97706); color: #120d02; }
+    .action-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+    .action-btn:active:not(:disabled) { transform: translateY(2px); }
+    .action-btn:disabled { background: rgba(30, 41, 59, 0.75); color: #64748b; border-color: rgba(255,255,255,0.08); box-shadow: none; cursor: not-allowed; }
 
-    .upgrade-btn { margin-top: 12px; padding: 10px; background: rgba(0, 210, 211, 0.1); color: #00d2d3; border: 2px solid #00d2d3; border-radius: 8px; font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 13px; cursor: pointer; text-align: center; }
+    .upgrade-btn {
+        margin-top: 10px; padding: 11px;
+        background: linear-gradient(155deg, rgba(0, 210, 211, 0.18), rgba(14, 116, 144, 0.14));
+        color: #67e8f9; border: 1.5px solid rgba(0, 210, 211, 0.72); border-radius: 11px;
+        font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 13px; cursor: pointer; text-align: center;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.16);
+        transition: all 0.18s ease;
+    }
+    .upgrade-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
     .upgrade-btn:active { background: #00d2d3; color: #000; }
 
-    .modal { position: absolute; inset: 0; background: rgba(0,0,0,0.9); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 15px; backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .modal {
+        position: absolute; inset: 0; background: rgba(3, 6, 15, 0.88); z-index: 200;
+        display: flex; align-items: center; justify-content: center; padding: 16px;
+        backdrop-filter: blur(12px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
     .modal.active { opacity: 1; pointer-events: auto; }
-    .modal-box { background: linear-gradient(135deg, #111, #000); border: 2px solid #f1c40f; padding: 20px; border-radius: 15px; text-align: center; max-width: 450px; width: 100%; max-height: 90vh; overflow-y: auto; }
-    .modal-box h1 { color: #f1c40f; font-family: 'Orbitron', sans-serif; font-size: 22px; margin-bottom: 12px; }
-    .modal-box p { color: #ccc; font-size: 13px; line-height: 1.6; margin-bottom: 15px; text-align: left; }
-    .modal-box p span { color: #00d2d3; font-weight: bold; }
-    .modal-btn { width: 100%; padding: 12px; background: linear-gradient(to bottom, #f1c40f, #e67e22); color: #000; border: none; border-radius: 30px; font-size: 16px; font-weight: bold; cursor: pointer; font-family: 'Orbitron', sans-serif; box-shadow: 0 4px 0 #b38f00; margin-bottom: 8px; }
-    .modal-btn:active { transform: translateY(4px); box-shadow: none; }
+    .modal-box {
+        background: linear-gradient(165deg, rgba(20, 28, 48, 0.96), rgba(8, 12, 22, 0.98));
+        border: 2px solid rgba(241, 196, 15, 0.82); padding: 22px; border-radius: 18px; text-align: center;
+        max-width: 450px; width: 100%; max-height: 90vh; overflow-y: auto;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .modal-box h1 { color: #fde047; font-family: 'Orbitron', sans-serif; font-size: 22px; margin-bottom: 12px; text-shadow: 0 0 16px rgba(241, 196, 15, 0.4); }
+    .modal-box p { color: #cbd5e1; font-size: 13px; line-height: 1.65; margin-bottom: 16px; text-align: left; }
+    .modal-box p span { color: #67e8f9; font-weight: bold; }
+    .modal-btn {
+        width: 100%; padding: 12px; background: linear-gradient(145deg, #facc15, #ea580c);
+        color: #090c14; border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; font-size: 15px;
+        font-weight: bold; cursor: pointer; font-family: 'Orbitron', sans-serif;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.35);
+        margin-bottom: 8px; transition: all 0.16s ease;
+    }
+    .modal-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .modal-btn:active { transform: translateY(2px); }
 
-    .shop-item { display: flex; justify-content: space-between; align-items: center; background: #1a1a2e; border: 1px solid #333; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; text-align: left; }
-    .shop-info b { display: block; font-size: 13px; color: #fff; }
-    .shop-info small { font-size: 10px; color: #aaa; }
-    .shop-buy { padding: 6px 12px; background: #2ecc71; color: #000; border: none; border-radius: 5px; font-weight: bold; font-family: 'Orbitron', sans-serif; cursor: pointer; white-space: nowrap; }
-    .shop-buy:disabled { background: #444; color: #888; cursor: not-allowed; }
+    .shop-item {
+        display: flex; justify-content: space-between; align-items: center;
+        background: linear-gradient(155deg, rgba(24, 34, 58, 0.88), rgba(13, 19, 34, 0.94));
+        border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 11px; padding: 10px 12px;
+        margin-bottom: 8px; text-align: left;
+    }
+    .shop-info b { display: block; font-size: 13px; color: #f8fafc; }
+    .shop-info small { font-size: 11px; color: #94a3b8; }
+    .shop-buy {
+        padding: 7px 13px; background: linear-gradient(145deg, #34d399, #059669); color: #04130d;
+        border: none; border-radius: 8px; font-weight: bold; font-family: 'Orbitron', sans-serif;
+        cursor: pointer; white-space: nowrap; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    .shop-buy:disabled { background: rgba(51, 65, 85, 0.7); color: #64748b; box-shadow: none; cursor: not-allowed; }
 
     #verdict-overlay { position: absolute; inset: 0; z-index: 150; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
     #verdict-overlay.show { opacity: 1; }
-    .verdict-stamp { font-family: 'Orbitron', sans-serif; font-size: 50px; font-weight: 900; border: 6px solid; padding: 8px 24px; border-radius: 10px; transform: scale(1.5) rotate(-15deg); animation: stampAnim 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    .verdict-stamp {
+        font-family: 'Orbitron', sans-serif; font-size: 50px; font-weight: 900;
+        border: 6px solid; padding: 8px 24px; border-radius: 12px;
+        background: rgba(5, 8, 18, 0.65); backdrop-filter: blur(4px);
+        box-shadow: 0 0 32px currentColor;
+        transform: scale(1.5) rotate(-15deg); animation: stampAnim 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
     @keyframes stampAnim { to { transform: scale(1) rotate(-15deg); } }
     
-    .float-text { position: absolute; font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 18px; pointer-events: none; z-index: 300; animation: floatUp 1s ease-out forwards; }
+    .float-text { position: absolute; font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 18px; pointer-events: none; z-index: 300; text-shadow: 0 4px 14px rgba(0,0,0,0.85); animation: floatUp 1s ease-out forwards; }
     @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-50px); } }
 
-    .diff-btn { display: block; width: 100%; padding: 10px; margin-bottom: 8px; border: 2px solid; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
-    .diff-normal { background: #111; color: #2ecc71; border-color: #2ecc71; }
-    .diff-hell { background: #111; color: #e74c3c; border-color: #e74c3c; }
+    .diff-btn { display: block; width: 100%; padding: 12px; margin-bottom: 10px; border: 1.5px solid; border-radius: 11px; font-weight: bold; cursor: pointer; font-size: 14px; transition: all 0.16s ease; }
+    .diff-normal { background: linear-gradient(155deg, rgba(16, 185, 129, 0.16), rgba(8, 22, 18, 0.9)); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.75); }
+    .diff-hell { background: linear-gradient(155deg, rgba(244, 63, 94, 0.18), rgba(28, 10, 16, 0.9)); color: #fda4af; border-color: rgba(251, 113, 133, 0.78); }
+    .diff-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
     .diff-btn:active { transform: scale(0.98); }
 
-    .rank-list { text-align: left; font-size: 13px; margin-bottom: 15px; max-height: 40vh; overflow-y: auto; }
-    .rank-row { display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #333; }
-    .rank-row:nth-child(1) { color: #f1c40f; font-weight: bold; }
-    .rank-row:nth-child(2) { color: #bdc3c7; }
-    .rank-row:nth-child(3) { color: #cd7f32; }
+    .rank-list { text-align: left; font-size: 13px; margin-bottom: 15px; max-height: 40vh; overflow-y: auto; background: rgba(6, 10, 20, 0.75); border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); padding: 4px 8px; }
+    .rank-row { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .rank-row:last-child { border-bottom: none; }
+    .rank-row:nth-child(1) { color: #fde047; font-weight: bold; }
+    .rank-row:nth-child(2) { color: #e2e8f0; }
+    .rank-row:nth-child(3) { color: #fdba74; }
     
-    .achieve-list { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 15px; }
-    .achieve-badge { padding: 5px 10px; background: #222; border: 1px solid #555; border-radius: 20px; font-size: 11px; color: #888; }
-    .achieve-badge.unlocked { background: rgba(46, 204, 113, 0.2); border-color: #2ecc71; color: #2ecc71; font-weight: bold; }
+    .achieve-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 15px; }
+    .achieve-badge { padding: 5px 11px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; font-size: 11px; color: #64748b; }
+    .achieve-badge.unlocked { background: rgba(16, 185, 129, 0.18); border-color: #34d399; color: #6ee7b7; font-weight: bold; box-shadow: 0 0 12px rgba(52, 211, 153, 0.25); }
 </style>
 </head>
 <body>
@@ -119,12 +218,12 @@
             </div>
             <div class="favor-container">
                 <div class="favor-row">
-                    <span style="color:#2ecc71; width: 30px;">市民</span>
+                    <span style="color:#6ee7b7; width: 32px;">市民</span>
                     <div class="favor-bar"><div class="favor-citizen" id="fav-citizen-bar"></div></div>
                     <span id="fav-citizen-val">50%</span>
                 </div>
                 <div class="favor-row">
-                    <span style="color:#e74c3c; width: 30px;">權貴</span>
+                    <span style="color:#fda4af; width: 32px;">權貴</span>
                     <div class="favor-bar"><div class="favor-elite" id="fav-elite-bar"></div></div>
                     <span id="fav-elite-val">50%</span>
                 </div>
@@ -167,8 +266,8 @@
     </div>
 
     <div id="shop-modal" class="modal">
-        <div class="modal-box" style="border-color: #00d2d3;">
-            <h1 style="color: #00d2d3;">🛒 法庭升級</h1>
+        <div class="modal-box" style="border-color: rgba(0, 210, 211, 0.85);">
+            <h1 style="color: #67e8f9; text-shadow: 0 0 16px rgba(0, 210, 211, 0.45);">🛒 法庭升級</h1>
             <div class="shop-item">
                 <div class="shop-info"><b>⌨️ 打字機加速</b><small>減少案件打字時間 (Max 3)</small></div>
                 <button class="shop-buy" id="buy-speed" onclick="buyUpgrade('speed')">$1000</button>
@@ -181,46 +280,46 @@
                 <div class="shop-info"><b>👨‍⚖️ 私人律師</b><small>破產時補滿 $5000 (一次性)</small></div>
                 <button class="shop-buy" id="buy-shield" onclick="buyUpgrade('shield')">$5000</button>
             </div>
-            <div class="shop-item" style="border-color:#f1c40f;">
-                <div class="shop-info"><b style="color:#f1c40f;">🔨 審判法槌</b><small>20% 機率秒殺案件 (不扣穩定度)</small></div>
+            <div class="shop-item" style="border-color:rgba(241, 196, 15, 0.45);">
+                <div class="shop-info"><b style="color:#fde047;">🔨 審判法槌</b><small>20% 機率秒殺案件 (不扣穩定度)</small></div>
                 <button class="shop-buy" id="buy-gavel" onclick="buyUpgrade('gavel')">$8000</button>
             </div>
-            <div class="shop-item" style="border-color:#f1c40f;">
-                <div class="shop-info"><b style="color:#f1c40f;">📺 媒體控制</b><small>穩定度扣減減半，每局扣 $200 維護費</small></div>
+            <div class="shop-item" style="border-color:rgba(241, 196, 15, 0.45);">
+                <div class="shop-info"><b style="color:#fde047;">📺 媒體控制</b><small>穩定度扣減減半，每局扣 $200 維護費</small></div>
                 <button class="shop-buy" id="buy-media" onclick="buyUpgrade('media')">$12000</button>
             </div>
-            <div class="shop-item" style="border-color:#f1c40f;">
-                <div class="shop-info"><b style="color:#f1c40f;">🕵️ 黑市線人</b><small>解鎖案件右下角「預覽結果」功能 ($500/次)</small></div>
+            <div class="shop-item" style="border-color:rgba(241, 196, 15, 0.45);">
+                <div class="shop-info"><b style="color:#fde047;">🕵️ 黑市線人</b><small>解鎖案件右下角「預覽結果」功能 ($500/次)</small></div>
                 <button class="shop-buy" id="buy-informant" onclick="buyUpgrade('informant')">$6000</button>
             </div>
-            <button class="modal-btn" style="background: #00d2d3; box-shadow: 0 4px 0 #008c8c; color: #000; margin-top: 10px;" onclick="closeShop()">返回法庭</button>
+            <button class="modal-btn" style="background: linear-gradient(145deg, #22d3ee, #0891b2); color: #041016; margin-top: 10px;" onclick="closeShop()">返回法庭</button>
         </div>
     </div>
 
     <div id="event-modal" class="modal">
-        <div class="modal-box" style="border-color: #e67e22;">
-            <h1 style="color: #e67e22;" id="event-title">📢 突發事件</h1>
+        <div class="modal-box" style="border-color: rgba(251, 146, 60, 0.88);">
+            <h1 style="color: #fb923c;" id="event-title">📢 突發事件</h1>
             <p id="event-desc" style="text-align: center;"></p>
-            <button class="modal-btn" style="background: #e67e22; box-shadow: 0 4px 0 #b35f10; color: #fff;" id="event-btn" onclick="resolveEvent()">確定</button>
+            <button class="modal-btn" style="background: linear-gradient(145deg, #fb923c, #ea580c); color: #fff;" id="event-btn" onclick="resolveEvent()">確定</button>
         </div>
     </div>
 
     <div id="rank-modal" class="modal">
-        <div class="modal-box" style="border-color: #f1c40f;">
-            <h1 style="color: #f1c40f;">🏆 檔案室</h1>
-            <h2 style="font-size: 14px; color: #aaa; margin-bottom: 10px;">最高連勝紀錄</h2>
+        <div class="modal-box" style="border-color: rgba(241, 196, 15, 0.85);">
+            <h1 style="color: #fde047;">🏆 檔案室</h1>
+            <h2 style="font-size: 13px; color: #94a3b8; margin-bottom: 8px;">最高連勝紀錄</h2>
             <div class="rank-list" id="rank-list-content"></div>
-            <h2 style="font-size: 14px; color: #aaa; margin-bottom: 10px;">成就徽章</h2>
+            <h2 style="font-size: 13px; color: #94a3b8; margin-bottom: 8px;">成就徽章</h2>
             <div class="achieve-list" id="achieve-content"></div>
             <button class="modal-btn" onclick="document.getElementById('rank-modal').classList.remove('active')">關閉</button>
         </div>
     </div>
 
     <div id="end-modal" class="modal">
-        <div class="modal-box" style="border-color: #e74c3c;">
-            <h1 style="color: #e74c3c;" id="end-title">🔨 退庭</h1>
+        <div class="modal-box" style="border-color: rgba(244, 63, 94, 0.88);">
+            <h1 style="color: #fda4af;" id="end-title">🔨 退庭</h1>
             <p id="end-desc" style="text-align: center; font-size: 15px;"></p>
-            <button class="modal-btn" style="background: #e74c3c; box-shadow: 0 4px 0 #b03a2e; color: #fff;" onclick="location.reload()">重新開庭</button>
+            <button class="modal-btn" style="background: linear-gradient(145deg, #f43f5e, #be123c); color: #fff;" onclick="location.reload()">重新開庭</button>
         </div>
     </div>
 
@@ -237,7 +336,6 @@
 
     let pendingEvent = null;
 
-    // 音效
     let audioCtx = null;
     try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
     function playSound(type) {
@@ -296,7 +394,7 @@
         currentCase = generateCase();
         document.getElementById('case-title').innerText = currentCase.title;
         document.getElementById('case-desc').innerText = '';
-        document.getElementById('predict-btn').style.display = 'none'; // 隱藏預覽掣
+        document.getElementById('predict-btn').style.display = 'none';
         
         isTyping = true; let text = currentCase.desc; let i = 0;
         if (typeTimer) clearInterval(typeTimer);
@@ -310,9 +408,8 @@
                 clearInterval(typeTimer);
                 isTyping = false;
                 enableButtons(true);
-                if (hasInformant) document.getElementById('predict-btn').style.display = 'block'; // 顯示預覽掣
+                if (hasInformant) document.getElementById('predict-btn').style.display = 'block';
                 
-                // 觸發隨機事件 (20% 機率)
                 if (Math.random() < 0.20) triggerEvent();
             }
         }, typingSpeed);
@@ -324,9 +421,8 @@
             { title: "📺 記者庭外抗議", desc: "記者不滿法庭判決，市民情緒高漲。", act: () => { stability = Math.max(0, stability - 10); citizenFavor = Math.max(0, citizenFavor - 5); return "穩定度 -10%，市民聲望 -5%"; } },
             { title: "💰 權貴暗中塞錢", desc: "有神祕富豪在桌下塞了一疊錢。", act: () => { money += 2000; eliteFavor = Math.min(100, eliteFavor + 10); return "錢包 +$2000，權貴聲望 +10%"; } },
             { title: "🤖 AI 陪審團故障", desc: "系統崩潰！請在 5 秒內作出判決，否則隨機判決！", act: () => {
-                // 如果冇喺 5 秒內撳確定，就開始倒數
                 setTimeout(() => {
-                    if (pendingEvent) { // 仲未撳確定
+                    if (pendingEvent) {
                         document.getElementById('event-modal').classList.remove('active');
                         pendingEvent = null;
                         let randType = ['guilty', 'innocent', 'fine'][Math.floor(Math.random()*3)];
@@ -349,7 +445,7 @@
         document.getElementById('event-modal').classList.remove('active');
         if (pendingEvent) {
             let result = pendingEvent.act();
-            if (result !== "請即刻判決！(5秒後自動執行)") { // AI 故障事件唔洗彈字
+            if (result !== "請即刻判決！(5秒後自動執行)") {
                 showFloatText(0, 0, result);
                 pendingEvent = null;
             }
@@ -380,7 +476,7 @@
 
         let opt = currentCase.options[type];
         let difficultyMult = 1 + (combo * 0.05); 
-        if (currentMode === 'hell') difficultyMult = 1 + (combo * 0.1) + Math.floor(combo/10) * 0.5; // 地獄模式每 10 局大加成
+        if (currentMode === 'hell') difficultyMult = 1 + (combo * 0.1) + Math.floor(combo/10) * 0.5;
         
         if (hasGavel && Math.random() < 0.2) {
             combo++;
@@ -468,21 +564,21 @@
 
     function showVerdictStamp(type) {
         let overlay = document.getElementById('verdict-overlay'), stamp = document.getElementById('stamp-text');
-        if (type === 'guilty') { stamp.innerText = "有罪"; stamp.style.color = '#e74c3c'; stamp.style.borderColor = '#e74c3c'; }
-        else if (type === 'innocent') { stamp.innerText = "無罪"; stamp.style.color = '#2ecc71'; stamp.style.borderColor = '#2ecc71'; }
-        else { stamp.innerText = "罰款"; stamp.style.color = '#f1c40f'; stamp.style.borderColor = '#f1c40f'; }
+        if (type === 'guilty') { stamp.innerText = "有罪"; stamp.style.color = '#fb7185'; stamp.style.borderColor = '#fb7185'; }
+        else if (type === 'innocent') { stamp.innerText = "無罪"; stamp.style.color = '#34d399'; stamp.style.borderColor = '#34d399'; }
+        else { stamp.innerText = "罰款"; stamp.style.color = '#facc15'; stamp.style.borderColor = '#facc15'; }
         overlay.classList.add('show'); setTimeout(() => overlay.classList.remove('show'), 800);
     }
 
     function showFloatText(moneyDelta, stabilityDelta, customMsg = null) {
         const container = document.getElementById('app-container');
         if (customMsg) {
-            let mt = document.createElement('div'); mt.className = 'float-text'; mt.style.left = '50%'; mt.style.top = '30%'; mt.style.transform = 'translateX(-50%)'; mt.style.color = '#f1c40f'; mt.style.whiteSpace = 'nowrap';
+            let mt = document.createElement('div'); mt.className = 'float-text'; mt.style.left = '50%'; mt.style.top = '30%'; mt.style.transform = 'translateX(-50%)'; mt.style.color = '#fde047'; mt.style.whiteSpace = 'nowrap';
             mt.innerText = customMsg; container.appendChild(mt); setTimeout(() => mt.remove(), 1500);
             return;
         }
-        if (moneyDelta !== 0) { let mt = document.createElement('div'); mt.className = 'float-text'; mt.style.left = '20%'; mt.style.top = '10%'; mt.style.color = moneyDelta > 0 ? '#f1c40f' : '#e74c3c'; mt.innerText = `${moneyDelta > 0 ? '+' : ''}$${moneyDelta}`; container.appendChild(mt); setTimeout(() => mt.remove(), 1000); }
-        if (stabilityDelta !== 0) { let st = document.createElement('div'); st.className = 'float-text'; st.style.right = '20%'; st.style.top = '10%'; st.style.color = stabilityDelta > 0 ? '#2ecc71' : '#e74c3c'; st.innerText = `${stabilityDelta > 0 ? '+' : ''}${stabilityDelta}%`; container.appendChild(st); setTimeout(() => st.remove(), 1000); }
+        if (moneyDelta !== 0) { let mt = document.createElement('div'); mt.className = 'float-text'; mt.style.left = '20%'; mt.style.top = '12%'; mt.style.color = moneyDelta > 0 ? '#fde047' : '#fb7185'; mt.innerText = `${moneyDelta > 0 ? '+' : ''}$${moneyDelta}`; container.appendChild(mt); setTimeout(() => mt.remove(), 1000); }
+        if (stabilityDelta !== 0) { let st = document.createElement('div'); st.className = 'float-text'; st.style.right = '20%'; st.style.top = '12%'; st.style.color = stabilityDelta > 0 ? '#34d399' : '#fb7185'; st.innerText = `${stabilityDelta > 0 ? '+' : ''}${stabilityDelta}%`; container.appendChild(st); setTimeout(() => st.remove(), 1000); }
     }
 
     function updateHUD() {
@@ -492,7 +588,7 @@
         
         let bar = document.getElementById('stability-bar');
         bar.style.width = `${stability}%`;
-        bar.style.background = stability > 60 ? '#00d2d3' : stability > 30 ? '#f39c12' : '#e74c3c';
+        bar.style.background = stability > 60 ? 'linear-gradient(90deg, #00d2d3, #38bdf8)' : stability > 30 ? 'linear-gradient(90deg, #f59e0b, #fbbf24)' : 'linear-gradient(90deg, #e11d48, #fb7185)';
 
         document.getElementById('fav-citizen-bar').style.width = `${citizenFavor}%`;
         document.getElementById('fav-citizen-val').innerText = `${citizenFavor}%`;
@@ -500,77 +596,46 @@
         document.getElementById('fav-elite-val').innerText = `${eliteFavor}%`;
     }
 
-    function gameOver(reason) { playSound('gameover'); document.getElementById('end-title').innerText = "🔨 退庭"; document.getElementById('end-desc').innerText = reason; document.getElementById('end-modal').classList.add('active'); saveRecord(combo); }
-    function winGame() { playSound('win'); document.getElementById('end-title').innerText = "👑 終極大法官"; document.getElementById('end-desc').innerText = `恭喜！你連續判決咗 ${maxCombo} 宗案件！`; document.getElementById('end-modal').classList.add('active'); saveRecord(combo); }
-
-    // 排行榜與成就
-    function saveRecord(c) {
+    function saveRecord(score) {
         try {
-            let lb = JSON.parse(localStorage.getItem('cyber-judge-rank')) || [];
-            lb.push({ name: "匿名法官", score: c, date: new Date().toLocaleDateString(), mode: currentMode });
-            lb.sort((a,b) => b.score - a.score);
-            localStorage.setItem('cyber-judge-rank', JSON.stringify(lb.slice(0, 10)));
-
-            // 成就解鎖邏輯
-            let ach = JSON.parse(localStorage.getItem('cyber-judge-achieve')) || {};
-            if (c >= 10) ach["連勝10局"] = true;
-            if (c >= 30) ach["終極大法官"] = true;
-            if (currentMode === 'hell' && c >= 20) ach["地獄使者"] = true;
-            if (money >= 50000) ach["貪污之王"] = true;
-            localStorage.setItem('cyber-judge-achieve', JSON.stringify(ach));
-
-            // 👇 新增：同步到大廳排行榜 (讀取最高連勝) 👇
-            let highScore = parseInt(localStorage.getItem('cyberJudge_highscore') || '0');
-            if (c > highScore) {
-                localStorage.setItem('cyberJudge_highscore', c);
-            }
+            let records = JSON.parse(localStorage.getItem('cyber_judge_records') || '[]');
+            records.push({ mode: currentMode, combo: score, money: money, date: new Date().toLocaleDateString('zh-HK') });
+            records.sort((a, b) => b.combo - a.combo);
+            localStorage.setItem('cyber_judge_records', JSON.stringify(records.slice(0, 10)));
         } catch(e) {}
     }
 
     function openRank() {
-        let lb = [];
-        try { lb = JSON.parse(localStorage.getItem('cyber-judge-rank')) || []; } catch(e) {}
-        let list = document.getElementById('rank-list-content');
-        if (lb.length === 0) list.innerHTML = '<div style="text-align:center; padding:10px; color:#666;">暫無紀錄</div>';
-        else list.innerHTML = lb.map((r,i) => `<div class="rank-row"><span>${i+1}. ${r.name} (${r.mode==='hell'?'地獄':'正常'})</span> <span>${r.score} 連勝</span></div>`).join('');
+        let records = [];
+        try { records = JSON.parse(localStorage.getItem('cyber_judge_records') || '[]'); } catch(e) {}
+        const listEl = document.getElementById('rank-list-content');
+        if (records.length === 0) {
+            listEl.innerHTML = '<div style="text-align:center; color:#64748b; padding:14px;">暫時未有判案紀錄</div>';
+        } else {
+            listEl.innerHTML = records.map((r, idx) => `
+                <div class="rank-row">
+                    <span>#${idx + 1} ${r.mode === 'hell' ? '🔥 地獄' : '⚖️ 正常'}</span>
+                    <span>${r.combo} 連勝</span>
+                    <span>$${r.money.toLocaleString()}</span>
+                </div>
+            `).join('');
+        }
 
-        let ach = {};
-        try { ach = JSON.parse(localStorage.getItem('cyber-judge-achieve')) || {}; } catch(e) {}
-        let achList = document.getElementById('achieve-content');
-        let allAch = ["連勝10局", "終極大法官", "地獄使者", "貪污之王"];
-        achList.innerHTML = allAch.map(a => `<div class="achieve-badge ${ach[a] ? 'unlocked' : ''}">${a}</div>`).join('');
+        const badges = [
+            { name: '初出茅廬 (5連勝)', unlocked: combo >= 5 || records.some(r => r.combo >= 5) },
+            { name: '鐵面判官 (15連勝)', unlocked: combo >= 15 || records.some(r => r.combo >= 15) },
+            { name: '終極大法官 (30連勝)', unlocked: combo >= 30 || records.some(r => r.combo >= 30) },
+            { name: '賽博富豪 ($15,000+)', unlocked: money >= 15000 || records.some(r => r.money >= 15000) }
+        ];
+        document.getElementById('achieve-content').innerHTML = badges.map(b =>
+            `<div class="achieve-badge ${b.unlocked ? 'unlocked' : ''}">${b.unlocked ? '🏅 ' : '🔒 '}${b.name}</div>`
+        ).join('');
 
         document.getElementById('rank-modal').classList.add('active');
     }
-</script>
 
-<!-- 🟢 Firebase 在線統計 (已加入永久裝置 ID) -->
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script>
-    try {
-        const firebaseConfig = { databaseURL: "https://maze-leaderboard-default-rtdb.asia-southeast1.firebasedatabase.app/" };
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-        
-        // 👇 綁定永久裝置 ID，防止刷新重複計算 👇
-        let userId = localStorage.getItem('global_device_id');
-        if (!userId) {
-            userId = 'user_' + Math.random().toString(36).substr(2, 9);
-            localStorage.setItem('global_device_id', userId);
-        }
-        
-        let pathParts = window.location.pathname.split('/').filter(p => p && p !== 'index.html');
-        let gameId = pathParts[pathParts.length - 1] || 'unknown'; 
-        const userStatusRef = db.ref('online_status/' + gameId + '/' + userId);
-        
-        db.ref('.info/connected').on('value', (snap) => {
-            if (snap.val() === true) {
-                userStatusRef.onDisconnect().remove();
-                userStatusRef.set(true);
-            }
-        });
-    } catch(e) { console.error("Firebase Error:", e); }
+    function gameOver(reason) { playSound('gameover'); document.getElementById('end-title').innerText = "🔨 退庭"; document.getElementById('end-desc').innerText = reason; document.getElementById('end-modal').classList.add('active'); saveRecord(combo); }
+    function winGame() { playSound('win'); document.getElementById('end-title').innerText = "👑 終極大法官"; document.getElementById('end-desc').innerText = `恭喜！你連續判決咗 ${maxCombo} 宗案件！`; document.getElementById('end-modal').classList.add('active'); saveRecord(combo); }
 </script>
 </body>
 </html>
