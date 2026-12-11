@@ -3,11 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>深淵礦工：貪婪與恐懼</title>
+<title>深淵礦工：貪婪與恐懼 · 畫風升級版</title>
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap');
     body {
-        margin: 0; padding: 0; background-color: #050505; color: #fff;
+        margin: 0; padding: 0;
+        background:
+            radial-gradient(circle at 20% 15%, rgba(255, 211, 42, 0.11), transparent 38%),
+            radial-gradient(circle at 80% 75%, rgba(155, 89, 182, 0.14), transparent 45%),
+            #05060d;
+        color: #fff;
         font-family: 'Orbitron', 'PingFang HK', sans-serif;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         height: 100dvh; height: 100vh; overflow: hidden; 
@@ -16,102 +21,132 @@
 
     /* --- 全局返回大廳按鈕 --- */
     .back-btn {
-        position: fixed; top: 15px; left: 15px; z-index: 99999;
-        padding: 8px 16px; background: rgba(5, 5, 16, 0.85);
-        color: #ffd32a; border: 2px solid #ffd32a; border-radius: 8px;
-        text-decoration: none; font-weight: bold; font-size: 14px;
-        box-shadow: 0 0 10px rgba(255, 211, 42, 0.5); transition: all 0.2s;
+        position: fixed; top: 14px; left: 14px; z-index: 99999;
+        padding: 8px 16px;
+        background: linear-gradient(155deg, rgba(24, 24, 42, 0.9), rgba(8, 10, 20, 0.95));
+        color: #fde047; border: 1.5px solid rgba(255, 211, 42, 0.8); border-radius: 10px;
+        text-decoration: none; font-weight: bold; font-size: 13px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 211, 42, 0.28), inset 0 1px 0 rgba(255,255,255,0.2);
+        transition: all 0.2s ease; backdrop-filter: blur(8px);
     }
-    .back-btn:hover { background: #ffd32a; color: #000; box-shadow: 0 0 20px #ffd32a; }
+    .back-btn:hover { background: #ffd32a; color: #090a12; box-shadow: 0 0 22px rgba(255, 211, 42, 0.65); }
 
-    #game-container { position: relative; width: 100%; max-width: 800px; display: flex; flex-direction: column; height: 100%; box-shadow: 0 0 50px rgba(0,0,0,1); }
+    #game-container {
+        position: relative; width: 100%; max-width: 800px; display: flex; flex-direction: column; height: 100%;
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
     
     /* 頂部狀態欄 */
     #hud {
-        display: flex; justify-content: space-between; padding: 8px 10px;
-        background: rgba(10,10,10,0.95); border-bottom: 2px solid #333; z-index: 5;
+        display: flex; justify-content: space-between; padding: 9px 12px;
+        background: linear-gradient(180deg, rgba(18, 22, 38, 0.96), rgba(9, 12, 22, 0.96));
+        border-bottom: 1.5px solid rgba(255, 255, 255, 0.14); z-index: 5;
         font-size: 12px; font-weight: bold; align-items: center;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
     }
     #hud div { display: flex; align-items: center; gap: 4px; flex-direction: column; }
-    .bar-bg { width: 60px; height: 8px; background: #333; border-radius: 4px; overflow: hidden; margin-top: 2px; border: 1px solid #000; }
-    .hp-fill { height: 100%; background: linear-gradient(90deg, #ff4757, #ff6b81); width: 100%; transition: width 0.2s; }
-    .en-fill { height: 100%; background: linear-gradient(90deg, #00d2d3, #66fcf1); width: 100%; transition: width 0.2s; }
-    #depth-text { color: #ffd32a; font-size: 18px; text-shadow: 0 0 10px #ffd32a; }
-    #record-text { font-size: 10px; color: #888; }
+    .bar-bg {
+        width: 64px; height: 9px; background: rgba(4, 6, 12, 0.9); border-radius: 999px;
+        overflow: hidden; margin-top: 2px; border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.7);
+    }
+    .hp-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #fb7185); width: 100%; transition: width 0.2s; }
+    .en-fill { height: 100%; background: linear-gradient(90deg, #06b6d4, #67e8f9); width: 100%; transition: width 0.2s; }
+    #depth-text { color: #fde047; font-size: 18px; text-shadow: 0 0 14px rgba(255, 211, 42, 0.65); }
+    #record-text { font-size: 10px; color: #94a3b8; }
     
     /* 遊戲畫布 */
-    #canvas-container { flex: 1; position: relative; overflow: hidden; background: #000; }
+    #canvas-container { flex: 1; position: relative; overflow: hidden; background: #040610; }
     canvas { display: block; width: 100%; height: 100%; }
 
     /* 底部控制區 */
     #controls {
-        padding: 10px 8px; background: #0a0a0a; border-top: 2px solid #333;
+        padding: 10px 10px 12px;
+        background: linear-gradient(180deg, rgba(14, 18, 30, 0.96), rgba(7, 9, 18, 0.98));
+        border-top: 1.5px solid rgba(255, 255, 255, 0.14);
         display: flex; flex-direction: column; gap: 8px; z-index: 5;
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.6);
     }
     .btn-row { display: flex; gap: 8px; justify-content: center; }
     .control-btn {
-        flex: 1; padding: 15px 5px; background: #1a1a1a; color: #fff; border: 1px solid #444;
-        border-radius: 10px; font-family: 'Orbitron', sans-serif; font-weight: bold;
+        flex: 1; padding: 14px 6px;
+        background: linear-gradient(155deg, rgba(34, 41, 64, 0.92), rgba(18, 22, 36, 0.96));
+        color: #f8fafc; border: 1.5px solid rgba(255, 255, 255, 0.16);
+        border-radius: 12px; font-family: 'Orbitron', sans-serif; font-weight: bold;
         font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-        text-shadow: 0 1px 2px #000; touch-action: manipulation;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); touch-action: manipulation;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.14);
+        transition: all 0.14s ease;
     }
-    .control-btn:active { background: #333; transform: scale(0.95); }
-    .control-btn.action { background: linear-gradient(to bottom, #2ed573, #25b863); color: #000; border-color: #2ed573; text-shadow: none; }
-    .control-btn.danger { background: linear-gradient(to bottom, #ff4757, #d63447); color: #fff; border-color: #ff4757; }
-    .control-btn.bomb { background: linear-gradient(to bottom, #e67e22, #d35400); color: #fff; border-color: #e67e22; }
-    .control-btn.craft { background: linear-gradient(to bottom, #9b59b6, #8e44ad); color: #fff; border-color: #9b59b6; }
+    .control-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .control-btn:active { background: #334155; transform: scale(0.96); }
+    .control-btn.action { background: linear-gradient(155deg, #34d399, #059669); color: #04130d; border-color: rgba(167, 243, 208, 0.6); text-shadow: none; }
+    .control-btn.danger { background: linear-gradient(155deg, #fb7185, #be123c); color: #fff; border-color: rgba(254, 205, 211, 0.5); }
+    .control-btn.bomb { background: linear-gradient(155deg, #fb923c, #c2410c); color: #fff; border-color: rgba(254, 215, 170, 0.5); }
+    .control-btn.craft { background: linear-gradient(155deg, #c084fc, #7e22ce); color: #fff; border-color: rgba(233, 213, 255, 0.5); }
     
     /* 彈窗 */
     .modal {
-        position: absolute; inset: 0; background: rgba(5,5,5,0.95); z-index: 20;
+        position: absolute; inset: 0; background: rgba(4, 6, 14, 0.9); z-index: 20;
         display: none; flex-direction: column; align-items: center; justify-content: center;
-        padding: 15px; text-align: center; backdrop-filter: blur(5px); overflow-y: auto;
+        padding: 16px; text-align: center; backdrop-filter: blur(10px); overflow-y: auto;
     }
     .modal.active { display: flex; }
-    .modal h2 { color: #ffd32a; margin-bottom: 5px; font-size: 22px; text-shadow: 0 0 10px #ffd32a; }
-    .modal p { color: #aaa; margin-bottom: 15px; font-size: 13px; line-height: 1.4; }
+    .modal h2 { color: #fde047; margin-bottom: 6px; font-size: 22px; text-shadow: 0 0 16px rgba(255, 211, 42, 0.55); }
+    .modal p { color: #cbd5e1; margin-bottom: 14px; font-size: 13px; line-height: 1.5; }
     .shop-item {
         display: flex; justify-content: space-between; align-items: center;
-        width: 100%; max-width: 400px; background: linear-gradient(to bottom, #1a1a1a, #111); padding: 10px;
-        margin-bottom: 6px; border-radius: 8px; border: 1px solid #333; box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+        width: 100%; max-width: 410px;
+        background: linear-gradient(155deg, rgba(28, 34, 56, 0.92), rgba(14, 18, 32, 0.96));
+        padding: 11px 12px; margin-bottom: 7px; border-radius: 11px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.12);
     }
     .shop-item-info { text-align: left; }
-    .shop-item-info b { font-size: 13px; color: #eee; }
-    .shop-item-info small { color: #888; font-size: 10px; }
+    .shop-item-info b { font-size: 13px; color: #f8fafc; }
+    .shop-item-info small { color: #94a3b8; font-size: 10px; }
     .shop-btn {
-        padding: 8px 12px; background: linear-gradient(to bottom, #ffd32a, #e6b800); color: #000; border: none;
-        border-radius: 6px; font-weight: bold; cursor: pointer; font-family: 'Orbitron', sans-serif; font-size: 12px; min-width: 70px;
-        box-shadow: 0 2px 0 #b38f00; touch-action: manipulation;
+        padding: 8px 13px; background: linear-gradient(145deg, #fde047, #eab308); color: #090c14; border: none;
+        border-radius: 8px; font-weight: bold; cursor: pointer; font-family: 'Orbitron', sans-serif; font-size: 12px; min-width: 74px;
+        box-shadow: 0 4px 12px rgba(234, 179, 8, 0.3); touch-action: manipulation; transition: all 0.14s ease;
     }
-    .shop-btn:active { transform: translateY(2px); box-shadow: none; }
-    .shop-btn:disabled { background: #333; color: #666; cursor: not-allowed; box-shadow: none; transform: none; }
+    .shop-btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .shop-btn:active:not(:disabled) { transform: translateY(1px); }
+    .shop-btn:disabled { background: rgba(51, 65, 85, 0.75); color: #64748b; cursor: not-allowed; box-shadow: none; transform: none; }
     
     /* 狂熱狀態 */
-    #frenzy-text { position: absolute; top: 15%; left: 50%; transform: translateX(-50%); color: #ff4757; font-size: 28px; font-weight: 900; text-shadow: 0 0 20px #ff4757, 0 0 40px #ff0000; display: none; animation: pulse 0.5s infinite alternate; z-index: 10; pointer-events: none; }
-    @keyframes pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.1); } }
-
-    /* 新增：簡介彈窗樣式 */
-    #intro-modal .modal-content {
-        background: rgba(10, 10, 15, 0.95); border: 2px solid #ffd32a; border-radius: 12px;
-        padding: 20px; max-width: 500px; text-align: left; box-shadow: 0 0 30px rgba(255, 211, 42, 0.3);
+    #frenzy-text {
+        position: absolute; top: 14%; left: 50%; transform: translateX(-50%);
+        color: #fda4af; font-size: 26px; font-weight: 900;
+        text-shadow: 0 0 18px #f43f5e, 0 0 36px #be123c;
+        display: none; animation: pulse 0.5s infinite alternate; z-index: 10; pointer-events: none;
     }
-    #intro-modal h2 { color: #ffd32a; text-align: center; font-size: 24px; margin-bottom: 15px; text-shadow: 0 0 10px #ffd32a; }
-    #intro-modal p { color: #ccc; font-size: 13px; line-height: 1.6; margin-bottom: 10px; }
-    #intro-modal .highlight { color: #2ed573; font-weight: bold; }
-    #intro-modal .danger { color: #ff4757; font-weight: bold; }
+    @keyframes pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.08); } }
+
+    /* 簡介彈窗樣式 */
+    #intro-modal .modal-content {
+        background: linear-gradient(165deg, rgba(18, 24, 42, 0.96), rgba(8, 12, 22, 0.98));
+        border: 2px solid rgba(255, 211, 42, 0.82); border-radius: 18px;
+        padding: 22px; max-width: 500px; text-align: left;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 32px rgba(255, 211, 42, 0.25), inset 0 1px 0 rgba(255,255,255,0.16);
+    }
+    #intro-modal h2 { color: #fde047; text-align: center; font-size: 22px; margin-bottom: 14px; text-shadow: 0 0 14px rgba(255, 211, 42, 0.5); }
+    #intro-modal p { color: #cbd5e1; font-size: 13px; line-height: 1.65; margin-bottom: 10px; }
+    #intro-modal .highlight { color: #6ee7b7; font-weight: bold; }
+    #intro-modal .danger { color: #fda4af; font-weight: bold; }
     #intro-modal .emoji { font-size: 16px; margin-right: 5px; }
-    #intro-modal button { width: 100%; margin-top: 15px; }
+    #intro-modal button { width: 100%; margin-top: 14px; }
 
     /* 橫屏提示 */
-    #rotate-hint { display: none; position: fixed; inset: 0; background: #000; z-index: 9999; color: #fff; text-align: center; align-items: center; justify-content: center; flex-direction: column; }
+    #rotate-hint { display: none; position: fixed; inset: 0; background: #040610; z-index: 9999; color: #fff; text-align: center; align-items: center; justify-content: center; flex-direction: column; }
     @media (max-width: 800px) and (orientation: portrait) { #rotate-hint { display: flex; } }
 </style>
 </head>
 <body>
 
     <div id="rotate-hint">
-        <h2 style="color:#ffd32a;">📱 請將手機打橫</h2>
-        <p style="color:#aaa; margin-top:10px;">打橫玩視野更廣，掘礦更爽！</p>
+        <h2 style="color:#fde047;">📱 請將手機打橫</h2>
+        <p style="color:#94a3b8; margin-top:10px;">打橫玩視野更廣，掘礦更爽！</p>
     </div>
 
     <a href="../" class="back-btn">⬅ 返回大廳</a>
@@ -125,7 +160,7 @@
                 <span id="record-text">最深: 0m</span>
             </div>
             <div>🎒 <span id="bag-text">0/10</span></div>
-            <div>💰 <span id="coin-text" style="color:#ffd32a;">0</span></div>
+            <div>💰 <span id="coin-text" style="color:#fde047;">0</span></div>
         </div>
 
         <div id="canvas-container">
@@ -146,7 +181,6 @@
             </div>
         </div>
 
-        <!-- 遊戲簡介彈窗 (預設開啟) -->
         <div id="intro-modal" class="modal active">
             <div class="modal-content">
                 <h2>⛏️ 深淵礦工：貪婪與恐懼</h2>
@@ -192,13 +226,13 @@
                 <button class="shop-btn" onclick="buyUpgrade('sword')" id="btn-sword">$1500</button>
             </div>
             
-            <button class="control-btn action" style="width:80%;margin-top:15px;" onclick="goDeeper()">⛏️ 繼續下潛 (第 <span id="next-depth">1</span> 層)</button>
+            <button class="control-btn action" style="width:80%;max-width:360px;margin-top:14px;" onclick="goDeeper()">⛏️ 繼續下潛 (第 <span id="next-depth">1</span> 層)</button>
         </div>
 
         <div id="death-modal" class="modal">
-            <h2 style="color:#ff4757;">💀 你死咗！</h2>
+            <h2 style="color:#fda4af;">💀 你死咗！</h2>
             <p>你喺深淵中失去知覺...<br>今次搵到嘅礦物全部化為烏有！<br>(已保留金幣及升級)</p>
-            <button class="control-btn danger" style="width:80%;" onclick="revive()">返回地面</button>
+            <button class="control-btn danger" style="width:80%;max-width:340px;" onclick="revive()">返回地面</button>
         </div>
     </div>
 
@@ -218,20 +252,20 @@
     const btnBomb = document.getElementById('btn-bomb');
     const frenzyText = document.getElementById('frenzy-text');
 
-    // 關閉簡介
     function closeIntro() {
         document.getElementById('intro-modal').classList.remove('active');
+        if (gameState === 'surface') {
+            goDeeper();
+        }
     }
 
-    // 畫面左上角嘅「背包與連擊狀態」
     const bagUI = document.createElement('div');
-    bagUI.style.cssText = 'position:absolute; top:10px; left:10px; background:rgba(0,0,0,0.7); padding:8px; border-radius:8px; border:1px solid #555; color:#fff; font-size:12px; z-index:10; pointer-events:none; max-width:200px; line-height:1.4;';
+    bagUI.style.cssText = 'position:absolute; top:10px; left:10px; background:rgba(9,13,26,0.78); backdrop-filter:blur(8px); padding:9px 11px; border-radius:10px; border:1px solid rgba(255,255,255,0.16); color:#f8fafc; font-size:12px; z-index:10; pointer-events:none; max-width:210px; line-height:1.45; box-shadow:0 8px 20px rgba(0,0,0,0.45);';
     bagUI.innerHTML = '🎒 背包：空';
     document.getElementById('canvas-container').appendChild(bagUI);
 
-    // 連擊大字提示
     const comboDiv = document.createElement('div');
-    comboDiv.style.cssText = 'position:absolute; top:30%; left:50%; transform:translateX(-50%); color:#fff; font-size:28px; font-weight:900; text-shadow:0 0 10px #f1c40f; display:none; z-index:10; pointer-events:none;';
+    comboDiv.style.cssText = 'position:absolute; top:28%; left:50%; transform:translateX(-50%); color:#fde047; font-size:28px; font-weight:900; text-shadow:0 0 18px rgba(250,204,21,0.8), 0 4px 12px rgba(0,0,0,0.9); display:none; z-index:10; pointer-events:none;';
     document.getElementById('canvas-container').appendChild(comboDiv);
 
     let saveData = JSON.parse(localStorage.getItem('deepMinerSave') || '{}');
@@ -265,7 +299,6 @@
     
     let currentComboType = null;
     let currentComboCount = 0;
-    let comboTimer = 0;
 
     recordText.innerText = `最深: ${maxDepthRecord}m`;
 
@@ -274,20 +307,19 @@
     let VISIBLE_ROWS = 12;
     
     const TILES = {
-        dirt: { name: '泥土', color: '#5c4033', color2: '#4a3320', value: 0, enCost: 5 },
-        stone: { name: '石頭', color: '#555', color2: '#333', value: 0, enCost: 10 },
-        copper: { name: '銅礦', color: '#b87333', color2: '#8c5a25', value: 15, enCost: 8 },
-        iron: { name: '鐵礦', color: '#a8a8a8', color2: '#777', value: 40, enCost: 12 },
-        gold: { name: '金礦', color: '#ffd700', color2: '#ccac00', value: 120, enCost: 15 },
-        diamond: { name: '鑽石', color: '#00ffff', color2: '#00b3b3', value: 600, enCost: 20 },
-        chest: { name: '寶箱', color: '#e67e22', color2: '#b85e15', value: 0, enCost: 15 },
-        monster: { name: '怪物', color: '#ff4757', color2: '#b82e3a', value: 0, enCost: 0 },
-        lava: { name: '岩漿', color: '#ff3300', color2: '#cc2900', value: 0, enCost: 0 },
-        crystal: { name: '深淵水晶', color: '#9b59b6', color2: '#8e44ad', value: 1500, enCost: 25 }, 
-        mushroom: { name: '深淵蘑菇', color: '#2ecc71', color2: '#27ae60', value: 0, enCost: 5 }    
+        dirt: { name: '泥土', color: '#7c533c', color2: '#482c1d', value: 0, enCost: 5 },
+        stone: { name: '石頭', color: '#64748b', color2: '#334155', value: 0, enCost: 10 },
+        copper: { name: '銅礦', color: '#d97706', color2: '#78350f', value: 15, enCost: 8 },
+        iron: { name: '鐵礦', color: '#cbd5e1', color2: '#64748b', value: 40, enCost: 12 },
+        gold: { name: '金礦', color: '#fde047', color2: '#ca8a04', value: 120, enCost: 15 },
+        diamond: { name: '鑽石', color: '#67e8f9', color2: '#0891b2', value: 600, enCost: 20 },
+        chest: { name: '寶箱', color: '#fb923c', color2: '#9a3412', value: 0, enCost: 15 },
+        monster: { name: '怪物', color: '#fb7185', color2: '#9f1239', value: 0, enCost: 0 },
+        lava: { name: '岩漿', color: '#ff5722', color2: '#b71c1c', value: 0, enCost: 0 },
+        crystal: { name: '深淵水晶', color: '#c084fc', color2: '#6b21a8', value: 1500, enCost: 25 }, 
+        mushroom: { name: '深淵蘑菇', color: '#4ade80', color2: '#15803d', value: 0, enCost: 5 }    
     };
 
-    // 更新背包 UI
     function updateBagUI() {
         if (bag.length === 0) {
             bagUI.innerHTML = '🎒 背包：空';
@@ -355,6 +387,7 @@
         COLS = Math.floor(canvas.width / TILE_SIZE);
         if (COLS < 7) COLS = 7; 
         VISIBLE_ROWS = Math.floor(canvas.height / TILE_SIZE) + 1;
+        draw();
     }
     window.addEventListener('resize', resize);
 
@@ -439,7 +472,7 @@
         let nx = player.x + dx;
         let ny = player.y + dy;
         
-        if (nx < 0 || nx >= 20 || ny < 0) return;
+        if (nx < 0 || nx >= COLS || ny < 0) return;
         
         let tileKey = `${nx},${ny}`;
         let tileType = map[tileKey];
@@ -460,7 +493,8 @@
                 
                 if (dmg >= monsterDmg) {
                     delete map[tileKey];
-                    addParticles(nx, ny, '#ff4757', 20);
+                    addParticles(nx, ny, '#fb7185', 20);
+                    player.x = nx; player.y = ny;
                 } else {
                     hp -= monsterDmg; triggerShake(); playSound('hurt');
                     if (hp <= 0) { die(); return; }
@@ -470,15 +504,16 @@
             } else if (tileType === 'lava') {
                 hp -= 50; triggerShake(); playSound('hurt');
                 delete map[tileKey];
-                addParticles(nx, ny, '#ff3300', 25);
+                addParticles(nx, ny, '#ff5722', 25);
                 if (hp <= 0) { die(); return; }
             } else if (tileType === 'chest') {
                 let loot = Math.floor(Math.random() * 300) + 200 + (player.y * 10);
                 coins += loot;
                 saveGame();
                 delete map[tileKey];
-                addParticles(nx, ny, '#ffd700', 30);
+                addParticles(nx, ny, '#fde047', 30);
                 playSound('coin');
+                player.x = nx; player.y = ny;
                 alert(`🎁 發現神秘寶箱！獲得 ${loot} 金幣！`);
             } else if (tileType === 'crystal') {
                 delete map[tileKey];
@@ -486,15 +521,16 @@
                     let dmg = 30 + Math.floor(player.y / 5);
                     hp -= dmg;
                     triggerShake(); playSound('hurt');
-                    addParticles(nx, ny, '#9b59b6', 40);
+                    addParticles(nx, ny, '#c084fc', 40);
                     alert(`💥 深淵水晶爆炸！受到 ${dmg} 點傷害！`);
                     if (hp <= 0) { die(); return; }
                 } else {
                     if (bag.length < maxBag) {
                         bag.push({ type: tileType, multi: 1 });
-                        addParticles(nx, ny, '#9b59b6', 20);
+                        addParticles(nx, ny, '#c084fc', 20);
                         playSound('coin');
                         handleCombo(tileType);
+                        player.x = nx; player.y = ny;
                     } else {
                         alert("背包滿了！水晶碎裂了！");
                     }
@@ -502,8 +538,9 @@
             } else if (tileType === 'mushroom') {
                 delete map[tileKey];
                 energy = Math.min(maxEn, energy + 30);
-                addParticles(nx, ny, '#2ecc71', 15);
+                addParticles(nx, ny, '#4ade80', 15);
                 playSound('coin');
+                player.x = nx; player.y = ny;
             } else {
                 let actualEnCost = Math.max(1, tData.enCost - (pickaxeLvl * 2));
                 if (!isFrenzy) energy -= actualEnCost;
@@ -537,7 +574,7 @@
             updateHUD();
             isDigging = false;
             draw();
-        }, Math.max(100, 400 / pickaxeLvl));
+        }, Math.max(90, 360 / pickaxeLvl));
         
         draw();
     }
@@ -545,11 +582,9 @@
     function handleCombo(type) {
         if (currentComboType === type) {
             currentComboCount++;
-            comboTimer = 3; 
         } else {
             currentComboType = type;
             currentComboCount = 1;
-            comboTimer = 3;
         }
 
         if (currentComboCount >= 3) {
@@ -557,8 +592,8 @@
             let multiplier = Math.min(3, 1 + Math.floor(currentComboCount / 3) * 0.5); 
             comboDiv.innerText = `🔥 ${currentComboCount} COMBO (x${multiplier})`;
             comboDiv.style.display = 'block';
-            comboDiv.style.color = currentComboCount > 5 ? '#ff4757' : '#f1c40f';
-            if(bag.length > 0) bag[bag.length - 1].multi = multiplier;
+            comboDiv.style.color = currentComboCount > 5 ? '#fda4af' : '#fde047';
+            if (bag.length > 0) bag[bag.length - 1].multi = multiplier;
         }
     }
 
@@ -572,14 +607,14 @@
             for (let dx = -1; dx <= 1; dx++) {
                 let tx = player.x + dx;
                 let ty = player.y + dy;
-                if (tx >= 0 && tx < 20 && ty >= 0) {
+                if (tx >= 0 && tx < COLS && ty >= 1) {
                     let tKey = `${tx},${ty}`;
                     if (map[tKey] && map[tKey] !== 'lava') {
                         if (map[tKey] === 'crystal') {
                             hp -= 30; triggerShake();
                         }
                         delete map[tKey];
-                        addParticles(tx, ty, '#ff4757', 15);
+                        addParticles(tx, ty, '#fb923c', 15);
                     }
                 }
             }
@@ -594,8 +629,8 @@
         let hasCopper = bag.filter(i => i.type === 'copper').length;
         let hasIron = bag.filter(i => i.type === 'iron').length;
         if (hasCopper >= 3 && hasIron >= 2) {
-            for(let i=0; i<3; i++) bag.splice(bag.findIndex(x => x.type === 'copper'), 1);
-            for(let i=0; i<2; i++) bag.splice(bag.findIndex(x => x.type === 'iron'), 1);
+            for (let i = 0; i < 3; i++) bag.splice(bag.findIndex(x => x.type === 'copper'), 1);
+            for (let i = 0; i < 2; i++) bag.splice(bag.findIndex(x => x.type === 'iron'), 1);
             bombs++;
             playSound('coin');
             alert("🧪 成功合成 1 個炸彈！");
@@ -613,7 +648,7 @@
         });
         coins += sellTotal;
         bag = [];
-        player.x = 3; player.y = 0;
+        player.x = Math.min(3, COLS - 1); player.y = 0;
         energy = maxEn;
         isFrenzy = false; frenzyText.style.display = 'none';
         resetCombo();
@@ -629,6 +664,7 @@
     function goDeeper() {
         document.getElementById('shop-modal').classList.remove('active');
         gameState = 'digging';
+        player.x = Math.min(player.x, COLS - 1);
         if (map[`${player.x},1`]) delete map[`${player.x},1`];
         player.y = 1;
         updateHUD();
@@ -647,7 +683,7 @@
 
     function revive() {
         document.getElementById('death-modal').classList.remove('active');
-        player.x = 3; player.y = 0;
+        player.x = Math.min(3, COLS - 1); player.y = 0;
         gameState = 'surface';
         document.getElementById('shop-modal').classList.add('active');
         updateShopButtons();
@@ -702,215 +738,170 @@
     function addParticles(gx, gy, color, count) {
         for (let i = 0; i < count; i++) {
             particles.push({
-                x: gx * TILE_SIZE + TILE_SIZE/2,
-                y: gy * TILE_SIZE + TILE_SIZE/2,
-                vx: (Math.random() - 0.5) * 15, vy: (Math.random() - 0.5) * 15,
+                x: gx * TILE_SIZE + TILE_SIZE / 2,
+                y: gy * TILE_SIZE + TILE_SIZE / 2,
+                vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.5) * 12,
                 life: 1, color: color, size: Math.random() * 4 + 2
             });
         }
     }
 
-    function triggerShake() { shakeTime = 15; }
+    function triggerShake() { shakeTime = 14; }
 
     function drawTile(tileType, screenX, screenY) {
-        let tData = TILES[tileType];
+        let tData = TILES[tileType] || TILES.dirt;
         
         let grad = ctx.createLinearGradient(screenX, screenY, screenX + TILE_SIZE, screenY + TILE_SIZE);
         grad.addColorStop(0, tData.color);
         grad.addColorStop(1, tData.color2);
         ctx.fillStyle = grad;
-        ctx.fillRect(screenX, screenY, TILE_SIZE, TILE_SIZE);
+        ctx.fillRect(screenX + 1, screenY + 1, TILE_SIZE - 2, TILE_SIZE - 2);
 
-        ctx.fillStyle = 'rgba(255,255,255,0.1)';
-        ctx.fillRect(screenX, screenY, TILE_SIZE, 2);
-        ctx.fillRect(screenX, screenY, 2, TILE_SIZE);
-        ctx.fillStyle = 'rgba(0,0,0,0.4)';
-        ctx.fillRect(screenX, screenY + TILE_SIZE - 2, TILE_SIZE, 2);
-        ctx.fillRect(screenX + TILE_SIZE - 2, screenY, 2, TILE_SIZE);
+        // 邊框高光與暗影
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(screenX + 1.5, screenY + 1.5, TILE_SIZE - 3, TILE_SIZE - 3);
 
-        if (['copper', 'iron', 'gold', 'diamond'].includes(tileType)) {
-            ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.8;
-            ctx.beginPath(); ctx.arc(screenX + 10, screenY + 12, 3, 0, Math.PI*2); ctx.fill();
-            ctx.beginPath(); ctx.arc(screenX + 28, screenY + 15, 2, 0, Math.PI*2); ctx.fill();
-            ctx.beginPath(); ctx.arc(screenX + 18, screenY + 28, 4, 0, Math.PI*2); ctx.fill();
-            ctx.globalAlpha = 1;
-        } else if (tileType === 'crystal') {
-            ctx.fillStyle = '#e056fd';
+        // 依礦物/物件類型繪製細節
+        if (['copper', 'iron', 'gold', 'diamond', 'crystal'].includes(tileType)) {
+            ctx.save();
+            ctx.fillStyle = tData.color;
+            ctx.shadowBlur = tileType === 'diamond' || tileType === 'crystal' ? 12 : 6;
+            ctx.shadowColor = tData.color;
             ctx.beginPath();
-            ctx.moveTo(screenX + 20, screenY + 5);
-            ctx.lineTo(screenX + 35, screenY + 20);
-            ctx.lineTo(screenX + 20, screenY + 35);
-            ctx.lineTo(screenX + 5, screenY + 20);
+            ctx.moveTo(screenX + TILE_SIZE * 0.5, screenY + 7);
+            ctx.lineTo(screenX + TILE_SIZE - 8, screenY + TILE_SIZE * 0.52);
+            ctx.lineTo(screenX + TILE_SIZE * 0.5, screenY + TILE_SIZE - 7);
+            ctx.lineTo(screenX + 8, screenY + TILE_SIZE * 0.52);
             ctx.closePath();
             ctx.fill();
-            ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.5;
-            ctx.beginPath();
-            ctx.moveTo(screenX + 20, screenY + 10);
-            ctx.lineTo(screenX + 25, screenY + 20);
-            ctx.lineTo(screenX + 20, screenY + 25);
-            ctx.closePath();
-            ctx.fill();
-            ctx.globalAlpha = 1;
-        } else if (tileType === 'mushroom') {
-            ctx.fillStyle = '#fff';
-            ctx.fillRect(screenX + 16, screenY + 20, 8, 12); 
-            ctx.fillStyle = '#2ecc71';
-            ctx.beginPath(); ctx.arc(screenX + 20, screenY + 20, 12, Math.PI, 0); ctx.fill(); 
-            ctx.fillStyle = '#fff';
-            ctx.beginPath(); ctx.arc(screenX + 15, screenY + 15, 2, 0, Math.PI*2); ctx.fill(); 
-            ctx.beginPath(); ctx.arc(screenX + 25, screenY + 18, 2, 0, Math.PI*2); ctx.fill();
-        } else if (tileType === 'monster') {
-            ctx.fillStyle = '#300';
-            ctx.beginPath(); ctx.arc(screenX + 14, screenY + 16, 5, 0, Math.PI*2); ctx.fill();
-            ctx.beginPath(); ctx.arc(screenX + 26, screenY + 16, 5, 0, Math.PI*2); ctx.fill();
-            
-            ctx.fillStyle = '#ff0000';
-            ctx.shadowBlur = 10; ctx.shadowColor = '#ff0000';
-            ctx.beginPath(); ctx.arc(screenX + 14, screenY + 16, 2, 0, Math.PI*2); ctx.fill();
-            ctx.beginPath(); ctx.arc(screenX + 26, screenY + 16, 2, 0, Math.PI*2); ctx.fill();
-            ctx.shadowBlur = 0;
+            ctx.restore();
         } else if (tileType === 'chest') {
-            ctx.fillStyle = '#333'; ctx.fillRect(screenX + 4, screenY + 15, 32, 20);
-            ctx.fillStyle = '#888'; ctx.fillRect(screenX + 4, screenY + 15, 32, 2);
-            ctx.fillStyle = '#ffd700'; ctx.fillRect(screenX + 16, screenY + 16, 8, 12);
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(screenX + TILE_SIZE * 0.42, screenY + TILE_SIZE * 0.42, TILE_SIZE * 0.16, TILE_SIZE * 0.18);
+        } else if (tileType === 'monster') {
+            ctx.fillStyle = '#fff1f2';
+            ctx.beginPath();
+            ctx.arc(screenX + 14, screenY + 17, 3, 0, Math.PI * 2);
+            ctx.arc(screenX + 26, screenY + 17, 3, 0, Math.PI * 2);
+            ctx.fill();
         } else if (tileType === 'lava') {
-            let bubbleY = screenY + 20 + Math.sin(Date.now()/150 + screenX) * 5;
-            ctx.fillStyle = 'rgba(255, 255, 0, 0.8)';
-            ctx.beginPath(); ctx.arc(screenX + 20, bubbleY, 6, 0, Math.PI*2); ctx.fill();
-            ctx.fillStyle = 'rgba(255, 255, 0, 0.4)';
-            ctx.beginPath(); ctx.arc(screenX + 12, screenY + 28 - Math.cos(Date.now()/200) * 5, 4, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.55)';
+            ctx.beginPath();
+            ctx.arc(screenX + TILE_SIZE * 0.5, screenY + TILE_SIZE * 0.5, 7, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (tileType === 'mushroom') {
+            ctx.fillStyle = '#dcfce7';
+            ctx.fillRect(screenX + TILE_SIZE * 0.43, screenY + TILE_SIZE * 0.52, TILE_SIZE * 0.14, TILE_SIZE * 0.28);
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath();
+            ctx.arc(screenX + TILE_SIZE * 0.5, screenY + TILE_SIZE * 0.48, 10, Math.PI, 0);
+            ctx.fill();
         }
     }
 
     function draw() {
-        ctx.fillStyle = '#000';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        bgGrad.addColorStop(0, '#090d1c');
+        bgGrad.addColorStop(1, '#030409');
+        ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        if (shakeTime > 0) shakeTime--;
-
-        if (player.y > VISIBLE_ROWS / 2) {
-            cameraY = (player.y - Math.floor(VISIBLE_ROWS / 2)) * TILE_SIZE;
-        } else {
-            cameraY = 0;
-        }
+        let targetCamY = Math.max(0, player.y * TILE_SIZE - canvas.height * 0.38);
+        cameraY += (targetCamY - cameraY) * 0.25;
 
         ctx.save();
-        if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+        if (shakeTime > 0) {
+            shakeTime--;
+            ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+        }
 
-        let renderOffsetX = (canvas.width - COLS * TILE_SIZE) / 2;
-        
-        for (let y = Math.floor(cameraY / TILE_SIZE) - 1; y < Math.floor(cameraY / TILE_SIZE) + VISIBLE_ROWS + 1; y++) {
-            for (let x = 0; x < 20; x++) {
-                let tileType = map[`${x},${y}`];
-                let screenX = x * TILE_SIZE + renderOffsetX;
-                let screenY = y * TILE_SIZE - cameraY;
+        const startX = Math.floor((canvas.width - COLS * TILE_SIZE) / 2);
 
-                if(screenX < -TILE_SIZE || screenX > canvas.width) continue;
+        // 地面營地帶
+        if (cameraY < TILE_SIZE * 2) {
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.16)';
+            ctx.fillRect(startX, 0 - cameraY, COLS * TILE_SIZE, TILE_SIZE);
+            ctx.strokeStyle = 'rgba(74, 222, 128, 0.45)';
+            ctx.beginPath();
+            ctx.moveTo(startX, TILE_SIZE - cameraY);
+            ctx.lineTo(startX + COLS * TILE_SIZE, TILE_SIZE - cameraY);
+            ctx.stroke();
+        }
 
-                ctx.strokeStyle = '#111';
-                ctx.strokeRect(screenX, screenY, TILE_SIZE, TILE_SIZE);
-
-                if (tileType) {
-                    drawTile(tileType, screenX, screenY);
+        // 繪製可見礦層
+        let minRow = Math.max(1, Math.floor(cameraY / TILE_SIZE));
+        let maxRow = minRow + VISIBLE_ROWS + 2;
+        for (let y = minRow; y <= maxRow; y++) {
+            for (let x = 0; x < COLS; x++) {
+                let tType = map[`${x},${y}`];
+                if (tType) {
+                    drawTile(tType, startX + x * TILE_SIZE, y * TILE_SIZE - cameraY);
                 }
             }
         }
 
-        let px = player.x * TILE_SIZE + renderOffsetX;
-        let py = player.y * TILE_SIZE - cameraY;
-        
-        if (gameState !== 'surface' || player.y > 0) {
-            let lightRadius = TILE_SIZE * (2 + flashlightLvl * 0.8);
-            let glow = ctx.createRadialGradient(px+TILE_SIZE/2, py+TILE_SIZE/2, 10, px+TILE_SIZE/2, py+TILE_SIZE/2, lightRadius);
-            glow.addColorStop(0, 'rgba(255, 240, 150, 0.6)');
-            glow.addColorStop(0.5, 'rgba(255, 211, 42, 0.2)');
-            glow.addColorStop(1, 'rgba(255, 211, 42, 0)');
-            ctx.fillStyle = glow;
-            ctx.beginPath(); ctx.arc(px + TILE_SIZE/2, py + TILE_SIZE/2, lightRadius, 0, Math.PI*2); ctx.fill();
-
-            ctx.fillStyle = '#2c3e50';
-            ctx.fillRect(px + 10, py + 16, 20, 18);
-            ctx.fillStyle = '#f1c40f';
-            ctx.beginPath(); ctx.arc(px + 20, py + 16, 12, Math.PI, 0); ctx.fill();
-            ctx.fillStyle = '#d4ac0d';
-            ctx.fillRect(px + 4, py + 14, 32, 4);
-            ctx.fillStyle = '#f1f2f6';
-            ctx.fillRect(px + 14, py + 20, 12, 8);
-            ctx.fillStyle = '#000';
-            ctx.fillRect(px + 16, py + 22, 3, 3);
-            ctx.fillRect(px + 22, py + 22, 3, 3);
-            ctx.fillStyle = '#fff';
-            ctx.beginPath(); ctx.arc(px + 20, py + 12, 3, 0, Math.PI*2); ctx.fill();
-        }
-
+        // 粒子
         for (let i = particles.length - 1; i >= 0; i--) {
             let p = particles[i];
-            p.x += p.vx; p.y += p.vy; p.life -= 0.03;
-            if (p.life <= 0) { particles.splice(i, 1); continue; }
-            ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
-            ctx.beginPath(); ctx.arc(p.x + renderOffsetX, p.y - cameraY, p.size, 0, Math.PI*2); ctx.fill();
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.035;
+            if (p.life <= 0) {
+                particles.splice(i, 1);
+                continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(startX + p.x, p.y - cameraY, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
         }
-        ctx.globalAlpha = 1;
 
-        if (isDigging) {
-            ctx.fillStyle = 'rgba(0,0,0,0.3)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
+        // 礦工角色
+        let px = startX + player.x * TILE_SIZE + TILE_SIZE / 2;
+        let py = player.y * TILE_SIZE - cameraY + TILE_SIZE / 2;
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.fillStyle = isFrenzy ? '#f43f5e' : '#38bdf8';
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = isFrenzy ? '#f43f5e' : '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(0, 0, TILE_SIZE * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(0, -TILE_SIZE * 0.14, TILE_SIZE * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 頭燈照明光圈
+        let lightRadius = 110 + flashlightLvl * 48;
+        const lightGrad = ctx.createRadialGradient(px, py, lightRadius * 0.2, px, py, lightRadius);
+        lightGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        lightGrad.addColorStop(0.75, 'rgba(3, 5, 12, 0.45)');
+        lightGrad.addColorStop(1, 'rgba(2, 3, 8, 0.88)');
+        ctx.fillStyle = lightGrad;
+        ctx.fillRect(-20, -20, canvas.width + 40, canvas.height + 40);
 
         ctx.restore();
-        
-        if (isFrenzy && gameState === 'digging') {
-            frenzyTimer -= 1/60;
-            if (frenzyTimer <= 0) {
-                isFrenzy = false; frenzyText.style.display = 'none';
-            }
-        }
-
-        if (currentComboType !== null) {
-            comboTimer -= 1/60;
-            if (comboTimer <= 0) resetCombo();
-        }
-
-        requestAnimationFrame(draw);
     }
 
-    resize();
+    window.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') movePlayer(-1, 0);
+        else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') movePlayer(1, 0);
+        else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') movePlayer(0, 1);
+        else if (e.key === ' ') { e.preventDefault(); useBomb(); }
+    });
+
     initMap();
+    resize();
     updateHUD();
-    draw();
-    
-    if (gameState === 'surface' && player.y === 0) {
-        // 唔好一開始就彈商店，等玩家睇完簡介先
-    }
-</script>
-
-<!-- 🟢 Firebase 在線統計 (已加入永久裝置 ID) -->
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script>
-    try {
-        const firebaseConfig = { databaseURL: "https://maze-leaderboard-default-rtdb.asia-southeast1.firebasedatabase.app/" };
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-        
-        // 👇 綁定永久裝置 ID，防止刷新重複計算 👇
-        let userId = localStorage.getItem('global_device_id');
-        if (!userId) {
-            userId = 'user_' + Math.random().toString(36).substr(2, 9);
-            localStorage.setItem('global_device_id', userId);
-        }
-        
-        let pathParts = window.location.pathname.split('/').filter(p => p && p !== 'index.html');
-        let gameId = pathParts[pathParts.length - 1] || 'unknown'; 
-        const userStatusRef = db.ref('online_status/' + gameId + '/' + userId);
-        
-        db.ref('.info/connected').on('value', (snap) => {
-            if (snap.val() === true) {
-                userStatusRef.onDisconnect().remove();
-                userStatusRef.set(true);
-            }
-        });
-    } catch(e) { console.error("Firebase Error:", e); }
+    updateShopButtons();
 </script>
 </body>
 </html>
