@@ -6,144 +6,521 @@
 <title>社畜人生 3D：終極地獄版</title>
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;700;900&display=swap');
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-    html, body { overscroll-behavior: none; }
-    body { background-color: #050510; color: #fff; font-family: 'Noto Sans HK', sans-serif; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; background: radial-gradient(circle at center, #1a1a2e, #050510); }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: rgba(10, 10, 20, 0.95); border-bottom: 1px solid #333; z-index: 20; flex-shrink: 0; }
-    .back-btn { padding: 6px 12px; background: rgba(0, 0, 0, 0.8); color: #00d2d3; border: 2px solid #00d2d3; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 12px; box-shadow: 0 0 10px rgba(0, 210, 211, 0.5); }
-    .top-right-btns { display: flex; gap: 8px; }
-    .voice-btn, .reset-btn { padding: 6px 12px; background: rgba(0, 0, 0, 0.8); border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; }
-    .voice-btn { color: #f1c40f; border: 2px solid #f1c40f; box-shadow: 0 0 10px rgba(241, 196, 15, 0.5); width: 75px; text-align: center; }
-    .reset-btn { color: #e74c3c; border: 2px solid #e74c3c; box-shadow: 0 0 10px rgba(231, 76, 60, 0.5); }
-    #game-container { flex: 1; position: relative; display: flex; flex-direction: column; max-width: 600px; width: 100%; margin: 0 auto; background: #1e1e2f; box-shadow: 0 0 30px rgba(0, 0, 0, 0.8); overflow: hidden; }
-    #hud { background: rgba(10, 10, 20, 0.95); padding: 12px 8px; border-bottom: 2px solid #333; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; font-size: 14px; z-index: 10; backdrop-filter: blur(5px); flex-shrink: 0; }
-    .stat-item { display: flex; align-items: center; gap: 4px; }
-    .stat-label { width: 26px; font-weight: bold; color: #a4b0be; text-align: right; font-size: 12px; white-space: nowrap; }
-    .stat-bar { flex: 1; height: 14px; background: #111; border-radius: 7px; overflow: hidden; border: 1px solid #333; position: relative; }
-    .stat-fill { height: 100%; transition: width 0.3s; border-radius: 6px; }
-    .fill-money { background: linear-gradient(90deg, #f1c40f, #f39c12); box-shadow: 0 0 10px #f1c40f; }
-    .fill-energy { background: linear-gradient(90deg, #e74c3c, #c0392b); box-shadow: 0 0 10px #e74c3c; }
-    .fill-mood { background: linear-gradient(90deg, #3498db, #2980b9); box-shadow: 0 0 10px #3498db; }
-    .fill-stress { background: linear-gradient(90deg, #9b59b6, #8e44ad); box-shadow: 0 0 10px #9b59b6; }
-    .fill-health { background: linear-gradient(90deg, #2ecc71, #27ae60); box-shadow: 0 0 10px #2ecc71; }
-    .stat-val { position: absolute; right: 4px; top: 0; font-size: 11px; line-height: 14px; color: #fff; text-shadow: 1px 1px 2px #000; font-weight: bold; }
-    #status-display { grid-column: span 3; text-align: center; color: #a4b0be; font-size: 13px; font-weight: bold; margin-top: 4px; padding-top: 8px; border-top: 1px dashed #333; }
-    @keyframes flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-    .warning-flash { animation: flash 1s infinite; background: #ff0000 !important; box-shadow: 0 0 10px #ff0000 !important; }
-    #scene { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; transition: background 1s ease; min-height: 0; background: rgba(8, 10, 25, 0.5) !important; }
-    #office-view { display: none; position: absolute; inset: 0; z-index: 6; padding: 15px; padding-top: 30px; padding-bottom: 30px; overflow-y: auto; -webkit-overflow-scrolling: touch; flex-direction: column; align-items: center; justify-content: flex-start; background: transparent !important; }
-    #office-view.active { display: flex; }
-    .office-title { text-align: center; color: #f1c40f; font-size: 14px; font-weight: bold; margin-bottom: 12px; text-shadow: 0 0 10px rgba(241, 196, 15, 0.6); }
-    .staff-grid { display: grid; grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; max-width: 100% !important; padding-bottom: 20px; }
-    .staff-desk { background: linear-gradient(135deg, rgba(44, 62, 80, 0.6), rgba(30, 39, 46, 0.6)) !important; backdrop-filter: blur(2px); border: 2px solid #3498db; border-radius: 12px; padding: 6px 4px 4px !important; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 0 0 15px rgba(52, 152, 219, 0.3); position: relative; overflow: hidden; min-height: 78px !important; }
-    .staff-desk.manager { border-color: #f1c40f; box-shadow: 0 0 15px rgba(241, 196, 15, 0.5); }
-    .staff-desk.optioned { border-color: #e84393; box-shadow: 0 0 15px rgba(232, 67, 147, 0.5); }
-    .staff-desk .desk-name { font-size: 10px !important; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .staff-desk .desk-status { font-size: 9px !important; color: #a4b0be; background: rgba(0, 0, 0, 0.5); padding: 2px 8px; border-radius: 8px; margin-top: 2px; }
-    .staff-desk .desk-level { position: absolute; top: 6px; right: 6px; font-size: 9px; color: #f1c40f; background: rgba(0, 0, 0, 0.6); padding: 1px 5px; border-radius: 4px; }
-    .staff-desk.slacking { border-color: #e74c3c; box-shadow: 0 0 15px rgba(231, 76, 60, 0.6); cursor: pointer; animation: slackingPulse 1.5s infinite; }
-    @keyframes slackingPulse { 0%, 100% { box-shadow: 0 0 15px rgba(231, 76, 60, 0.6); } 50% { box-shadow: 0 0 25px rgba(231, 76, 60, 1); } }
-    .catch-hint { font-size: 9px; color: #fff; background: #e74c3c; padding: 2px 8px; border-radius: 8px; margin-top: 3px; animation: flash 1s infinite; }
-    .empty-desk { background: rgba(44, 62, 80, 0.35); border: 2px dashed #555; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #666; font-size: 12px; min-height: 78px !important; }
-    
-    /* 2D 員工動畫人仔 */
-    .staff-char { width: 40px; height: 50px; position: relative; display: flex; justify-content: center; align-items: flex-end; margin-top: 5px; }
-    .s-torso { position: absolute; bottom: 10px; width: 26px; height: 22px; background: var(--c-color, #3498db); border-radius: 8px 8px 4px 4px; box-shadow: inset -3px -3px 5px rgba(0,0,0,0.3); z-index: 2; }
-    .s-arm { position: absolute; bottom: 18px; width: 6px; height: 16px; background: #f5cba7; border-radius: 3px; transform-origin: top center; z-index: 1; }
-    .s-arm.left { left: 3px; animation: s-arm 0.4s infinite alternate ease-in-out; }
-    .s-arm.right { right: 3px; animation: s-arm 0.4s infinite alternate-reverse ease-in-out; }
-    .s-leg { position: absolute; bottom: 0; width: 6px; height: 12px; background: #2c3e50; border-radius: 3px; transform-origin: top center; }
-    .s-leg.left { left: 10px; animation: s-leg 0.4s infinite alternate ease-in-out; }
-    .s-leg.right { right: 10px; animation: s-leg 0.4s infinite alternate-reverse ease-in-out; }
-    .s-face { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; background: #ffccaa; border-radius: 50%; border: 2px solid rgba(0,0,0,0.2); z-index: 3; display: flex; justify-content: center; align-items: center; font-size: 10px; }
-    .staff-desk.slacking .s-torso { background: #e74c3c !important; }
-    .staff-desk.typing .s-arm.left { animation: s-type 0.2s infinite alternate ease-in-out; }
-    .staff-desk.typing .s-arm.right { animation: s-type 0.2s infinite alternate-reverse ease-in-out; }
-    @keyframes s-arm { 0% { transform: rotate(-15deg); } 100% { transform: rotate(15deg); } }
-    @keyframes s-leg { 0% { transform: rotate(10deg); } 100% { transform: rotate(-10deg); } }
-    @keyframes s-type { 0% { transform: rotate(-40deg); } 100% { transform: rotate(-10deg); } }
 
-    .modal-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 110; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 15px; backdrop-filter: blur(5px); overflow-y: auto; -webkit-overflow-scrolling: touch; }
-    .modal-box { background: #1e1e2f; border: 3px solid #f1c40f; border-radius: 15px; padding: 15px; width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto; margin: auto; }
-    .modal-box h2 { color: #f1c40f; margin-bottom: 12px; font-size: 18px; }
-    .modal-box p { color: #ccc; font-size: 13px; margin-bottom: 12px; line-height: 1.5; }
-    .modal-btn { width: 100%; padding: 12px 10px; margin-bottom: 8px; border: none; border-radius: 8px; font-family: 'Noto Sans HK', sans-serif; font-size: 13px; font-weight: bold; cursor: pointer; transition: all 0.2s; touch-action: manipulation; text-align: left; }
-    .modal-btn.primary { background: #3498db; color: #fff; }
-    .modal-btn.danger { background: #e74c3c; color: #fff; }
-    .modal-btn.warning { background: #f39c12; color: #fff; }
-    .modal-btn.casino { background: #e84393; color: #fff; }
-    .modal-btn.boss { background: #f1c40f; color: #000; }
-    .modal-btn small { display: block; font-size: 10px; font-weight: normal; margin-top: 3px; opacity: 0.8; }
-    .staff-card { background: #2c3e50; border: 2px solid #555; border-radius: 8px; padding: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .staff-info { text-align: left; flex: 1; }
-    .staff-info b { font-size: 13px; color: #f1c40f; }
-    .staff-info small { font-size: 10px; color: #bbb; display: block; margin-top: 2px; }
-    .bet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .bet-btn { background: #2c3e50; border: 2px solid #555; color: #fff; padding: 12px 6px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; }
-    .bet-btn:active { transform: scale(0.95); background: #f39c12; color: #000; }
-    .bet-btn .odds { display: block; font-size: 11px; color: #f1c40f; margin-top: 3px; }
-    .job-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
-    .job-btn { background: #2c3e50; border: 2px solid #3498db; color: #fff; padding: 8px 4px; border-radius: 8px; font-weight: bold; font-size: 11px; cursor: pointer; text-align: center; }
-    .job-btn small { display: block; font-size: 9px; font-weight: normal; margin-top: 2px; color: #f1c40f; }
-    #end-screen { position: absolute; inset: 0; background: rgba(5, 5, 10, 0.98); z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
-    #end-screen h1 { color: #f1c40f; font-size: 32px; margin-bottom: 15px; }
-    #end-screen p { font-size: 14px; line-height: 1.8; margin-bottom: 25px; color: #ccc; }
-    #end-screen button { padding: 12px 30px; background: #f1c40f; color: #000; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
-    #dialogue-box { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.8) 80%, transparent 100%); padding: 15px; z-index: 10; display: none; flex-direction: column; gap: 8px; }
-    #speaker-name { color: #f1c40f; font-weight: bold; font-size: 14px; }
-    #dialogue-text { font-size: 15px; line-height: 1.5; min-height: 35px; }
-    #choices { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 35vh; overflow-y: auto; }
-    .choice-btn { background: rgba(30, 30, 47, 0.9); color: #fff; border: 2px solid #555; border-radius: 8px; padding: 10px; font-size: 13px; text-align: left; cursor: pointer; }
-    #actions { background: #111; padding: 8px 6px; border-top: 2px solid #333; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; z-index: 10; max-height: 42vh; overflow-y: auto; flex-shrink: 0; padding-bottom: calc(8px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
-    .action-btn { background: linear-gradient(to bottom, #3498db, #2980b9); color: #fff; border: 2px solid #000; border-radius: 8px; padding: 10px 4px; font-size: 12px; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; }
-    .action-btn:active { transform: translateY(4px); box-shadow: none; }
-    .action-btn.work { background: linear-gradient(to bottom, #e67e22, #d35400); box-shadow: 0 3px 0 #a04000; }
-    .action-btn.rest { background: linear-gradient(to bottom, #2ecc71, #27ae60); box-shadow: 0 3px 0 #196f3d; }
-    .action-btn.buy { background: linear-gradient(to bottom, #9b59b6, #8e44ad); box-shadow: 0 3px 0 #6c3483; }
-    .action-btn.casino { background: linear-gradient(to bottom, #e84393, #c2185b); box-shadow: 0 3px 0 #7b1fa2; }
-    .action-btn.boss { background: linear-gradient(to bottom, #f1c40f, #f39c12); box-shadow: 0 3px 0 #b38f00; color: #000; }
-    .action-btn small { font-size: 9px; font-weight: normal; opacity: 0.8; }
-    #toast { position: absolute; top: 15%; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.9); border: 2px solid #f1c40f; padding: 10px 16px; border-radius: 20px; font-weight: bold; z-index: 200; opacity: 0; transition: opacity 0.3s; pointer-events: none; text-align: center; color: #f1c40f; font-size: 13px; max-width: 90%; word-wrap: break-word; white-space: normal; }
-    .event-screen { position: absolute; inset: 0; z-index: 150; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; backdrop-filter: blur(10px); }
-    .event-screen h1 { font-size: 36px; margin-bottom: 20px; text-shadow: 0 0 20px currentColor; }
-    .event-icon { font-size: 100px; margin-bottom: 20px; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+
+    html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #070a13;
+        font-family: 'Noto Sans HK', sans-serif;
+        color: #f4f7ff;
+    }
+
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: radial-gradient(circle at top, #18223d 0%, #070a13 72%);
+    }
+
+    #game-container {
+        width: 100%;
+        max-width: 480px;
+        height: 100dvh;
+        background: #0c1020;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 0 50px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    /* 頂部列 */
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 7px 10px;
+        background: rgba(11, 16, 32, 0.92);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+        z-index: 25;
+        flex-shrink: 0;
+        backdrop-filter: blur(10px);
+    }
+
+    .back-btn, .voice-btn, .reset-btn {
+        background: rgba(255, 255, 255, 0.08);
+        color: #eef3ff;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.18s ease;
+    }
+    .back-btn:hover, .voice-btn:hover, .reset-btn:hover {
+        background: rgba(255, 255, 255, 0.16);
+        border-color: rgba(255, 212, 59, 0.65);
+    }
+    .top-right-btns { display: flex; gap: 6px; }
+
+    /* 狀態 HUD */
+    #hud {
+        background: rgba(13, 19, 38, 0.94);
+        padding: 8px 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 10px;
+        font-size: 12.5px;
+        z-index: 20;
+        flex-shrink: 0;
+    }
+
+    .stat-item { display: flex; align-items: center; gap: 6px; }
+    .stat-label { width: 24px; text-align: center; font-size: 12px; font-weight: 700; color: #dbe4ff; }
+    .stat-bar {
+        flex: 1;
+        height: 16px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 999px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+    }
+    .stat-fill { height: 100%; transition: width 0.25s ease; border-radius: 999px; }
+    .fill-money { background: linear-gradient(90deg, #f59f00, #ffd43b); }
+    .fill-energy { background: linear-gradient(90deg, #2f9e44, #69db7c); }
+    .fill-mood { background: linear-gradient(90deg, #1971c2, #74c0fc); }
+    .fill-stress { background: linear-gradient(90deg, #e03131, #ff8787); }
+    .fill-health { background: linear-gradient(90deg, #c2255c, #faa2c1); }
+
+    .stat-val {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10.5px;
+        font-weight: 900;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        color: #fff;
+    }
+
+    #status-display {
+        grid-column: span 2;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: #ffd43b;
+        margin-top: 2px;
+        padding-top: 5px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.14);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    @keyframes flashWarning {
+        0%, 100% { filter: brightness(1); }
+        50% { filter: brightness(1.55); box-shadow: 0 0 10px #ff6b6b; }
+    }
+    .warning-flash { animation: flashWarning 0.8s infinite; }
+
+    /* 場景區 */
+    #scene {
+        flex: 1;
+        min-height: 150px;
+        position: relative;
+        overflow: hidden;
+        transition: background 0.6s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+    .bg-morning { background: linear-gradient(180deg, #2b5876 0%, #4e4376 100%); }
+    .bg-noon { background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%); }
+    .bg-night { background: linear-gradient(180deg, #090d1a 0%, #1d2647 100%); }
+    .bg-boss { background: linear-gradient(180deg, #2c1e0b 0%, #5c3a10 100%); }
+    .bg-luxury { background: linear-gradient(180deg, #132a4a 0%, #2b193d 100%); }
+
+    #scene3d {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+            radial-gradient(circle at 20% 20%, rgba(255, 212, 59, 0.12) 0%, transparent 40%),
+            radial-gradient(circle at 80% 30%, rgba(77, 171, 247, 0.14) 0%, transparent 45%);
+    }
+
+    /* 老闆員工辦公區 */
+    #office-view {
+        display: none;
+        position: relative;
+        z-index: 6;
+        padding: 10px;
+        height: 100%;
+        overflow-y: auto;
+        flex-direction: column;
+    }
+    #office-view.active { display: flex; }
+    .office-title {
+        font-size: 13px;
+        font-weight: 900;
+        color: #ffd43b;
+        text-align: center;
+        margin-bottom: 8px;
+        text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+    .staff-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 7px;
+    }
+    .staff-desk {
+        background: rgba(15, 23, 42, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        padding: 8px 5px 6px;
+        min-height: 92px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+        transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .staff-desk.manager { border-color: rgba(255, 212, 59, 0.65); }
+    .staff-desk.optioned { border-color: rgba(240, 101, 149, 0.65); }
+    .staff-desk.slacking {
+        border-color: #ff6b6b;
+        box-shadow: 0 0 12px rgba(255, 107, 107, 0.35);
+        cursor: pointer;
+    }
+    .desk-level { font-size: 9.5px; color: #ffd43b; font-weight: 700; }
+    .desk-name { font-size: 11px; font-weight: 700; color: #fff; margin-top: 2px; }
+    .desk-status { font-size: 10px; color: #c5d0e6; }
+    .catch-hint {
+        font-size: 9px;
+        background: #ff6b6b;
+        color: #fff;
+        padding: 2px 5px;
+        border-radius: 6px;
+        font-weight: 700;
+        margin-top: 2px;
+    }
+    .empty-desk {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px dashed rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        min-height: 92px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* 簡化角色小人 */
+    .staff-char {
+        width: 34px;
+        height: 36px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .s-torso {
+        width: 24px;
+        height: 24px;
+        border-radius: 9px;
+        background: var(--c-color, #4dabf7);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .s-face {
+        position: absolute;
+        font-size: 9px;
+        font-weight: 900;
+        color: #111;
+        background: rgba(255, 243, 205, 0.92);
+        padding: 1px 4px;
+        border-radius: 6px;
+    }
+
+    /* 面試對話框 */
+    #dialogue-box {
+        display: none;
+        position: relative;
+        z-index: 12;
+        margin: 10px;
+        padding: 12px;
+        background: rgba(11, 16, 32, 0.94);
+        border: 1px solid rgba(255, 212, 59, 0.45);
+        border-radius: 14px;
+        flex-direction: column;
+        gap: 8px;
+        backdrop-filter: blur(10px);
+    }
+    #speaker-name { font-size: 12px; font-weight: 900; color: #ffd43b; }
+    #dialogue-text { font-size: 13.5px; line-height: 1.5; color: #fff; }
+    #choices { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+    .choice-btn {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #fff;
+        padding: 8px 10px;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .choice-btn:hover { background: rgba(255, 212, 59, 0.18); border-color: #ffd43b; }
+
+    /* 彈窗系統 */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(4, 7, 15, 0.82);
+        z-index: 100;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+        backdrop-filter: blur(6px);
+    }
+    .modal-box {
+        width: 100%;
+        max-width: 420px;
+        max-height: 86dvh;
+        overflow-y: auto;
+        background: linear-gradient(165deg, #151d36 0%, #0d1224 100%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 16px;
+        padding: 18px 16px;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+    .modal-box h2 { font-size: 19px; font-weight: 900; margin-bottom: 8px; color: #ffd43b; }
+    .modal-box p { font-size: 12.5px; color: #c9d4ec; line-height: 1.55; margin-bottom: 12px; }
+
+    .modal-btn {
+        width: 100%;
+        padding: 11px 14px;
+        margin-bottom: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 11px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #fff;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        transition: all 0.16s ease;
+    }
+    .modal-btn small { font-size: 10.5px; font-weight: 400; opacity: 0.88; }
+    .modal-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .modal-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .modal-btn.primary { background: linear-gradient(145deg, #339af0, #1c7ed6); }
+    .modal-btn.warning { background: linear-gradient(145deg, #f59f00, #d9480f); }
+    .modal-btn.danger { background: linear-gradient(145deg, #ff6b6b, #c92a2a); }
+    .modal-btn.casino { background: linear-gradient(145deg, #f06595, #a61e4d); }
+    .modal-btn.boss { background: linear-gradient(145deg, #ffe066, #f08c00); color: #121524; }
+
+    .staff-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 8px 10px;
+        margin-bottom: 7px;
+    }
+    .staff-info { display: flex; flex-direction: column; text-align: left; font-size: 12px; }
+    .staff-info small { font-size: 10.5px; color: #b8c4e0; margin-top: 2px; }
+
+    .bet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .bet-btn {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #fff;
+        padding: 11px 8px;
+        border-radius: 11px;
+        font-weight: 700;
+        font-size: 12.5px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+    .bet-btn:hover { background: rgba(255, 212, 59, 0.16); border-color: #ffd43b; }
+    .bet-btn:active { transform: scale(0.96); background: #f59f00; color: #111; }
+    .bet-btn .odds { display: block; font-size: 11px; color: #ffd43b; margin-top: 3px; }
+
+    .job-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px; }
+    .job-btn {
+        background: linear-gradient(145deg, rgba(51, 154, 240, 0.18), rgba(28, 126, 214, 0.12));
+        border: 1px solid rgba(77, 171, 247, 0.45);
+        color: #fff;
+        padding: 9px 6px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 11.5px;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.18s ease;
+    }
+    .job-btn:hover { border-color: #ffd43b; transform: translateY(-1px); }
+    .job-btn small { display: block; font-size: 9.5px; font-weight: 400; margin-top: 2px; color: #ffd43b; }
+
+    /* 底部操作區 */
+    #actions {
+        background: rgba(10, 14, 28, 0.94);
+        padding: 8px 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        z-index: 10;
+        max-height: 42vh;
+        overflow-y: auto;
+        flex-shrink: 0;
+        padding-bottom: calc(8px + env(safe-area-inset-bottom));
+        -webkit-overflow-scrolling: touch;
+        backdrop-filter: blur(12px);
+    }
+    .action-btn {
+        background: linear-gradient(145deg, #339af0, #1c7ed6);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 11px;
+        padding: 10px 6px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 48px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        transition: all 0.16s ease;
+    }
+    .action-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .action-btn:active { transform: translateY(2px); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+    .action-btn.work { background: linear-gradient(145deg, #ff922b, #d9480f); }
+    .action-btn.rest { background: linear-gradient(145deg, #40c057, #2b8a3e); }
+    .action-btn.buy { background: linear-gradient(145deg, #9775fa, #6741d9); }
+    .action-btn.casino { background: linear-gradient(145deg, #f06595, #a61e4d); }
+    .action-btn.boss { background: linear-gradient(145deg, #ffe066, #f08c00); color: #121524; }
+    .action-btn small { font-size: 9.5px; font-weight: 400; opacity: 0.9; }
+
+    /* Toast */
+    #toast {
+        position: absolute;
+        top: 14%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(13, 18, 36, 0.95);
+        border: 1.5px solid #ffd43b;
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-weight: 700;
+        z-index: 200;
+        opacity: 0;
+        transition: opacity 0.28s ease;
+        pointer-events: none;
+        text-align: center;
+        color: #ffe066;
+        font-size: 12.5px;
+        max-width: 90%;
+        word-wrap: break-word;
+        white-space: normal;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 16px rgba(255, 212, 59, 0.25);
+    }
+
+    /* 事件畫面與結算 */
+    .event-screen { position: absolute; inset: 0; z-index: 150; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; backdrop-filter: blur(12px); }
+    .event-screen h1 { font-size: 34px; margin-bottom: 16px; font-weight: 900; text-shadow: 0 0 24px currentColor; }
+    .event-icon { font-size: 92px; margin-bottom: 16px; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
     @keyframes popIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
-    #wedding-screen { background: rgba(255, 105, 180, 0.9); }
+    #wedding-screen { background: rgba(240, 101, 149, 0.92); }
     #wedding-screen h1 { color: #fff; }
-    #baby-screen { background: rgba(135, 206, 235, 0.9); }
-    #baby-screen h1 { color: #1e1e2f; text-shadow: 0 0 20px #fff; }
-    .confetti { position: absolute; font-size: 24px; animation: fall 2s linear infinite; top: -50px; }
+    #baby-screen { background: rgba(116, 192, 252, 0.92); }
+    #baby-screen h1 { color: #121524; text-shadow: 0 0 20px rgba(255,255,255,0.8); }
+    .confetti { position: absolute; font-size: 24px; animation: fall 2.2s linear infinite; top: -50px; pointer-events: none; }
     @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
-    #family-interact-screen { background: rgba(44, 62, 80, 0.95); z-index: 160; }
-    #family-interact-screen h1 { color: #f1c40f; font-size: 24px; margin-bottom: 10px; }
-    .interact-avatar { font-size: 80px; margin-bottom: 10px; animation: float 2s infinite ease-in-out; }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-    #slacking-caught-modal .modal-box { border-color: #e74c3c; border-width: 4px; }
-    #slacking-excuse-input { width: 100%; height: 100px; background: #111; color: #fff; border: 2px solid #555; border-radius: 8px; padding: 10px; font-family: 'Noto Sans HK', sans-serif; font-size: 13px; resize: none; margin-bottom: 10px; outline: none; user-select: text; -webkit-user-select: text; }
-    #slacking-excuse-input:focus { border-color: #f1c40f; }
-    .excuse-tip { font-size: 11px; color: #a4b0be; text-align: left; margin-bottom: 10px; line-height: 1.5; }
-    #boss-verdict { display: none; font-size: 13px; padding: 10px; border-radius: 8px; margin-bottom: 10px; line-height: 1.6; text-align: left; }
-    #boss-verdict.success { background: rgba(46, 204, 113, 0.2); border: 2px solid #2ecc71; color: #2ecc71; }
-    #boss-verdict.fail { background: rgba(231, 76, 60, 0.2); border: 2px solid #e74c3c; color: #e74c3c; }
-    #stock-chart { width: 100%; height: 100px; background: #111; border: 1px solid #333; margin-bottom: 10px; display: flex; align-items: flex-end; justify-content: space-between; padding: 5px; gap: 2px; }
-    .stock-bar { flex: 1; background: #e74c3c; transition: height 0.3s; }
-    .stock-bar.up { background: #2ecc71; }
-    #scene3d { position: absolute; inset: 0; z-index: 0; pointer-events: auto; }
-    #scene3d canvas { display: block; width: 100% !important; height: 100% !important; }
+    #family-interact-screen { background: rgba(20, 28, 48, 0.96); z-index: 160; }
+    #family-interact-screen h1 { color: #ffd43b; font-size: 24px; margin-bottom: 10px; }
+    .interact-avatar { font-size: 76px; margin-bottom: 10px; animation: float 2.2s infinite ease-in-out; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+    #slacking-caught-modal .modal-box { border-color: #ff6b6b; border-width: 2px; }
+    #slacking-excuse-input {
+        width: 100%;
+        height: 96px;
+        background: rgba(8, 11, 22, 0.92);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        padding: 10px;
+        font-family: 'Noto Sans HK', sans-serif;
+        font-size: 13px;
+        resize: none;
+        margin-bottom: 10px;
+        outline: none;
+        user-select: text;
+        -webkit-user-select: text;
+    }
+    #slacking-excuse-input:focus { border-color: #ffd43b; }
+    .excuse-tip { font-size: 11px; color: #b8c2dc; text-align: left; margin-bottom: 10px; line-height: 1.5; }
+    #boss-verdict { display: none; font-size: 13px; padding: 10px; border-radius: 10px; margin-bottom: 10px; line-height: 1.6; text-align: left; }
+    #boss-verdict.success { background: rgba(64, 192, 87, 0.18); border: 1.5px solid #51cf66; color: #8ce99a; }
+    #boss-verdict.fail { background: rgba(255, 107, 107, 0.18); border: 1.5px solid #ff6b6b; color: #ffa8a8; }
+
+    #stock-chart {
+        width: 100%;
+        height: 104px;
+        background: rgba(8, 11, 22, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 6px;
+        gap: 3px;
+    }
+    .stock-bar { flex: 1; background: linear-gradient(180deg, #ff8787, #e03131); border-radius: 3px 3px 0 0; transition: height 0.3s; }
+    .stock-bar.up { background: linear-gradient(180deg, #69db7c, #2f9e44); }
+
+    #end-screen { position: absolute; inset: 0; background: rgba(6, 9, 18, 0.97); z-index: 220; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; backdrop-filter: blur(10px); }
+    #end-screen h1 { color: #ffd43b; font-size: 32px; margin-bottom: 14px; font-weight: 900; }
+    #end-screen p { font-size: 14px; line-height: 1.8; margin-bottom: 24px; color: #d0d9f0; }
+    #end-screen button { padding: 12px 30px; background: linear-gradient(135deg, #ffe066, #f59f00); color: #121524; border: none; border-radius: 12px; font-size: 15px; font-weight: 900; cursor: pointer; }
+
     @media (max-width: 600px) {
-        .voice-btn, .reset-btn, .back-btn { padding: 4px 8px; font-size: 11px; }
-        #hud { padding: 8px 4px; gap: 6px; font-size: 13px; }
+        .voice-btn, .reset-btn, .back-btn { padding: 5px 8px; font-size: 11px; }
+        #hud { padding: 8px 6px; gap: 6px; font-size: 13px; }
         .stat-label { font-size: 11px; width: 22px; }
-        .stat-val { font-size: 10px; line-height: 12px; }
-        .stat-bar { height: 12px; }
-        #status-display { font-size: 12px; margin-top: 2px; padding-top: 6px; }
-        #actions { padding: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); gap: 4px; }
-        .action-btn { padding: 8px 2px; font-size: 11px; min-height: 44px; }
-        .action-btn small { font-size: 8px; }
+        .stat-val { font-size: 10px; line-height: 15px; }
+        .stat-bar { height: 15px; }
+        #status-display { font-size: 11.5px; margin-top: 2px; padding-top: 6px; }
+        #actions { padding: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); gap: 5px; }
+        .action-btn { padding: 8px 4px; font-size: 11px; min-height: 44px; }
+        .action-btn small { font-size: 8.5px; }
         .modal-box { padding: 15px; width: 95%; max-width: none; }
-        .modal-btn { padding: 10px; font-size: 12px; }
-        .job-btn { padding: 6px 2px; font-size: 11px; }
-        .staff-desk { padding: 8px 6px 6px; min-height: 90px; }
+        .modal-btn { padding: 10px 12px; font-size: 12px; }
+        .job-btn { padding: 7px 4px; font-size: 11px; }
+        .staff-desk { padding: 7px 4px 5px; min-height: 82px; }
     }
 </style>
 </head>
@@ -169,12 +546,10 @@
 
     <div id="scene" class="bg-morning">
         <div id="scene3d"></div>
-
         <div id="office-view">
             <div class="office-title">🏢 社畜無限公司 · 員工辦公區</div>
             <div class="staff-grid" id="staff-grid"></div>
         </div>
-
         <div id="dialogue-box">
             <div id="speaker-name">面試官</div>
             <div id="dialogue-text"></div>
@@ -185,6 +560,7 @@
     <div id="actions"></div>
 </div>
 
+<!-- 各種事件與彈窗 -->
 <div id="wedding-screen" class="event-screen">
     <div class="event-icon">👰‍♀️🤵‍♂️</div>
     <h1>💒 恭喜晒！</h1>
@@ -197,7 +573,7 @@
     <p style="color:#1e1e2f; font-size:18px; font-weight:bold; margin-bottom:20px;">你生咗個男仔定女仔？</p>
     <div style="display:flex; gap:20px;">
         <button class="modal-btn primary" style="background:#3498db; text-align:center; font-size:24px; padding:20px; border-radius:20px;" onclick="setBabyGender('boy')">👦 男仔</button>
-        <button class="modal-btn primary" style="background:#e84393; text-align:center; font-size:24px; padding:20px; border-radius:20px;" onclick="setBabyGender('girl')">👧 女仔</button>
+        <button class="modal-btn casino" style="text-align:center; font-size:24px; padding:20px; border-radius:20px;" onclick="setBabyGender('girl')">👧 女仔</button>
     </div>
 </div>
 
@@ -208,11 +584,11 @@
     <button class="modal-btn primary" style="max-width:200px; text-align:center;" onclick="closeEventScreen('baby-screen')">繼續</button>
 </div>
 
-<div id="divorce-screen" class="event-screen" style="background: rgba(100, 100, 100, 0.95);">
+<div id="divorce-screen" class="event-screen" style="background: rgba(65, 68, 82, 0.96);">
     <div class="event-icon">💔</div>
-    <h1 style="color:#e74c3c;">離婚收場</h1>
-    <p style="color:#fff; font-size:18px; font-weight:bold; margin-bottom:20px;">因為長期爭執同壓力，另一半決定離開你...</p>
-    <p style="color:#ccc; font-size:14px; margin-bottom:20px;">你被分走了一半財產！</p>
+    <h1 style="color:#ff8787;">離婚收場</h1>
+    <p style="color:#fff; font-size:18px; font-weight:bold; margin-bottom:14px;">因為長期爭執同壓力，另一半決定離開你...</p>
+    <p style="color:#ced6ec; font-size:14px; margin-bottom:20px;">你被分走了一半財產！</p>
     <button class="modal-btn danger" style="max-width:200px; text-align:center;" onclick="closeDivorceScreen()">繼續做社畜</button>
 </div>
 
@@ -224,181 +600,17 @@
 </div>
 
 <div id="gender-modal" class="modal-overlay" style="display: flex;">
-    <div class="modal-box" style="border-color: #00d2d3;">
-        <h2 style="color: #00d2d3;">👤 選擇性別</h2>
+    <div class="modal-box" style="border-color: rgba(0, 210, 211, 0.78);">
+        <h2 style="color: #5ef2f3;">👤 選擇性別</h2>
         <p>你想以咩身份開始你嘅社畜人生？</p>
-        <button class="modal-btn primary" onclick="selectGender('male')" style="background:#2980b9;">👨 男社畜<small>短頭髮、藍色恤衫、紅色領帶</small></button>
-        <button class="modal-btn primary" onclick="selectGender('female')" style="background:#e84393;">👩 女社畜<small>長頭髮、粉紫套裝、高跟鞋</small></button>
-    </div>
-</div>
-
-<div id="relax-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #3498db;">
-        <h2 style="color: #3498db;">🎮 休閒減壓</h2>
-        <p>打工咁辛苦，要識得放鬆下！</p>
-        <button class="modal-btn primary" onclick="doRelax(1500, 40, 10, '去按摩')">💆 去按摩 ($1,500)<small>大幅減 40 壓力，加 10 心情</small></button>
-        <button class="modal-btn warning" onclick="doRelax(1000, 20, 5, '食大餐')">🍣 食大餐 ($1,000)<small>減 20 壓力，加 5 心情</small></button>
-        <button class="modal-btn casino" onclick="doRelax(2000, 30, 15, '唱K')">🎤 唱K ($2,000)<small>減 30 壓力，加 15 心情</small></button>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('relax-modal')">返回</button>
-    </div>
-</div>
-
-<div id="sidehustle-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #00d2d3;">
-        <h2 style="color: #00d2d3;">💼 副業 / 被動收入</h2>
-        <p id="sidehustle-status">投資副業，每月自動賺取外快！</p>
-        <div id="sidehustle-list" style="text-align:left; margin-bottom:10px;"></div>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('sidehustle-modal')">離開</button>
-    </div>
-</div>
-
-<div id="bank-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #f1c40f;">
-        <h2 style="color: #f1c40f;">🏦 銀行系統</h2>
-        <div style="background: #111; border-radius: 8px; padding: 8px; margin-bottom: 12px;">
-            <p style="font-size: 12px; margin: 0; text-align: left; color:#fff;" id="bank-status">定期存款：$0<br>信用卡欠款：$0<br>信用評分：100 分</p>
-        </div>
-        <button class="modal-btn primary" onclick="depositFD(10000)">💰 存入定期 $10,000<small>每月收 0.3% 利息</small></button>
-        <button class="modal-btn primary" onclick="depositFD(50000)">💰 存入定期 $50,000<small>每月收 0.3% 利息</small></button>
-        <button class="modal-btn warning" onclick="withdrawFD()">💸 提取所有定期<small>取回本金及已累積利息</small></button>
-        <hr style="border-color:#333; margin:10px 0;">
-        <button class="modal-btn casino" onclick="useCreditCard(10000)">💳 碌卡套現 $10,000<small>每月 5% 利息，不還扣信用分</small></button>
-        <button class="modal-btn casino" onclick="useCreditCard(30000)">💳 碌卡套現 $30,000<small>每月 5% 利息</small></button>
-        <button class="modal-btn danger" onclick="repayCreditCard()">💳 還清卡數<small>還清所有欠款</small></button>
-        <button class="modal-btn danger" style="background:#555; margin-top:10px;" onclick="closeModal('bank-modal')">離開</button>
-    </div>
-</div>
-
-<div id="charity-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #e67e22;">
-        <h2 style="color: #e67e22;">🏛️ 慈善與社會地位</h2>
-        <div style="background: #111; border-radius: 8px; padding: 8px; margin-bottom: 12px;">
-            <p style="font-size: 13px; margin: 0; text-align: left; color:#fff;" id="charity-status">目前聲望：0<br>稱號：平民</p>
-        </div>
-        <button class="modal-btn primary" onclick="doDonate(500000, 100, 20)">🏫 捐建希望小學 ($500k)<small>聲望 +100，心情 +20</small></button>
-        <button class="modal-btn primary" onclick="doDonate(5000000, 500, 30)">⚽ 收購本地足球隊 ($5M)<small>聲望 +500，心情 +30</small></button>
-        <button class="modal-btn warning" onclick="doDonate(1000000, 200, 10)">🎖️ 買太平紳士銜頭 ($1M)<small>聲望 +200，心情 +10</small></button>
-        <button class="modal-btn danger" style="background:#555; margin-top:10px;" onclick="closeModal('charity-modal')">離開</button>
-    </div>
-</div>
-
-<div id="luxury-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #f1c40f;">
-        <h2 style="color: #f1c40f;">🛥️ 頂級奢侈品</h2>
-        <div style="background: #111; border-radius: 8px; padding: 8px; margin-bottom: 12px;">
-            <p style="font-size: 12px; margin: 0; text-align: left; color:#fff;" id="luxury-status">你未有頂級資產</p>
-        </div>
-        <button class="modal-btn warning" onclick="buyLuxury('jet', 50000000)">✈️ 買私人飛機 ($50M)<small>每月維護 -$50k，心情 +50</small></button>
-        <button class="modal-btn warning" onclick="buyLuxury('yacht', 100000000)">🛥️ 買超級遊艇 ($100M)<small>每月維護 -$100k，心情 +80</small></button>
-        <button class="modal-btn danger" onclick="buyGroup()" id="btn-group">🏢 升級跨國集團 ($100M)<small>需先上市，股息變 15%</small></button>
-        <button class="modal-btn primary" onclick="buyHorse()" id="btn-horse">🐎 買專屬賽馬 ($10M)<small>從此賭馬必勝</small></button>
-        <button class="modal-btn danger" style="background:#555; margin-top:10px;" onclick="closeModal('luxury-modal')">離開</button>
-    </div>
-</div>
-
-<div id="stock-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #e74c3c;">
-        <h2 style="color: #e74c3c;">📈 真實 K 線股市</h2>
-        <div id="stock-chart"></div>
-        <div style="background: #111; border-radius: 8px; padding: 8px; margin-bottom: 12px;">
-            <p style="font-size: 12px; margin: 0; text-align: left; color:#fff;" id="stock-status">當前倉位：無<br>槓桿：1x</p>
-        </div>
-        <div class="bet-grid">
-            <button class="bet-btn" onclick="tradeStock('buy', 10)">📈 買升<br><span style="font-size:10px;">10x槓桿</span></button>
-            <button class="bet-btn" onclick="tradeStock('sell', 10)">📉 買跌<br><span style="font-size:10px;">10x槓桿</span></button>
-            <button class="bet-btn" onclick="tradeStock('buy', 100)">📈 買升<br><span style="font-size:10px;">100x槓桿</span></button>
-            <button class="bet-btn" onclick="tradeStock('sell', 100)">📉 買跌<br><span style="font-size:10px;">100x槓桿</span></button>
-        </div>
-        <button class="modal-btn warning" onclick="closePosition()">平倉<small>結算當前盈虧</small></button>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('stock-modal')">離開</button>
-    </div>
-</div>
-
-<div id="black-market-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #333;">
-        <h2 style="color: #e74c3c;">🕶️ 地下黑市</h2>
-        <div style="background: #111; border-radius: 8px; padding: 8px; margin-bottom: 12px;">
-            <p style="font-size: 12px; margin: 0; text-align: left; color:#fff;" id="black-status">高利貸欠款：$0<br>洗黑錢額度：$0</p>
-        </div>
-        <button class="modal-btn casino" onclick="takeBlackLoan()">💸 借高利貸 ($500,000)<small>3個月還，否則淋紅油</small></button>
-        <button class="modal-btn warning" onclick="repayBlackLoan()">💰 還清高利貸<small>連本帶利還清</small></button>
-        <button class="modal-btn primary" onclick="launderMoney()">🧼 洗黑錢 ($100,000)<small>每次抽 10% 水，有機率被 ICAC 查</small></button>
-        <button class="modal-btn danger" style="background:#555; margin-top:10px;" onclick="closeModal('black-market-modal')">離開</button>
-    </div>
-</div>
-
-<div id="family-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #ff9ff3;">
-        <h2 style="color: #ff9ff3;">💍 感情與家庭</h2>
-        <p id="family-status">你目前單身，專心做社畜。</p>
-        <div id="family-options">
-            <button class="modal-btn primary" onclick="findPartner()">🌸 去交友App識人 ($5,000)<small>增加心情，有機會拍拖</small></button>
-        </div>
-        <div id="partner-actions" style="display:none;">
-            <button class="modal-btn danger" onclick="getMarried()" id="btn-marry" style="display:none;">💒 結婚擺酒 ($100,000)<small>人生大事，但會大出血</small></button>
-            <button class="modal-btn warning" onclick="haveBaby()" id="btn-baby" style="display:none;">👶 生仔 ($50,000)<small>傳宗接代，但每月要畀大筆奶粉錢</small></button>
-            <button class="modal-btn primary" onclick="goDate()" style="background:#e84393;">💖 浪漫約會 ($3,000)<small>同另一半去拍拖，大增心情減壓力</small></button>
-            <button class="modal-btn primary" onclick="triggerFamilyEvent(true)" style="background:#9b59b6;">🏠 家庭互動<small>陪伴家人，處理家庭大小事</small></button>
-        </div>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('family-modal')">離開</button>
-    </div>
-</div>
-
-<div id="pet-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #e84393;">
-        <h2 style="color: #e84393;">🐱 寵物領養中心</h2>
-        <p id="pet-status">你未養寵物。有主子陪可以減壓！</p>
-        <div id="pet-options">
-            <button class="modal-btn primary" onclick="buyPet('貓貓', 10000, 2000)">🐱 領養貓貓 ($10,000)<small>每月花費 $2,000，大幅減壓</small></button>
-            <button class="modal-btn primary" onclick="buyPet('狗狗', 15000, 3000)">🐶 領養狗狗 ($15,000)<small>每月花費 $3,000，大幅減壓</small></button>
-        </div>
-        <div id="pet-actions" style="display:none;">
-            <button class="modal-btn warning" onclick="healPet()">🏥 帶主子睇獸醫 ($5,000)<small>回復主子健康</small></button>
-            <button class="modal-btn primary" onclick="petShow()">🏆 帶主子去寵物展<small>有機率贏取獎金</small></button>
-        </div>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('pet-modal')">離開</button>
-    </div>
-</div>
-
-<div id="jail-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #e74c3c; border-width: 4px;">
-        <h2 style="color: #e74c3c;">🚨 警署扣留</h2>
-        <p id="jail-reason">你因為參與非法外圍賭博被警察拘捕！<br><br>你想點做？</p>
-        <button class="modal-btn primary" onclick="hireLawyer()">👨‍⚖️ 請大律師 ($30,000)<small>有 60% 機率打甩，40% 機率敗訴入獄</small></button>
-        <button class="modal-btn danger" onclick="goToJail('你自己認罪，放棄抗辯。')">🙇‍♂️ 自己認罪<small>直接坐監，罰款 $50,000</small></button>
-    </div>
-</div>
-
-<div id="hospital-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #e74c3c; border-width: 4px;">
-        <h2 style="color: #e74c3c;">🏥 身體到達極限！</h2>
-        <p id="hospital-text"></p>
-        <button class="modal-btn primary" onclick="goToHospital('private')">🏥 去私家醫院 ($1,000)<small>即刻回滿體力，大幅減壓</small></button>
-        <button class="modal-btn warning" onclick="goToHospital('public')">🏥 去公立醫院 ($400)<small>排隊排到傻，只回 60% 體力</small></button>
-        <button class="modal-btn danger" onclick="goToHospital('none')">🏠 咩都唔睇 ($0)<small>扣 30 健康值，強制昏迷一日</small></button>
-    </div>
-</div>
-
-<div id="car-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #3498db;">
-        <h2 style="color: #3498db;">🚗 汽車銷售中心</h2>
-        <p id="car-status">買車代步，但有機會被抄牌罰款同扣分！</p>
-        <div id="car-buy-options">
-            <button class="modal-btn primary" onclick="buyCar('二手車', 20000, 320)">🚙 買二手車 ($20,000)<small>抄牌罰款 $320，心情 +10</small></button>
-            <button class="modal-btn primary" onclick="buyCar('私家車', 100000, 500)">🚗 買私家車 ($100,000)<small>抄牌罰款 $500，心情 +20</small></button>
-            <button class="modal-btn primary" onclick="buyCar('跑車', 500000, 800)">🏎️ 買跑車 ($500,000)<small>抄牌罰款 $800，心情 +30</small></button>
-        </div>
-        <div id="car-parking-options" style="display:none; margin-top:10px; border-top:1px dashed #555; padding-top:10px;">
-            <button class="modal-btn warning" id="btn-monthly-parking" onclick="rentParking('monthly')">🏠 租月租停車場 ($2,500/月)<small>有車位就絕對唔會再被抄牌</small></button>
-            <button class="modal-btn primary" id="btn-daily-parking" onclick="rentParking('daily')">⏱️ 租日租停車場 ($150/日)<small>只限今日有效，聽日要再租</small></button>
-        </div>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('car-modal')">返回</button>
+        <button class="modal-btn primary" onclick="selectGender('male')">👨 男社畜<small>短頭髮、藍色恤衫、紅色領帶</small></button>
+        <button class="modal-btn casino" onclick="selectGender('female')">👩 女社畜<small>長頭髮、粉紫套裝、高跟鞋</small></button>
     </div>
 </div>
 
 <div id="job-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #00d2d3;">
-        <h2 style="color: #00d2d3;">🏢 求職中心</h2>
+    <div class="modal-box" style="border-color: rgba(0, 210, 211, 0.78);">
+        <h2 style="color: #5ef2f3;">🏢 求職中心</h2>
         <p>請選擇你想從事的工種：</p>
         <div class="job-grid">
             <button class="job-btn" onclick="selectJob('clerk')">📁 文員<small>$15k</small></button>
@@ -420,54 +632,197 @@
     </div>
 </div>
 
+<div id="relax-modal" class="modal-overlay">
+    <div class="modal-box" style="border-color: rgba(77, 171, 247, 0.78);">
+        <h2 style="color: #74c0fc;">🎮 休閒減壓</h2>
+        <p>打工咁辛苦，要識得放鬆下！</p>
+        <button class="modal-btn primary" onclick="doRelax(1500, 40, 10, '去按摩')">💆 去按摩 ($1,500)<small>大幅減 40 壓力，加 10 心情</small></button>
+        <button class="modal-btn warning" onclick="doRelax(1000, 20, 5, '食大餐')">🍣 食大餐 ($1,000)<small>減 20 壓力，加 5 心情</small></button>
+        <button class="modal-btn casino" onclick="doRelax(2000, 30, 15, '唱K')">🎤 唱K ($2,000)<small>減 30 壓力，加 15 心情</small></button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('relax-modal')">返回</button>
+    </div>
+</div>
+
+<div id="sidehustle-modal" class="modal-overlay">
+    <div class="modal-box" style="border-color: rgba(0, 210, 211, 0.78);">
+        <h2 style="color: #5ef2f3;">💼 副業 / 被動收入</h2>
+        <p id="sidehustle-status">投資副業，每月自動賺取外快！</p>
+        <div id="sidehustle-list" style="text-align:left; margin-bottom:10px;"></div>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('sidehustle-modal')">離開</button>
+    </div>
+</div>
+
+<div id="bank-modal" class="modal-overlay">
+    <div class="modal-box">
+        <h2>🏦 銀行系統</h2>
+        <div style="background: rgba(8,11,22,0.75); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 9px; margin-bottom: 12px;">
+            <p style="font-size: 12px; margin: 0; text-align: left; color:#fff;" id="bank-status">定期存款：$0<br>信用卡欠款：$0<br>信用評分：100 分</p>
+        </div>
+        <button class="modal-btn primary" onclick="depositFD(10000)">💰 存入定期 $10,000<small>每月收 0.3% 利息</small></button>
+        <button class="modal-btn primary" onclick="depositFD(50000)">💰 存入定期 $50,000<small>每月收 0.3% 利息</small></button>
+        <button class="modal-btn warning" onclick="withdrawFD()">💸 提取所有定期<small>取回本金及已累積利息</small></button>
+        <button class="modal-btn casino" onclick="useCreditCard(10000)">💳 碌卡套現 $10,000<small>每月 5% 利息，不還扣信用分</small></button>
+        <button class="modal-btn casino" onclick="useCreditCard(30000)">💳 碌卡套現 $30,000<small>每月 5% 利息</small></button>
+        <button class="modal-btn danger" onclick="repayCreditCard()">💳 還清卡數<small>還清所有欠款</small></button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('bank-modal')">離開</button>
+    </div>
+</div>
+
+<div id="charity-modal" class="modal-overlay">
+    <div class="modal-box" style="border-color: rgba(255, 146, 43, 0.8);">
+        <h2 style="color: #ffa94d;">🏛️ 慈善與社會地位</h2>
+        <div style="background: rgba(8,11,22,0.75); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 9px; margin-bottom: 12px;">
+            <p style="font-size: 13px; margin: 0; text-align: left; color:#fff;" id="charity-status">目前聲望：0<br>稱號：平民</p>
+        </div>
+        <button class="modal-btn primary" onclick="doDonate(500000, 100, 20)">🏫 捐建希望小學 ($500k)<small>聲望 +100，心情 +20</small></button>
+        <button class="modal-btn primary" onclick="doDonate(5000000, 500, 30)">⚽ 收購本地足球隊 ($5M)<small>聲望 +500，心情 +30</small></button>
+        <button class="modal-btn warning" onclick="doDonate(1000000, 200, 10)">🎖️ 買太平紳士銜頭 ($1M)<small>聲望 +200，心情 +10</small></button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('charity-modal')">離開</button>
+    </div>
+</div>
+
+<div id="luxury-modal" class="modal-overlay">
+    <div class="modal-box">
+        <h2>🛥️ 頂級奢侈品</h2>
+        <div style="background: rgba(8,11,22,0.75); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 9px; margin-bottom: 12px;">
+            <p style="font-size: 12px; margin: 0; text-align: left; color:#fff;" id="luxury-status">你未有頂級資產</p>
+        </div>
+        <button class="modal-btn warning" onclick="buyLuxury('jet', 50000000)">✈️ 買私人飛機 ($50M)<small>每月維護 -$50k，心情 +50</small></button>
+        <button class="modal-btn warning" onclick="buyLuxury('yacht', 100000000)">🛥️ 買超級遊艇 ($100M)<small>每月維護 -$100k，心情 +80</small></button>
+        <button class="modal-btn danger" onclick="buyGroup()" id="btn-group">🏢 升級跨國集團 ($100M)<small>需先上市</small></button>
+        <button class="modal-btn primary" onclick="buyHorse()" id="btn-horse">🐎 買專屬賽馬 ($10M)<small>從此賭馬必勝</small></button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('luxury-modal')">離開</button>
+    </div>
+</div>
+
+<div id="stock-modal" class="modal-overlay">
+    <div class="modal-box" style="border-color: rgba(255, 107, 107, 0.85);">
+        <h2 style="color: #ff8787;">📈 真實 K 線股市</h2>
+        <div id="stock-chart"></div>
+        <div style="background: rgba(8,11,22,0.75); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 9px; margin-bottom: 12px;">
+            <p style="font-size: 12px; margin: 0; text-align: left; color:#fff;" id="stock-status">當前倉位：無<br>槓桿：1x</p>
+        </div>
+        <div class="bet-grid">
+            <button class="bet-btn" onclick="tradeStock('buy', 10)">📈 買升<br><span style="font-size:10px;">10x槓桿</span></button>
+            <button class="bet-btn" onclick="tradeStock('sell', 10)">📉 買跌<br><span style="font-size:10px;">10x槓桿</span></button>
+            <button class="bet-btn" onclick="tradeStock('buy', 100)">📈 買升<br><span style="font-size:10px;">100x槓桿</span></button>
+            <button class="bet-btn" onclick="tradeStock('sell', 100)">📉 買跌<br><span style="font-size:10px;">100x槓桿</span></button>
+        </div>
+        <button class="modal-btn warning" onclick="closePosition()">平倉<small>結算當前盈虧</small></button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('stock-modal')">離開</button>
+    </div>
+</div>
+
+<div id="black-market-modal" class="modal-overlay">
+    <div class="modal-box" style="border-color: rgba(255, 107, 107, 0.75);">
+        <h2 style="color: #ff8787;">🕶️ 地下黑市</h2>
+        <div style="background: rgba(8,11,22,0.75); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 9px; margin-bottom: 12px;">
+            <p style="font-size: 12px; margin: 0; text-align: left; color:#fff;" id="black-status">高利貸欠款：$0<br>洗黑錢額度：$0</p>
+        </div>
+        <button class="modal-btn casino" onclick="takeBlackLoan()">💸 借高利貸 ($500,000)<small>3個月還，否則淋紅油</small></button>
+        <button class="modal-btn warning" onclick="repayBlackLoan()">💰 還清高利貸<small>連本帶利還清</small></button>
+        <button class="modal-btn primary" onclick="launderMoney()">🧼 洗黑錢 ($100,000)<small>每次抽 10% 水，有機率被 ICAC 查</small></button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('black-market-modal')">離開</button>
+    </div>
+</div>
+
+<div id="family-modal" class="modal-overlay">
+    <div class="modal-box" style="border-color: rgba(240, 101, 149, 0.85);">
+        <h2 style="color: #faa2c1;">💍 感情與家庭</h2>
+        <p id="family-status">你目前單身，專心做社畜。</p>
+        <div id="family-options">
+            <button class="modal-btn primary" onclick="findPartner()">🌸 去交友App識人 ($5,000)<small>增加心情，有機會拍拖</small></button>
+        </div>
+        <div id="partner-actions" style="display:none;">
+            <button class="modal-btn danger" onclick="getMarried()" id="btn-marry" style="display:none;">💒 結婚擺酒 ($100,000)<small>人生大事，但會大出血</small></button>
+            <button class="modal-btn warning" onclick="haveBaby()" id="btn-baby" style="display:none;">👶 生仔 ($50,000)<small>傳宗接代，但每月要畀大筆奶粉錢</small></button>
+            <button class="modal-btn casino" onclick="goDate()">💖 浪漫約會 ($3,000)<small>同另一半去拍拖，大增心情減壓力</small></button>
+            <button class="modal-btn primary" style="background:linear-gradient(135deg,#9775fa,#6741d9);" onclick="triggerFamilyEvent(true)">🏠 家庭互動<small>陪伴家人，處理家庭大小事</small></button>
+        </div>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('family-modal')">離開</button>
+    </div>
+</div>
+
+<div id="pet-modal" class="modal-overlay">
+    <div class="modal-box" style="border-color: rgba(240, 101, 149, 0.85);">
+        <h2 style="color: #faa2c1;">🐱 寵物領養中心</h2>
+        <p id="pet-status">你未養寵物。有主子陪可以減壓！</p>
+        <div id="pet-options">
+            <button class="modal-btn primary" onclick="buyPet('貓貓', 10000, 2000)">🐱 領養貓貓 ($10,000)<small>每月花費 $2,000，大幅減壓</small></button>
+            <button class="modal-btn primary" onclick="buyPet('狗狗', 15000, 3000)">🐶 領養狗狗 ($15,000)<small>每月花費 $3,000，大幅減壓</small></button>
+        </div>
+        <div id="pet-actions" style="display:none;">
+            <button class="modal-btn warning" onclick="healPet()">🏥 帶主子睇獸醫 ($5,000)<small>回復主子健康</small></button>
+            <button class="modal-btn primary" onclick="petShow()">🏆 帶主子去寵物展<small>有機率贏取獎金</small></button>
+        </div>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('pet-modal')">離開</button>
+    </div>
+</div>
+
+<div id="car-modal" class="modal-overlay">
+    <div class="modal-box" style="border-color: rgba(77, 171, 247, 0.8);">
+        <h2 style="color: #74c0fc;">🚗 汽車銷售中心</h2>
+        <p id="car-status">買車代步，但有機會被抄牌罰款同扣分！</p>
+        <div id="car-buy-options">
+            <button class="modal-btn primary" onclick="buyCar('二手車', 20000, 320)">🚙 買二手車 ($20,000)<small>抄牌罰款 $320，心情 +10</small></button>
+            <button class="modal-btn primary" onclick="buyCar('私家車', 100000, 500)">🚗 買私家車 ($100,000)<small>抄牌罰款 $500，心情 +20</small></button>
+            <button class="modal-btn casino" onclick="buyCar('跑車', 500000, 800)">🏎️ 買跑車 ($500,000)<small>抄牌罰款 $800，心情 +30</small></button>
+        </div>
+        <div id="car-parking-options" style="display:none; margin-top:10px; border-top:1px dashed rgba(255,255,255,0.16); padding-top:10px;">
+            <button class="modal-btn warning" id="btn-monthly-parking" onclick="rentParking('monthly')">🏠 租月租停車場 ($2,500/月)<small>有車位就絕對唔會再被抄牌</small></button>
+            <button class="modal-btn primary" id="btn-daily-parking" onclick="rentParking('daily')">⏱️ 租日租停車場 ($150/日)<small>只限今日有效，聽日要再租</small></button>
+        </div>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('car-modal')">返回</button>
+    </div>
+</div>
+
 <div id="property-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #f39c12;">
-        <h2 style="color: #f39c12;">🏠 地產霸權與財務</h2>
-        <p id="property-status" style="color:#fff; font-size:12px; text-align:left; background:#111; padding:8px; border-radius:8px;">載入中...</p>
-        <p id="property-list" style="color:#fff; font-size:12px; text-align:left; background:#111; padding:8px; border-radius:8px; margin-top:-8px;">📜 物業清單：載入中...</p>
-        <p id="mpf-status" style="color:#f1c40f; font-size:12px; text-align:left; background:#111; padding:8px; border-radius:8px; margin-top:-8px;">強積金：載入中...</p>
+    <div class="modal-box" style="border-color: rgba(255, 169, 77, 0.85);">
+        <h2 style="color: #ffa94d;">🏠 地產霸權與財務</h2>
+        <p id="property-status" style="color:#fff; font-size:12px; text-align:left; background:rgba(8,11,22,0.75); padding:8px; border-radius:10px; border:1px solid rgba(255,255,255,0.08);">載入中...</p>
+        <p id="property-list" style="color:#fff; font-size:12px; text-align:left; background:rgba(8,11,22,0.75); padding:8px; border-radius:10px; border:1px solid rgba(255,255,255,0.08);">📜 物業清單：載入中...</p>
+        <p id="mpf-status" style="color:#ffd43b; font-size:12px; text-align:left; background:rgba(8,11,22,0.75); padding:8px; border-radius:10px; border:1px solid rgba(255,255,255,0.08);">強積金：載入中...</p>
         <button class="modal-btn warning" onclick="drawHousing('public')">🎲 抽公屋 (首期 $50k / 月供 $2k)<small>中籤率 20%，租出收 $4k</small></button>
         <button class="modal-btn warning" onclick="drawHousing('subsidized')">🎲 抽居屋 (首期 $150k / 月供 $6k)<small>中籤率 15%，租出收 $10k</small></button>
         <button class="modal-btn primary" onclick="buyProperty('private', 500000, 15000, 20000)">🏢 買私樓 (首期 $500k)<small>月供 $15k，租出收 $20k</small></button>
         <button class="modal-btn primary" onclick="buyProperty('luxury', 1500000, 40000, 55000)">🏰 買豪宅 (首期 $1.5m)<small>月供 $40k，租出收 $55k</small></button>
-        <hr style="border-color:#333; margin:10px 0;">
         <button class="modal-btn danger" onclick="takeLoan()">💸 向財仔借 $100,000<small>每月 10% 利息，還唔到即破產</small></button>
         <button class="modal-btn primary" onclick="repayLoan()">💰 還清貸款<small>清還所有本金及利息</small></button>
-        <button class="modal-btn primary" onclick="buyLifeInsurance()" style="background:#e67e22;">🛡️ 買人壽保險 ($10,000/年)<small>死後留筆錢俾家人</small></button>
-        <button class="modal-btn primary" onclick="buyVHIS()" style="background:#2ecc71;">🏥 買自願醫保 VHIS ($15,000/年)<small>醫療費大減，保障更好</small></button>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('property-modal')">離開</button>
+        <button class="modal-btn warning" onclick="buyLifeInsurance()">🛡️ 買人壽保險 ($10,000/年)<small>死後留筆錢俾家人</small></button>
+        <button class="modal-btn primary" style="background:linear-gradient(135deg,#40c057,#2b8a3e);" onclick="buyVHIS()">🏥 買自願醫保 VHIS ($15,000/年)<small>醫療費大減，保障更好</small></button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('property-modal')">離開</button>
     </div>
 </div>
 
 <div id="parttime-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #2ecc71;">
-        <h2 style="color: #2ecc71;">🛵 放工搵外快</h2>
+    <div class="modal-box" style="border-color: rgba(81, 207, 102, 0.8);">
+        <h2 style="color: #69db7c;">🛵 放工搵外快</h2>
         <p>趁後生捱下世界！</p>
         <button class="modal-btn primary" onclick="doPartTime(1500, 25, 5, '送外賣')">🛵 送外賣 (+$1500)<small>扣 25 體力 / 加 5 壓力</small></button>
         <button class="modal-btn primary" onclick="doPartTime(2500, 35, 8, '做地盤散工')">🏗️ 地盤散工 (+$2500)<small>扣 35 體力 / 加 8 壓力</small></button>
         <button class="modal-btn primary" onclick="doPartTime(2000, 15, 10, '私補')">📚 幫人補習 (+$2000)<small>扣 15 體力 / 加 10 壓力</small></button>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('parttime-modal')">返回</button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('parttime-modal')">返回</button>
     </div>
 </div>
 
 <div id="invest-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #e84393;">
-        <h2 style="color: #e84393;">💸 終極賭徒</h2>
+    <div class="modal-box" style="border-color: rgba(240, 101, 149, 0.85);">
+        <h2 style="color: #faa2c1;">💸 終極賭徒</h2>
         <button class="modal-btn casino" onclick="openHorseBet()">🐎 賽馬 (每注 $500)</button>
         <button class="modal-btn casino" onclick="openFootballBet()">⚽ 賭波 (每注 $500)</button>
         <button class="modal-btn danger" onclick="openIllegalBet()">🕶️ 外圍波 (高賠率，有機會被拉)</button>
         <button class="modal-btn danger" onclick="playLottery()">🎰 六合彩 ($100 贏 500萬)</button>
         <button class="modal-btn primary" onclick="playStock()">📈 炒股 (舊版)</button>
-        <button class="modal-btn primary" onclick="openStockModal()" style="background:#2ecc71;">📊 真實 K 線股市</button>
+        <button class="modal-btn primary" style="background:linear-gradient(135deg,#40c057,#2b8a3e);" onclick="openStockModal()">📊 真實 K 線股市</button>
         <button class="modal-btn warning" onclick="playCrypto()">🪙 炒幣 ($10,000)<small>90% 歸零，10% 暴漲 10 倍</small></button>
         <button class="modal-btn warning" onclick="buyInsurance()">🛡️ 買醫保 ($5,000)</button>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('invest-modal')">離開</button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('invest-modal')">離開</button>
     </div>
 </div>
 
 <div id="horse-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #f1c40f;">
-        <h2 style="color: #f1c40f;">🐎 香港賽馬日</h2>
+    <div class="modal-box">
+        <h2>🐎 香港賽馬日</h2>
         <div id="racing-anim" style="display:none; font-size:30px; margin-bottom:20px;">🐎💨 🐎💨 🐎💨</div>
         <div class="bet-grid" id="horse-buttons">
             <button class="bet-btn" onclick="betHorse(1)">1號<span class="odds">5倍</span></button>
@@ -475,81 +830,83 @@
             <button class="bet-btn" onclick="betHorse(3)">3號<span class="odds">5倍</span></button>
             <button class="bet-btn" onclick="betHorse(4)">4號<span class="odds">5倍</span></button>
         </div>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('horse-modal')">返回</button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('horse-modal')">返回</button>
     </div>
 </div>
 
 <div id="football-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #00d2d3;">
-        <h2 style="color: #00d2d3;">⚽ 英超大戰</h2>
+    <div class="modal-box" style="border-color: rgba(0, 210, 211, 0.78);">
+        <h2 style="color: #5ef2f3;">⚽ 英超大戰</h2>
         <div id="football-anim" style="display:none; font-size:20px; margin-bottom:20px;">⚽ 賽事進行中...</div>
         <div class="bet-grid" id="football-buttons">
             <button class="bet-btn" onclick="betFootball('home')">主勝<span class="odds">2倍</span></button>
             <button class="bet-btn" onclick="betFootball('draw')">和局<span class="odds">3倍</span></button>
             <button class="bet-btn" onclick="betFootball('away')">客勝<span class="odds">2倍</span></button>
         </div>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('football-modal')">返回</button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('football-modal')">返回</button>
     </div>
 </div>
 
 <div id="staff-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #00d2d3;">
-        <h2 style="color: #00d2d3;">👥 員工管理</h2>
-        <div style="background: #111; border-radius: 8px; padding: 8px; margin-bottom: 12px;">
+    <div class="modal-box" style="border-color: rgba(0, 210, 211, 0.78);">
+        <h2 style="color: #5ef2f3;">👥 員工管理</h2>
+        <div style="background: rgba(8,11,22,0.75); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 9px; margin-bottom: 12px;">
             <p style="font-size: 12px; margin: 0; text-align: left; color:#fff;">
-                員工總數：<span id="total-staff">0</span> / 12 人<br>每月總人工：<span id="total-salary" style="color: #e74c3c;">$0</span><br>每月總利潤：<span id="total-profit" style="color: #2ecc71;">$0</span>
+                員工總數：<span id="total-staff">0</span> / 12 人<br>
+                每月總人工：<span id="total-salary" style="color: #ff8787;">$0</span><br>
+                每月總利潤：<span id="total-profit" style="color: #69db7c;">$0</span>
             </p>
         </div>
         <div id="candidate-list" style="margin-bottom: 12px;"></div>
         <div id="current-staff-list" style="margin-bottom: 12px;"></div>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('staff-modal')">關閉</button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('staff-modal')">關閉</button>
     </div>
 </div>
 
 <div id="company-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #f1c40f;">
-        <h2 style="color: #f1c40f;">🚀 創業做老闆</h2>
+    <div class="modal-box">
+        <h2>🚀 創業做老闆</h2>
         <p>用 $300,000 積蓄成立自己嘅公司！<br><br>請選擇你以後每月嘅老闆強積金 (MPF) 供款比例：</p>
         <button class="modal-btn warning" onclick="startCompany(0)">0% (唔供)<small>賺幾多袋幾多</small></button>
         <button class="modal-btn primary" onclick="startCompany(0.05)">5% (正常)<small>跟足打工仔標準</small></button>
-        <button class="modal-btn primary" onclick="startCompany(0.10)" style="background:#3498db;">10% (進取)<small>為未來退休鋪路</small></button>
-        <button class="modal-btn primary" onclick="startCompany(0.15)" style="background:#9b59b6;">15% (激進)<small>全力儲錢！</small></button>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('company-modal')">繼續打工</button>
+        <button class="modal-btn primary" onclick="startCompany(0.10)">10% (進取)<small>為未來退休鋪路</small></button>
+        <button class="modal-btn casino" onclick="startCompany(0.15)">15% (激進)<small>全力儲錢！</small></button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('company-modal')">繼續打工</button>
     </div>
 </div>
 
 <div id="account-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #f1c40f;">
-        <h2 style="color: #f1c40f;">💰 公司帳目</h2>
-        <p id="account-status" style="color:#fff; font-size:13px; text-align:left; background:#111; padding:10px; border-radius:8px;">載入中...</p>
+    <div class="modal-box">
+        <h2>💰 公司帳目</h2>
+        <p id="account-status" style="color:#fff; font-size:13px; text-align:left; background:rgba(8,11,22,0.75); padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,0.08);">載入中...</p>
         <p style="font-size:11px; color:#a4b0be; text-align:left; margin-top:10px;">*註：公司每月淨利潤將直接入你袋，作為老闆出糧。</p>
-        <button class="modal-btn danger" style="background:#555;" onclick="closeModal('account-modal')">關閉</button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('account-modal')">關閉</button>
     </div>
 </div>
 
 <div id="competitor-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #e74c3c; border-width: 4px;">
-        <h2 style="color: #e74c3c;">⚔️ 競爭對手來襲！</h2>
+    <div class="modal-box" style="border-color: #ff6b6b; border-width: 2px;">
+        <h2 style="color: #ff8787;">⚔️ 競爭對手來襲！</h2>
         <p id="competitor-text"></p>
         <div id="competitor-options"></div>
     </div>
 </div>
 
 <div id="slacking-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #e74c3c;">
-        <h2 style="color: #e74c3c;">🚨 捉到摸魚！</h2>
+    <div class="modal-box" style="border-color: #ff6b6b; border-width: 2px;">
+        <h2 style="color: #ff8787;">🚨 捉到摸魚！</h2>
         <div style="font-size: 50px; margin-bottom: 10px;" id="slacking-emoji">😴</div>
-        <p><b id="slacking-name" style="color:#f1c40f;">員工</b> 正在偷懶！你要點處理？</p>
+        <p><b id="slacking-name" style="color:#ffd43b;">員工</b> 正在偷懶！你要點處理？</p>
         <button class="modal-btn warning" onclick="resolveSlacking('warn')">⚠️ 口頭警告<small>心情 +5，員工即刻扮工</small></button>
         <button class="modal-btn primary" onclick="resolveSlacking('fine')">💰 罰款 $5,000<small>心情 +10，袋 $5,000</small></button>
         <button class="modal-btn danger" onclick="resolveSlacking('fire')">🔥 直接解僱<small>心情 -10，殺一儆百</small></button>
-        <button class="modal-btn primary" onclick="resolveSlacking('forgive')" style="background:#9b59b6;">😌 原諒佢<small>心情 +10，壓力 -5</small></button>
+        <button class="modal-btn casino" onclick="resolveSlacking('forgive')">😌 原諒佢<small>心情 +10，壓力 -5</small></button>
     </div>
 </div>
 
 <div id="slacking-caught-modal" class="modal-overlay">
     <div class="modal-box">
-        <h2 style="color: #e74c3c;">😱 被老闆捉到摸魚！</h2>
+        <h2 style="color: #ff8787;">😱 被老闆捉到摸魚！</h2>
         <p id="boss-catch-text">老闆行埋你身邊：「你喺度做咩？」<br>你要點解釋？</p>
         <textarea id="slacking-excuse-input" maxlength="100" placeholder="打字求情...例如：老闆，我啱啱做完晒啲嘢，諗住唞一唞再繼續搏殺！"></textarea>
         <div class="excuse-tip">
@@ -563,22 +920,41 @@
 </div>
 
 <div id="mpf-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #3498db;">
-        <h2 style="color: #3498db;">📊 強積金 (MPF) 投資組合</h2>
+    <div class="modal-box" style="border-color: rgba(77, 171, 247, 0.8);">
+        <h2 style="color: #74c0fc;">📊 強積金 (MPF) 投資組合</h2>
         <p id="mpf-balance">當前結餘：$0</p>
         <button class="modal-btn warning" onclick="setMPF('conservative')">🛡️ 保守基金<small>保證唔會蝕，回報極低</small></button>
         <button class="modal-btn primary" onclick="setMPF('index')">📈 恒指基金<small>跟隨大市，有升有跌</small></button>
         <button class="modal-btn casino" onclick="setMPF('tech')">🚀 高風險科技基金<small>有機率賺 20%，亦有大機會蝕 30%</small></button>
-        <button class="modal-btn danger" style="background:#555; margin-top:10px;" onclick="closeModal('mpf-modal')">關閉</button>
+        <button class="modal-btn danger" style="background:rgba(255,255,255,0.08);" onclick="closeModal('mpf-modal')">關閉</button>
     </div>
 </div>
 
 <div id="weather-modal" class="modal-overlay">
-    <div class="modal-box" style="border-color: #f39c12;">
-        <h2 style="color: #f39c12;">🌪️ 極端天氣警告！</h2>
+    <div class="modal-box" style="border-color: rgba(255, 169, 77, 0.85);">
+        <h2 style="color: #ffa94d;">🌪️ 極端天氣警告！</h2>
         <p id="weather-desc"></p>
         <button class="modal-btn primary" onclick="resolveWeather('wfh')">🏠 申請 WFH<small>壓力微增，但安全</small></button>
         <button class="modal-btn danger" onclick="resolveWeather('brave')">🚇 冒死返公司<small>扣健康，但有機會加 Bonus</small></button>
+    </div>
+</div>
+
+<div id="jail-modal" class="modal-overlay">
+    <div class="modal-box" style="border-color: #ff6b6b; border-width: 2px;">
+        <h2 style="color: #ff8787;">🚨 警署扣留</h2>
+        <p id="jail-reason">你因為參與非法外圍賭博被警察拘捕！<br><br>你想點做？</p>
+        <button class="modal-btn primary" onclick="hireLawyer()">👨‍⚖️ 請大律師 ($30,000)<small>有 60% 機率打甩，40% 機率敗訴入獄</small></button>
+        <button class="modal-btn danger" onclick="goToJail('你自己認罪，放棄抗辯。')">🙇‍♂️ 自己認罪<small>直接坐監，罰款 $50,000</small></button>
+    </div>
+</div>
+
+<div id="hospital-modal" class="modal-overlay">
+    <div class="modal-box" style="border-color: #ff6b6b; border-width: 2px;">
+        <h2 style="color: #ff8787;">🏥 身體到達極限！</h2>
+        <p id="hospital-text"></p>
+        <button class="modal-btn primary" onclick="goToHospital('private')">🏥 去私家醫院 ($1,000)<small>即刻回滿體力，大幅減壓</small></button>
+        <button class="modal-btn warning" onclick="goToHospital('public')">🏥 去公立醫院 ($400)<small>排隊排到傻，只回 60% 體力</small></button>
+        <button class="modal-btn danger" onclick="goToHospital('none')">🏠 咩都唔睇 ($0)<small>扣 30 健康值，強制昏迷一日</small></button>
     </div>
 </div>
 
@@ -590,61 +966,8 @@
 </div>
 
 <script>
-    window.onerror = function(msg, url, line) {
-        alert("遊戲發生錯誤！\n請按 F5 重新整理。\n錯誤：" + msg);
-        return false;
-    };
-
     const SAVE_KEY = 'officeSlaveSave_v53';
-    function saveGame() {
-        try {
-            if (player.stage === 'end' || player.stage === 'job_select' || player.stage === 'gender_select') {
-                localStorage.removeItem(SAVE_KEY);
-                return;
-            }
-            localStorage.setItem(SAVE_KEY, JSON.stringify({ player, currentMonth, timeOfDay, currentDay }));
-        } catch (e) {}
-    }
-
-    function loadGame() {
-        try {
-            const saved = localStorage.getItem(SAVE_KEY);
-            if (saved) {
-                const d = JSON.parse(saved);
-                player = Object.assign({}, player, d.player);
-                currentMonth = d.currentMonth;
-                timeOfDay = d.timeOfDay || 0;
-                currentDay = d.currentDay || 1;
-                if (player.bossMpfRate === undefined) player.bossMpfRate = 0.05;
-                if (player.fixedDeposit === undefined) player.fixedDeposit = 0;
-                if (player.creditCardDebt === undefined) player.creditCardDebt = 0;
-                if (player.creditScore === undefined) player.creditScore = 100;
-                if (player.divorceWarnings === undefined) player.divorceWarnings = 0;
-                if (player.sideHustles === undefined) player.sideHustles = [];
-                if (player.reputation === undefined) player.reputation = 0;
-                if (player.luxury === undefined) player.luxury = { jet: false, yacht: false };
-                if (player.isGroup === undefined) player.isGroup = false;
-                if (player.hasHorse === undefined) player.hasHorse = false;
-                if (player.blackLoan === undefined) player.blackLoan = 0;
-                if (player.blackDue === undefined) player.blackDue = 0;
-                if (player.stockPos === undefined) player.stockPos = null;
-                if (player.stockLeverage === undefined) player.stockLeverage = 1;
-                if (player.stockPrice === undefined) player.stockPrice = 100;
-                if (player.stockHistory === undefined) player.stockHistory = Array(10).fill(100);
-                if (player.mpfChoice === undefined) player.mpfChoice = 'index';
-                if (player.hasVHIS === undefined) player.hasVHIS = false;
-                return true;
-            }
-        } catch (e) {}
-        return false;
-    }
-
-    function resetGame() {
-        if (confirm("確定要清除所有進度，重新投胎嗎？")) {
-            localStorage.removeItem(SAVE_KEY);
-            location.reload();
-        }
-    }
+    const MAX_STAFF = 12;
 
     const jobDatabase = {
         clerk: { name: '文員', baseSalary: 15000, energyCost: 15, stressCost: 5, levels: ['見習文員', '初級文員', '高級文員', '部門主管', '總經理'] },
@@ -685,54 +1008,68 @@
         blackLoan: 0, blackDue: 0, stockPos: null, stockLeverage: 1, stockPrice: 100, stockHistory: Array(10).fill(100)
     };
 
-    let currentMonth = 0, candidates = [];
-    let timeOfDay = 0;
-    let currentDay = 1;
-    let hospitalFlag = false;
-    let interviewStep = 0;
-    const MAX_STAFF = 12;
-
+    let currentMonth = 0, candidates = [], timeOfDay = 0, currentDay = 1, hospitalFlag = false, interviewStep = 0;
     const sceneEl = document.getElementById('scene');
     const actionsEl = document.getElementById('actions');
     const statusDisplay = document.getElementById('status-display');
     const toastEl = document.getElementById('toast');
 
-    let voiceMode = 0;
-    let voices = [];
-
+    let voiceMode = 0, voices = [];
     function loadVoices() {
-        if ('speechSynthesis' in window) {
-            voices = window.speechSynthesis.getVoices();
-            if (voices.length === 0) setTimeout(loadVoices, 100);
-        }
+        if ('speechSynthesis' in window) voices = window.speechSynthesis.getVoices();
     }
-    loadVoices();
-    if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = loadVoices; }
-
+    if ('speechSynthesis' in window) {
+        loadVoices();
+        speechSynthesis.onvoiceschanged = loadVoices;
+    }
     function toggleVoice() {
-        voiceMode++;
-        if (voiceMode > 2) voiceMode = 0;
-        let btn = document.getElementById('voice-toggle');
+        voiceMode = (voiceMode + 1) % 3;
+        const btn = document.getElementById('voice-toggle');
         if (voiceMode === 0) { btn.innerText = "🔊 粵語"; speakText("已切換至廣東話"); }
         else if (voiceMode === 1) { btn.innerText = "🔊 國語"; speakText("已切换至普通话"); }
         else { btn.innerText = "🔇 靜音"; if (window.speechSynthesis) window.speechSynthesis.cancel(); }
     }
-
     function speakText(text) {
         try {
             if (voiceMode === 2 || !('speechSynthesis' in window)) return;
             window.speechSynthesis.cancel();
             const ut = new SpeechSynthesisUtterance(text);
-            if (voiceMode === 0) {
-                let v = voices.find(v => v.lang.includes('zh-HK') || v.lang.includes('yue'));
-                if (v) { ut.voice = v; ut.lang = 'zh-HK'; } else { ut.lang = 'zh-HK'; }
-            } else if (voiceMode === 1) {
-                let v = voices.find(v => v.lang.includes('zh-CN'));
-                if (v) { ut.voice = v; ut.lang = 'zh-CN'; } else { ut.lang = 'zh-CN'; }
-            }
+            ut.lang = voiceMode === 0 ? 'zh-HK' : 'zh-CN';
+            const match = voices.find(v => v.lang.includes(ut.lang));
+            if (match) ut.voice = match;
             ut.rate = 1.1;
             window.speechSynthesis.speak(ut);
-        } catch (e) { console.log("出聲失敗", e); }
+        } catch (e) {}
+    }
+
+    function saveGame() {
+        try {
+            if (['end', 'job_select', 'gender_select'].includes(player.stage)) {
+                localStorage.removeItem(SAVE_KEY);
+                return;
+            }
+            localStorage.setItem(SAVE_KEY, JSON.stringify({ player, currentMonth, timeOfDay, currentDay }));
+        } catch (e) {}
+    }
+
+    function loadGame() {
+        try {
+            const saved = localStorage.getItem(SAVE_KEY);
+            if (!saved) return false;
+            const d = JSON.parse(saved);
+            player = Object.assign({}, player, d.player);
+            currentMonth = d.currentMonth || 0;
+            timeOfDay = d.timeOfDay || 0;
+            currentDay = d.currentDay || 1;
+            return true;
+        } catch (e) { return false; }
+    }
+
+    function resetGame() {
+        if (confirm("確定要清除所有進度，重新投胎嗎？")) {
+            localStorage.removeItem(SAVE_KEY);
+            location.reload();
+        }
     }
 
     function selectGender(g) {
@@ -743,56 +1080,66 @@
         showToast(g === 'male' ? "👨 男社畜，準備接受社會毒打！" : "👩 女社畜，準備接受社會毒打！");
     }
 
-    function updateHUD() {
-        try {
-            document.getElementById('bar-money').style.width = `${Math.min(100, (player.money / 1000000) * 100)}%`;
-            document.getElementById('val-money').innerText = `$${player.money.toLocaleString()}`;
-            document.getElementById('bar-energy').style.width = `${Math.max(0, player.energy)}%`;
-            document.getElementById('val-energy').innerText = Math.floor(player.energy);
-            document.getElementById('bar-mood').style.width = `${Math.max(0, player.mood)}%`;
-            document.getElementById('val-mood').innerText = Math.floor(player.mood);
-            document.getElementById('bar-stress').style.width = `${Math.min(100, player.stress)}%`;
-            document.getElementById('val-stress').innerText = Math.floor(player.stress);
-            document.getElementById('bar-health').style.width = `${Math.max(0, player.health)}%`;
-            document.getElementById('val-health').innerText = Math.floor(player.health);
-
-            let timeStr = timeOfDay === 0 ? '☀️早' : (timeOfDay === 1 ? '🌤️午' : '🌙晚');
-            let displayStr = `🎂 ${player.age}歲 | D${currentDay} ${timeStr} | `;
-
-            if (player.isGroup) { statusDisplay.innerText = displayStr + `🌐 跨國集團`; statusDisplay.style.color = '#f1c40f'; }
-            else if (player.luxury.jet || player.luxury.yacht) { statusDisplay.innerText = displayStr + `🛥️ 超級富豪`; statusDisplay.style.color = '#e67e22'; }
-            else if (player.reputation >= 5000) { statusDisplay.innerText = displayStr + `🌟 大慈善家`; statusDisplay.style.color = '#e67e22'; }
-            else if (player.reputation >= 1000) { statusDisplay.innerText = displayStr + `🏛️ 慈善家`; statusDisplay.style.color = '#2ecc71'; }
-            else if (player.isListed) { statusDisplay.innerText = displayStr + `💹 資本家`; statusDisplay.style.color = '#2ecc71'; }
-            else if (player.isBoss) { statusDisplay.innerText = displayStr + `👑 老闆`; statusDisplay.style.color = '#f1c40f'; }
-            else { statusDisplay.innerText = displayStr + `💼 ${player.job}`; statusDisplay.style.color = '#a4b0be'; }
-
-            const barEnergy = document.getElementById('bar-energy');
-            const barStress = document.getElementById('bar-stress');
-            if (player.stage === 'work') {
-                if (player.energy <= 20) barEnergy.classList.add('warning-flash'); else barEnergy.classList.remove('warning-flash');
-                if (player.stress >= 80) barStress.classList.add('warning-flash'); else barStress.classList.remove('warning-flash');
-            }
-
-            if (player.isGroup || player.luxury.jet || player.luxury.yacht) {
-                sceneEl.className = 'bg-luxury';
-            } else if (!player.isBoss && player.stage === 'work') {
-                if (timeOfDay === 0) sceneEl.className = 'bg-morning';
-                else if (timeOfDay === 1) sceneEl.className = 'bg-noon';
-                else sceneEl.className = 'bg-night';
-            } else if (player.isBoss || player.isListed) {
-                sceneEl.className = 'bg-boss';
-            }
-
-            if (player.health <= 0) { gameOver("你因為長期過勞，不幸猝死..."); return; }
-            if (player.stage === 'work' && (player.energy <= 0 || player.stress >= 100) && !hospitalFlag) {
-                triggerHospital();
-            }
-            renderStaffScene();
-            saveGame();
-        } catch (e) {}
+    function addActionBtn(label, sub, cls, fn) {
+        const btn = document.createElement('button');
+        btn.className = `action-btn ${cls || ''}`;
+        btn.innerHTML = `${label}<small>${sub}</small>`;
+        btn.onclick = fn;
+        actionsEl.appendChild(btn);
     }
-    
+
+    function gameOver(reason) {
+        stopAutoBusiness();
+        document.getElementById('end-title').innerText = "人生落幕";
+        document.getElementById('end-stats').innerHTML =
+            `${reason}<br><br>` +
+            `享年：<b>${player.age} 歲</b><br>` +
+            `最終資產：<b>$${Math.floor(player.money).toLocaleString()}</b><br>` +
+            `累計打工次數：<b>${player.workCount} 次</b>`;
+        document.getElementById('end-screen').style.display = 'flex';
+        localStorage.removeItem(SAVE_KEY);
+    }
+
+    function updateHUD() {
+        document.getElementById('bar-money').style.width = `${Math.min(100, (player.money / 1000000) * 100)}%`;
+        document.getElementById('val-money').innerText = `$${Math.floor(player.money).toLocaleString()}`;
+        document.getElementById('bar-energy').style.width = `${Math.max(0, player.energy)}%`;
+        document.getElementById('val-energy').innerText = Math.floor(player.energy);
+        document.getElementById('bar-mood').style.width = `${Math.max(0, player.mood)}%`;
+        document.getElementById('val-mood').innerText = Math.floor(player.mood);
+        document.getElementById('bar-stress').style.width = `${Math.min(100, player.stress)}%`;
+        document.getElementById('val-stress').innerText = Math.floor(player.stress);
+        document.getElementById('bar-health').style.width = `${Math.max(0, player.health)}%`;
+        document.getElementById('val-health').innerText = Math.floor(player.health);
+
+        let timeStr = timeOfDay === 0 ? '☀️早' : (timeOfDay === 1 ? '🌤️午' : '🌙晚');
+        let displayStr = `🎂 ${player.age}歲 | D${currentDay} ${timeStr} | `;
+
+        if (player.isGroup) { statusDisplay.innerText = displayStr + `🌐 跨國集團`; statusDisplay.style.color = '#ffd43b'; }
+        else if (player.luxury.jet || player.luxury.yacht) { statusDisplay.innerText = displayStr + `🛥️ 超級富豪`; statusDisplay.style.color = '#ffa94d'; }
+        else if (player.reputation >= 5000) { statusDisplay.innerText = displayStr + `🌟 大慈善家`; statusDisplay.style.color = '#ffa94d'; }
+        else if (player.reputation >= 1000) { statusDisplay.innerText = displayStr + `🏛️ 慈善家`; statusDisplay.style.color = '#69db7c'; }
+        else if (player.isListed) { statusDisplay.innerText = displayStr + `💹 資本家`; statusDisplay.style.color = '#69db7c'; }
+        else if (player.isBoss) { statusDisplay.innerText = displayStr + `👑 老闆`; statusDisplay.style.color = '#ffd43b'; }
+        else { statusDisplay.innerText = displayStr + `💼 ${player.job}`; statusDisplay.style.color = '#c5d0e6'; }
+
+        const barEnergy = document.getElementById('bar-energy');
+        const barStress = document.getElementById('bar-stress');
+        if (player.stage === 'work') {
+            barEnergy.classList.toggle('warning-flash', player.energy <= 20);
+            barStress.classList.toggle('warning-flash', player.stress >= 80);
+        }
+
+        if (player.isGroup || player.luxury.jet || player.luxury.yacht) sceneEl.className = 'bg-luxury';
+        else if (player.isBoss || player.isListed) sceneEl.className = 'bg-boss';
+        else sceneEl.className = timeOfDay === 0 ? 'bg-morning' : (timeOfDay === 1 ? 'bg-noon' : 'bg-night');
+
+        if (player.health <= 0) { gameOver("你因為長期過勞，不幸猝死..."); return; }
+        if (player.stage === 'work' && (player.energy <= 0 || player.stress >= 100) && !hospitalFlag) triggerHospital();
+        renderStaffScene();
+        saveGame();
+    }
+
     const STAFF_STATUSES = [
         { emoji: '⌨️', text: '打字中' }, { emoji: '📞', text: '傾緊電話' }, { emoji: '😴', text: '摸魚中' },
         { emoji: '☕', text: '沖緊咖啡' }, { emoji: '📄', text: '睇文件' }, { emoji: '🐟', text: '偷懶中' },
@@ -803,36 +1150,25 @@
         const officeView = document.getElementById('office-view');
         const staffGrid = document.getElementById('staff-grid');
         if (!officeView || !staffGrid) return;
-
-        if (!player.isBoss || player.isListed) {
-            officeView.classList.remove('active');
-            return;
-        }
+        if (!player.isBoss || player.isListed) { officeView.classList.remove('active'); return; }
         officeView.classList.add('active');
         staffGrid.innerHTML = '';
+        const colors = ['#4dabf7', '#ff6b6b', '#b197fc', '#38d9a9', '#ffd43b', '#ffa94d'];
 
         player.staffList.forEach((s, idx) => {
             if (!s.status) s.status = STAFF_STATUSES[0];
-            let isSlacking = (s.status.text === '摸魚中' || s.status.text === '偷懶中');
-            let isTyping = (s.status.text === '打字中');
-            let colors = ['#3498db', '#e74c3c', '#9b59b6', '#1abc9c', '#f1c40f', '#e67e22'];
-            let shirtColor = colors[idx % colors.length];
-            if (s.isManager) shirtColor = '#f1c40f';
-            if (s.hasOptions) shirtColor = '#e84393';
-
+            let isSlacking = s.status.text === '摸魚中' || s.status.text === '偷懶中';
+            let shirtColor = s.isManager ? '#ffd43b' : (s.hasOptions ? '#f06595' : colors[idx % colors.length]);
             let div = document.createElement('div');
-            div.className = 'staff-desk' + (s.isManager ? ' manager' : '') + (s.hasOptions ? ' optioned' : '') + (isSlacking ? ' slacking' : '') + (isTyping ? ' typing' : '');
+            div.className = 'staff-desk' + (s.isManager ? ' manager' : '') + (s.hasOptions ? ' optioned' : '') + (isSlacking ? ' slacking' : '');
             let faceEmoji = isSlacking ? '> <' : (s.status.text === 'OT 中' ? '😰' : '^ ^');
-
             div.innerHTML = `
                 <div class="desk-level">${s.isManager ? '👔 主管' : (s.hasOptions ? '🚀 期權' : 'Lv.' + (s.level || 1))}</div>
                 <div class="staff-char" style="--c-color: ${shirtColor};">
-                    <div class="s-arm left"></div><div class="s-arm right"></div>
                     <div class="s-torso"></div>
-                    <div class="s-leg left"></div><div class="s-leg right"></div>
                     <div class="s-face">${faceEmoji}</div>
                 </div>
-                <div class="desk-name" style="margin-top:4px;">${s.name}</div>
+                <div class="desk-name">${s.name}</div>
                 <div class="desk-status">${s.status.emoji} ${s.status.text}</div>
                 ${isSlacking ? '<div class="catch-hint">👆 點擊抓摸魚</div>' : ''}
             `;
@@ -852,9 +1188,9 @@
     function startStaffStatusTimer() {
         if (staffStatusTimer) return;
         staffStatusTimer = setInterval(() => {
-            if (!player.isBoss || player.isListed || !player.staffList || player.staffList.length === 0) return;
+            if (!player.isBoss || player.isListed || !player.staffList.length) return;
             let canSlackList = player.staffList.filter(s => !s.hasOptions);
-            if (canSlackList.length === 0) return;
+            if (!canSlackList.length) return;
             let idx = player.staffList.indexOf(canSlackList[Math.floor(Math.random() * canSlackList.length)]);
             player.staffList[idx].status = STAFF_STATUSES[Math.floor(Math.random() * STAFF_STATUSES.length)];
             renderStaffScene();
@@ -878,7 +1214,7 @@
         else if (action === 'fine') { player.money += 5000; player.mood = Math.min(100, player.mood + 10); showToast(`💰 罰咗 ${s.name} $5,000！`); }
         else if (action === 'fire') { player.staffList.splice(idx, 1); player.mood = Math.max(0, player.mood - 10); showToast(`🔥 炒咗 ${s.name} 魷魚！`); }
         else if (action === 'forgive') { player.mood = Math.min(100, player.mood + 10); player.stress = Math.max(0, player.stress - 5); showToast(`😌 原諒咗 ${s.name}！`); }
-        if (s && player.staffList.includes(s)) s.status = STAFF_STATUSES[0];
+        if (player.staffList[idx]) player.staffList[idx].status = STAFF_STATUSES[0];
         renderStaffScene();
         updateHUD();
     }
@@ -903,7 +1239,8 @@
 
         if (text.length < 5) {
             verdict.className = 'fail'; verdict.style.display = 'block'; verdict.innerHTML = '😠 老闆：「罰 $1,000！」';
-            applySlackingCaughtPenalty(); submitBtn.style.display = 'none'; closeBtn.style.display = 'block'; return;
+            applySlackingCaughtPenalty(); submitBtn.style.display = 'none'; closeBtn.style.display = 'block';
+            advanceTime(); triggerTicketEvent(); checkMonthEnd(); updateHUD(); updateActionButtons(); return;
         }
         let chance = 0.15;
         if (text.length >= 15) chance += 0.20;
@@ -916,7 +1253,7 @@
 
         if (Math.random() < chance) {
             player.mood = Math.min(100, player.mood + 15); player.stress = Math.max(0, player.stress - 5);
-            verdict.className = 'success'; verdict.innerHTML = `😅 老闆：「算你講得有道理，下次唔好咁明目張膽。」<br><span style="color:#2ecc71;">免罰！心情 +15，壓力 -5</span>`;
+            verdict.className = 'success'; verdict.innerHTML = `😅 老闆：「算你講得有道理，下次唔好咁明目張膽。」<br><span style="color:#69db7c;">免罰！心情 +15，壓力 -5</span>`;
             showToast("🎉 成功狡辯！");
         } else {
             verdict.className = 'fail'; verdict.innerHTML = `😡 老闆：「你當我傻嘅？罰 $1,000！」`;
@@ -938,7 +1275,7 @@
         timeOfDay++;
         if (timeOfDay > 2) {
             timeOfDay = 0; currentDay++;
-            player.hasBootlicked = false; // 重置擦鞋
+            player.hasBootlicked = false;
             if (player.hasDailyParking) { player.hasDailyParking = false; showToast("⏱️ 日租停車場已到期！"); }
             if (player.isMarried && player.hasKid && Math.random() < 0.2 && player.stage === 'work') triggerFamilyEvent(false);
         }
@@ -956,9 +1293,7 @@
     function closeModal(id) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
     function closeEventScreen(id) { document.getElementById(id).style.display = 'none'; advanceTime(); checkMonthEnd(); updateHUD(); updateActionButtons(); }
 
-    function selectJob(type) {
-        player.jobType = type; interviewStep = 0; closeModal('job-modal'); startInterview();
-    }
+    function selectJob(type) { player.jobType = type; interviewStep = 0; closeModal('job-modal'); startInterview(); }
 
     const questionBank = [
         { q: "第一題：你覺得自己有咩優點？", opts: [{ t: "我勤力、聽話、唔怕蝕底！", m: 10, s: 5 }, { t: "我優點係無缺點。", m: -10, s: 15 }, { t: "我準時收工，絕不OT。", m: -20, s: 30 }] },
@@ -983,7 +1318,7 @@
                 if (interviewStep < 5) startInterview();
                 else {
                     text.innerText = "好！見你答得咁有誠意，聽日開始返工啦！"; speakText(text.innerText);
-                    choices.innerHTML = '<button class="choice-btn" onclick="finishInterview()" style="text-align:center;border-color:#f1c40f;">接受 Offer，開始社畜人生</button>';
+                    choices.innerHTML = '<button class="choice-btn" onclick="finishInterview()" style="text-align:center;border-color:#ffd43b;">接受 Offer，開始社畜人生</button>';
                 }
                 updateHUD();
             };
@@ -998,7 +1333,7 @@
     }
 
     function askPromotion() {
-        let nextLevel = player.promotionLevel + 1, reqWork = (nextLevel) * 15;
+        let nextLevel = player.promotionLevel + 1, reqWork = nextLevel * 15;
         if (nextLevel >= jobDatabase[player.jobType].levels.length) { showToast("已經升無可升啦！"); return; }
         if (player.workCount >= reqWork) {
             player.promotionLevel = nextLevel; player.job = jobDatabase[player.jobType].levels[nextLevel]; player.salary += jobDatabase[player.jobType].baseSalary * 0.5;
@@ -1010,21 +1345,17 @@
     function suckUpToBoss() {
         if (player.hasBootlicked) { showToast("今日擦咗啦！"); return; }
         if (player.money < 100) { showToast("連 $100 咖啡錢都冇！"); return; }
-        player.money -= 100;
-        player.mood = Math.min(100, player.mood + 15);
-        player.hasBootlicked = true;
+        player.money -= 100; player.mood = Math.min(100, player.mood + 15); player.hasBootlicked = true;
         showToast("☕ 你幫老細買咗杯咖啡，佢對你笑咗笑！心情+15");
         advanceTime(); updateHUD(); updateActionButtons();
     }
 
     function shiftBlame() {
         if (Math.random() < 0.6) {
-            player.mood = Math.min(100, player.mood + 10);
-            player.stress = Math.max(0, player.stress - 10);
+            player.mood = Math.min(100, player.mood + 10); player.stress = Math.max(0, player.stress - 10);
             showToast("🤫 你成功將個鑊卸咗俾同事，心情放鬆晒！");
         } else {
-            player.stress = Math.min(100, player.stress + 20);
-            player.health -= 10;
+            player.stress = Math.min(100, player.stress + 20); player.health -= 10;
             showToast("😱 老細發現咗你篤灰，鬧到你狗血淋頭！");
         }
         advanceTime(); updateHUD(); updateActionButtons();
@@ -1045,7 +1376,7 @@
             let owned = player.sideHustles.includes(sh.id);
             let div = document.createElement('div'); div.className = 'staff-card';
             div.innerHTML = `<div class="staff-info"><b>${sh.name}</b><small>月入: $${sh.income} | 體力: -${sh.energy}</small></div>
-                <button ${owned ? 'disabled style="background:#555;"' : `onclick="buySideHustle('${sh.id}', ${sh.cost})"`} style="background:#2ecc71; border:none; color:#fff; padding:6px 10px; border-radius:5px; cursor:pointer; font-size:12px;">
+                <button ${owned ? 'disabled style="background:#555;"' : `onclick="buySideHustle('${sh.id}', ${sh.cost})"`} style="background:#40c057; border:none; color:#fff; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:12px;">
                 ${owned ? '已開設' : `開設 $${sh.cost}`}</button>`;
             list.appendChild(div);
         });
@@ -1081,11 +1412,11 @@
         if (player.isGroup) status = "跨國集團總裁"; else if (player.luxury.jet && player.luxury.yacht) status = "私人飛機 + 超級遊艇"; else if (player.luxury.jet) status = "私人飛機"; else if (player.luxury.yacht) status = "超級遊艇";
         document.getElementById('luxury-status').innerText = status;
         let btnGroup = document.getElementById('btn-group');
-        if (player.isListed && !player.isGroup && player.money >= 100000000) { btnGroup.disabled = false; btnGroup.style.background = '#f39c12'; btnGroup.style.color = '#000'; btnGroup.innerHTML = '🏢 升級跨國集團 ($100M)'; }
-        else { btnGroup.disabled = true; btnGroup.style.background = '#555'; btnGroup.style.color = '#fff'; btnGroup.innerHTML = '🏢 升級跨國集團 (需上市及$100M)'; }
+        if (player.isListed && !player.isGroup && player.money >= 100000000) { btnGroup.disabled = false; btnGroup.innerHTML = '🏢 升級跨國集團 ($100M)'; }
+        else { btnGroup.disabled = true; btnGroup.innerHTML = '🏢 升級跨國集團 (需上市及$100M)'; }
         let btnHorse = document.getElementById('btn-horse');
-        if (player.hasHorse) { btnHorse.disabled = true; btnHorse.style.background = '#555'; btnHorse.innerText = '🐎 已擁有專屬賽馬'; }
-        else { btnHorse.disabled = false; btnHorse.style.background = '#3498db'; btnHorse.innerHTML = '🐎 買專屬賽馬 ($10M)'; }
+        if (player.hasHorse) { btnHorse.disabled = true; btnHorse.innerText = '🐎 已擁有專屬賽馬'; }
+        else { btnHorse.disabled = false; btnHorse.innerHTML = '🐎 買專屬賽馬 ($10M)'; }
     }
     function buyLuxury(type, cost) { if (player.money < cost) { showToast("錢唔夠！"); return; } player.money -= cost; if (type === 'jet') player.luxury.jet = true; if (type === 'yacht') player.luxury.yacht = true; player.mood = Math.min(100, player.mood + 50); showToast("🛥️ 購買成功！"); openLuxuryModal(); updateHUD(); }
     function buyGroup() { if (player.money < 100000000) { showToast("錢唔夠！"); return; } player.money -= 100000000; player.isGroup = true; showToast("🌐 升級跨國集團！"); openLuxuryModal(); updateHUD(); }
@@ -1123,7 +1454,7 @@
     function openFamilyModal() {
         document.getElementById('family-modal').style.display = 'flex';
         let status = "單身。";
-        if (player.hasKid) status = `已婚，有小朋友。`; else if (player.isMarried) status = "已婚。"; else if (player.isDating) status = "拍緊拖。";
+        if (player.hasKid) status = "已婚，有小朋友。"; else if (player.isMarried) status = "已婚。"; else if (player.isDating) status = "拍緊拖。";
         document.getElementById('family-status').innerText = status;
         if (player.isDating) {
             document.getElementById('family-options').style.display = 'none'; document.getElementById('partner-actions').style.display = 'block';
@@ -1160,8 +1491,8 @@
         let events = [];
         let spouse = player.gender === 'male' ? '老婆' : '老公'; let spouseE = player.gender === 'male' ? '👩' : '👨';
         let kid = player.kidGender === 'boy' ? '仔仔' : '女女';
-        if (player.hasKid) events.push({ avatar: `👨‍👩‍👦`, title: `${kid}問問題`, text: `你個${kid}問：「點解你成日返工唔陪我？」`, opts: [{ t: "「為咗買玩具俾你！」", m: -5, s: 5, msg: "點點頭。" }, { t: "「對唔住，今晚陪你！」", m: 20, s: -10, msg: "開心到彈起！", energy: -20 }, { t: "「行開啦！」", m: -20, s: 10, msg: "喊住跑開。", divorce: true }] });
-        events.push({ avatar: `${spouseE}`, title: `${spouse}抱怨`, text: `你${spouse}講：「幾時先肯抽時間陪我？」`, opts: [{ t: "「週末去旅行啦！」", m: 30, s: -10, msg: "笑返！", money: -10000 }, { t: "「為咗頭家啫。」", m: 0, s: 0, msg: "嘆氣。" }, { t: "「我好辛苦㗎！」", m: -20, s: 20, msg: "冷戰。", divorce: true }] });
+        if (player.hasKid) events.push({ avatar: '👨‍👩‍👦', title: `${kid}問問題`, text: `你個${kid}問：「點解你成日返工唔陪我？」`, opts: [{ t: "「為咗買玩具俾你！」", m: -5, s: 5, msg: "點點頭。" }, { t: "「對唔住，今晚陪你！」", m: 20, s: -10, msg: "開心到彈起！", energy: -20 }, { t: "「行開啦！」", m: -20, s: 10, msg: "喊住跑開。", divorce: true }] });
+        events.push({ avatar: spouseE, title: `${spouse}抱怨`, text: `你${spouse}講：「幾時先肯抽時間陪我？」`, opts: [{ t: "「週末去旅行啦！」", m: 30, s: -10, msg: "笑返！", money: -10000 }, { t: "「為咗頭家啫。」", m: 0, s: 0, msg: "嘆氣。" }, { t: "「我好辛苦㗎！」", m: -20, s: 20, msg: "冷戰。", divorce: true }] });
         let ev = events[Math.floor(Math.random() * events.length)];
         avatar.innerText = ev.avatar; document.getElementById('family-interact-title').innerText = ev.title; text.innerText = ev.text; speakText(ev.text);
         ev.opts.forEach(opt => {
@@ -1203,9 +1534,9 @@
         if (player.car) {
             status.innerHTML = `愛車：<b>${player.car.name}</b><br>${player.hasParking ? '✅ 月租車位' : (player.hasDailyParking ? '✅ 日租車位 (今日)' : '⚠️ 未租車位')}`;
             buy.style.display = 'none'; park.style.display = 'block';
-            let mBtn = document.getElementById('btn-monthly-parking'); if (player.hasParking) { mBtn.innerText = '✅ 已租月租'; mBtn.disabled = true; mBtn.style.background = '#555'; } else { mBtn.innerText = '🏠 租月租 ($2500)'; mBtn.disabled = false; mBtn.style.background = '#f39c12'; }
-            let dBtn = document.getElementById('btn-daily-parking'); if (player.hasDailyParking) { dBtn.innerText = '✅ 已租日租'; dBtn.disabled = true; dBtn.style.background = '#555'; } else { dBtn.innerText = '⏱️ 租日租 ($150)'; dBtn.disabled = false; dBtn.style.background = '#3498db'; }
-        } else { status.innerText = '買車代步！'; buy.style.display = 'block'; park.style.display = 'none'; }
+            let mBtn = document.getElementById('btn-monthly-parking'); if (player.hasParking) { mBtn.innerText = '✅ 已租月租'; mBtn.disabled = true; } else { mBtn.innerHTML = '🏠 租月租停車場 ($2,500/月)<small>有車位就絕對唔會再被抄牌</small>'; mBtn.disabled = false; }
+            let dBtn = document.getElementById('btn-daily-parking'); if (player.hasDailyParking) { dBtn.innerText = '✅ 已租日租'; dBtn.disabled = true; } else { dBtn.innerHTML = '⏱️ 租日租停車場 ($150/日)<small>只限今日有效，聽日要再租</small>'; dBtn.disabled = false; }
+        } else { status.innerText = '買車代步，但有機會被抄牌罰款同扣分！'; buy.style.display = 'block'; park.style.display = 'none'; }
     }
     function buyCar(name, cost, fine) { if (player.money < cost) { showToast("冇錢！"); return; } player.money -= cost; player.car = { name, fine }; player.mood = Math.min(100, player.mood + 20); showToast(`🚗 買咗 ${name}！`); openCarModal(); updateHUD(); updateActionButtons(); }
     function rentParking(type) {
@@ -1227,11 +1558,11 @@
     function openPropertyModal() {
         document.getElementById('property-modal').style.display = 'flex';
         let propCount = player.properties.length, rentInc = player.properties.reduce((a, b) => a + b.rent, 0);
-        let propListHtml = propCount > 0 ? player.properties.map((p, i) => `<div style="border-bottom:1px solid #333; padding:4px 0; color:#fff;">${i + 1}. ${p.name} (收租 $${p.rent.toLocaleString()})</div>`).join('') : '<div style="color:#888;">無物業</div>';
+        let propListHtml = propCount > 0 ? player.properties.map((p, i) => `<div style="border-bottom:1px solid rgba(255,255,255,0.08); padding:4px 0; color:#fff;">${i + 1}. ${p.name} (收租 $${p.rent.toLocaleString()})</div>`).join('') : '<div style="color:#888;">無物業</div>';
         document.getElementById('property-status').innerHTML = `持有物業：${propCount} 個<br>每月供款：$${player.mortgage.toLocaleString()}<br>每月收租：$${rentInc.toLocaleString()}<br>財仔欠款：$${player.loan.toLocaleString()}`;
         document.getElementById('property-list').innerHTML = `<b>📜 物業清單：</b><br>${propListHtml}`;
         let mpfHtml = `🏦 強積金 (MPF)：$${player.mpf.toLocaleString()}<br>`;
-        if (player.mpfTrend) mpfHtml += `<span style="color:${player.mpfTrend.includes('升')?'#2ecc71':'#e74c3c'};">${player.mpfTrend}</span>`;
+        if (player.mpfTrend) mpfHtml += `<span style="color:${player.mpfTrend.includes('升')?'#69db7c':'#ff8787'};">${player.mpfTrend}</span>`;
         document.getElementById('mpf-status').innerHTML = mpfHtml;
     }
     function drawHousing(type) {
@@ -1287,7 +1618,7 @@
     function triggerWeatherEvent() {
         if (Math.random() > 0.15) return;
         document.getElementById('weather-modal').style.display = 'flex';
-        document.getElementById('weather-desc').innerHTML = `天文台發出<b style="color:#f39c12;">黑色暴雨警告</b>！<br>全港交通癱瘓，你要點做？`;
+        document.getElementById('weather-desc').innerHTML = `天文台發出<b style="color:#ffa94d;">黑色暴雨警告</b>！<br>全港交通癱瘓，你要點做？`;
         speakText("黑色暴雨警告！");
     }
 
@@ -1354,12 +1685,9 @@
             document.getElementById('jail-reason').innerHTML = "你因為參與非法外圍賭博被警察拘捕！<br><br>你想點做？";
             openJail();
         } else if (roll < 0.5) {
-            player.money += 10000;
-            showToast("🕶️ 外圍波贏大錢！+$10,000！");
-            updateHUD();
+            player.money += 10000; showToast("🕶️ 外圍波贏大錢！+$10,000！"); updateHUD();
         } else {
-            showToast("🕶️ 外圍波輸咗 $1000...");
-            updateHUD();
+            showToast("🕶️ 外圍波輸咗 $1000..."); updateHUD();
         }
     }
 
@@ -1399,12 +1727,10 @@
             player.money += pnl; player.stockPos = null; player.stockLeverage = 1; player.stockPrice = 100; player.stockHistory = Array(10).fill(100);
         }
         if (player.blackLoan > 0 && currentDay > player.blackDue) { showToast("🩸 大耳窿上門！"); player.health -= 50; player.money = Math.max(0, player.money - 500000); if (player.health <= 0) { gameOver("被淋紅油，傷重不治！"); return; } }
-        
-        // MPF 投資回報
+
         if (player.mpf > 0) {
             if (player.mpfChoice === 'conservative') {
-                let gain = Math.floor(player.mpf * 0.001);
-                player.mpf += gain; player.mpfTrend = `📈 回報：+$${gain}`;
+                let gain = Math.floor(player.mpf * 0.001); player.mpf += gain; player.mpfTrend = `📈 回報：+$${gain}`;
             } else if (player.mpfChoice === 'index') {
                 if (Math.random() < 0.6) { let rate = 0.01 + Math.random() * 0.05; let gain = Math.floor(player.mpf * rate); player.mpf += gain; player.mpfTrend = `📈 回報：+$${gain}`; }
                 else { let rate = 0.01 + Math.random() * 0.05; let loss = Math.floor(player.mpf * rate); player.mpf -= loss; player.mpfTrend = `📉 回報：-$${loss}`; }
@@ -1447,8 +1773,7 @@
         if (player.pet) { player.money -= player.pet.cost; player.pet.health -= 10; if (player.pet.health <= 0) { showToast(`💔 ${player.pet.name} 病死...`); player.pet = null; player.mood -= 50; } else showToast(`🐱 主子開支 -$${player.pet.cost}`); }
         if (player.hasKid) { let kidCost = 8000; player.money -= kidCost; showToast(`👶 奶粉錢 -$${kidCost}`); }
         if (player.isMarried) { if (player.stress > 80) { player.divorceWarnings++; showToast(`⚠️ 離婚警告 (${player.divorceWarnings}/3)`); } if (player.divorceWarnings >= 3) { triggerDivorce(); return; } }
-        
-        // 職業病檢查
+
         if (player.energy < 30 && Math.random() < 0.2) {
             if (Math.random() < 0.5) {
                 showToast("🏥 你因為長期打字患上滑鼠手，睇醫生扣 $5000！");
@@ -1470,7 +1795,7 @@
         const names = ['大灣區集團', '社畜帝國', '996控股', '地獄企業', '地產霸權', '離地資本'];
         let compName = names[Math.floor(Math.random() * names.length)];
         document.getElementById('competitor-modal').style.display = 'flex';
-        document.getElementById('competitor-text').innerHTML = `<b style="color:#e74c3c;">${compName}</b> 搶你客！點應對？`;
+        document.getElementById('competitor-text').innerHTML = `<b style="color:#ff8787;">${compName}</b> 搶你客！點應對？`;
         let options = document.getElementById('competitor-options'); options.innerHTML = '';
         let choices = [
             { cost: 50000, label: `💸 打價格戰 ($50,000)`, desc: `利潤 -30%`, apply: () => { player.money -= 50000; player.competitorMultiplier = 0.7; } },
@@ -1479,7 +1804,7 @@
             { cost: 0, label: `😴 唔理佢 ($0)`, desc: `利潤 -40%`, apply: () => { player.competitorMultiplier = 0.6; } }
         ];
         choices.forEach(c => {
-            let btn = document.createElement('button'); btn.className = 'modal-btn primary'; btn.style.textAlign = 'left';
+            let btn = document.createElement('button'); btn.className = 'modal-btn primary';
             btn.innerHTML = `${c.label}<small>${c.desc}</small>`;
             btn.onclick = () => {
                 if (c.cost > 0 && player.money < c.cost) { showToast("錢唔夠！"); player.competitorMultiplier = 0.6; }
@@ -1543,7 +1868,7 @@
         let candList = document.getElementById('candidate-list'); candList.innerHTML = '';
         candidates.forEach((c, i) => {
             let div = document.createElement('div'); div.className = 'staff-card';
-            div.innerHTML = `<div class="staff-info"><b>${c.name}</b><small>月薪: $${c.salary} | 利潤: ${c.profit === -1 ? '隨機' : ('$' + c.profit)}</small></div><button onclick="hireCandidate(${i})" style="background:#2ecc71; border:none; color:#fff; padding:6px 10px; border-radius:5px; cursor:pointer;">聘請</button>`;
+            div.innerHTML = `<div class="staff-info"><b>${c.name}</b><small>月薪: $${c.salary} | 利潤: ${c.profit === -1 ? '隨機' : ('$' + c.profit)}</small></div><button onclick="hireCandidate(${i})" style="background:#40c057; border:none; color:#fff; padding:6px 10px; border-radius:6px; cursor:pointer;">聘請</button>`;
             candList.appendChild(div);
         });
         let staffList = document.getElementById('current-staff-list'); staffList.innerHTML = '';
@@ -1554,11 +1879,11 @@
             let trainCost = isManager ? 0 : Math.floor(10000 * Math.pow(2, (s.level || 1) - 1));
             let status = isManager ? '👔 主管' : (hasOptions ? '🚀 期權' : `Lv.${s.level || 1}`);
             let btnHtml = '';
-            if (!isManager && !hasOptions && (s.level || 1) < 5) btnHtml += `<button onclick="trainStaff(${i})" style="background:#3498db; border:none; color:#fff; padding:5px 8px; border-radius:5px; cursor:pointer; font-size:10px;">培訓<br>$${trainCost.toLocaleString()}</button>`;
-            if (!isManager && !hasOptions && (s.level || 1) >= 3) btnHtml += `<button onclick="promoteToManager(${i})" style="background:#f39c12; border:none; color:#fff; padding:5px 8px; border-radius:5px; cursor:pointer; font-size:10px;">升職<br>$50k</button>`;
-            if (!isManager && !hasOptions) btnHtml += `<button onclick="giveOptions(${i})" style="background:#e84393; border:none; color:#fff; padding:5px 8px; border-radius:5px; cursor:pointer; font-size:10px;">發期權</button>`;
-            btnHtml += `<button onclick="fireStaff(${i})" style="background:#e74c3c; border:none; color:#fff; padding:5px 8px; border-radius:5px; cursor:pointer; font-size:10px;">解僱</button>`;
-            div.innerHTML = `<div class="staff-info"><b>${s.name}</b> <small style="color:#f1c40f; display:inline;">[${status}]</small><small>月薪: $${s.salary} | ${isManager ? '全公司 +10% 利潤' : (hasOptions ? '不摸魚，利潤 -10%' : '利潤: $' + s.profit)}</small></div><div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">${btnHtml}</div>`;
+            if (!isManager && !hasOptions && (s.level || 1) < 5) btnHtml += `<button onclick="trainStaff(${i})" style="background:#339af0; border:none; color:#fff; padding:5px 8px; border-radius:6px; cursor:pointer; font-size:10px;">培訓<br>$${trainCost.toLocaleString()}</button>`;
+            if (!isManager && !hasOptions && (s.level || 1) >= 3) btnHtml += `<button onclick="promoteToManager(${i})" style="background:#f59f00; border:none; color:#fff; padding:5px 8px; border-radius:6px; cursor:pointer; font-size:10px;">升職<br>$50k</button>`;
+            if (!isManager && !hasOptions) btnHtml += `<button onclick="giveOptions(${i})" style="background:#f06595; border:none; color:#fff; padding:5px 8px; border-radius:6px; cursor:pointer; font-size:10px;">發期權</button>`;
+            btnHtml += `<button onclick="fireStaff(${i})" style="background:#ff6b6b; border:none; color:#fff; padding:5px 8px; border-radius:6px; cursor:pointer; font-size:10px;">解僱</button>`;
+            div.innerHTML = `<div class="staff-info"><b>${s.name}</b> <small style="color:#ffd43b; display:inline;">[${status}]</small><small>月薪: $${s.salary} | ${isManager ? '全公司 +10% 利潤' : (hasOptions ? '不摸魚，利潤 -10%' : '利潤: $' + s.profit)}</small></div><div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">${btnHtml}</div>`;
             staffList.appendChild(div);
         });
     }
@@ -1592,12 +1917,12 @@
         let baseNet = Math.floor(totalProf * (1 + managerCount * 0.10)) - totalSal - 2000;
         let statusText = '';
         if (player.isListed) {
-            statusText += `💹 <b style="color:#2ecc71;">已上市</b><br>🏦 淨資產：$${player.companyValue.toLocaleString()}<br>💰 每月股息：$${player.dividendPerMonth.toLocaleString()}`;
+            statusText += `💹 <b style="color:#69db7c;">已上市</b><br>🏦 淨資產：$${player.companyValue.toLocaleString()}<br>💰 每月股息：$${player.dividendPerMonth.toLocaleString()}`;
         } else {
             statusText += `🧑‍💼 員工人數：${player.staffList.length} 人<br>💸 總人工：$${totalSal.toLocaleString()}<br>📈 基本利潤：$${totalProf.toLocaleString()}<br>`;
             if (managerCount > 0) statusText += `👔 主管加成：+${managerCount * 10}%<br>`;
             if (hasOptions) statusText += `🚀 期權分薄：-10%<br>`;
-            statusText += `🏢 營運費：$2,000<br><hr style="border-color:#333; margin:8px 0;">💰 <b>預期老闆人工：$${baseNet.toLocaleString()}</b><br>🏦 老闆 MPF：${Math.round((player.bossMpfRate || 0) * 100)}%<br>🏦 淨資產：$${player.companyValue.toLocaleString()} / $1,000,000`;
+            statusText += `🏢 營運費：$2,000<br><hr style="border-color:rgba(255,255,255,0.12); margin:8px 0;">💰 <b>預期老闆人工：$${baseNet.toLocaleString()}</b><br>🏦 老闆 MPF：${Math.round((player.bossMpfRate || 0) * 100)}%<br>🏦 淨資產：$${player.companyValue.toLocaleString()} / $1,000,000`;
         }
         document.getElementById('account-status').innerHTML = statusText;
     }
@@ -1658,557 +1983,31 @@
             addActionBtn('📈 申請升職', `需工作 ${(player.promotionLevel + 1) * 15} 次`, 'buy', askPromotion);
             addActionBtn('🛏️ 睡覺休息', '壓力清零，體力回滿', 'rest', () => { player.energy = 100; player.stress = 0; player.mood = Math.min(100, player.mood + 5); if (player.pet) player.mood = Math.min(100, player.mood + 10); currentDay++; timeOfDay = 0; triggerTicketEvent(); showToast("😴 瞓個好覺！"); checkMonthEnd(); updateHUD(); updateActionButtons(); });
             addActionBtn('🎮 休閒減壓', '按摩/食大餐/唱K', 'rest', openRelaxModal);
-            addActionBtn('🏥 去診所', '花 $2000 回滿體力', 'rest', () => { if (player.money >= 2000) { player.money -= 2000; player.energy = 100; player.stress = Math.max(0, player.stress - 30); } advanceTime(); checkMonthEnd(); updateHUD(); updateActionButtons(); });
-            addActionBtn('💼 副業', '被動收入來源', 'buy', openSideHustleModal);
-            addActionBtn('🕶️ 黑市', '高利貸/洗錢', 'casino', openBlackMarketModal);
-            addActionBtn('🏛️ 慈善', '捐錢', 'buy', openCharityModal);
-            addActionBtn('🏦 銀行', '定期/信用卡', 'buy', openBankModal);
+            addActionBtn('💼 副業外快', '網店/YouTube/寫作', 'buy', openSideHustleModal);
+            addActionBtn('🛵 放工搵外快', '外賣/地盤/私補', 'casino', () => { document.getElementById('parttime-modal').style.display = 'flex'; });
+            addActionBtn('🚀 創業做老闆', '需 $300,000 資本', 'boss', () => { document.getElementById('company-modal').style.display = 'flex'; });
+            addActionBtn('🏦 銀行系統', '定期/信用卡', 'buy', openBankModal);
             addActionBtn('📊 MPF 組合', '管理退休金', 'buy', openMPFModal);
             addActionBtn('💍 感情/家庭', '拍拖/結婚/生仔', 'buy', openFamilyModal);
             addActionBtn('🚗 車行', '買車/租車位', 'buy', openCarModal);
             addActionBtn('🏠 地產/貸款', '買樓/供樓/借錢', 'buy', openPropertyModal);
-            addActionBtn('🛵 兼職', '放工賺外快', 'buy', () => { document.getElementById('parttime-modal').style.display = 'flex'; });
             addActionBtn('🐱 寵物', player.pet ? `主子: ${player.pet.name}` : '領養主子', 'buy', openPetModal);
             addActionBtn('💸 終極賭徒', '賭馬/波/幣圈', 'casino', () => { document.getElementById('invest-modal').style.display = 'flex'; });
-            if (player.money >= 300000 && player.workCount >= 30) { addActionBtn('🚀 開公司', '辭職創業做老闆！', 'boss', () => { document.getElementById('company-modal').style.display = 'flex'; }); }
         }
     }
 
-    function addActionBtn(title, desc, cls, onClick) {
-        let btn = document.createElement('button'); btn.className = `action-btn ${cls}`; btn.innerHTML = `${title}<small>${desc}</small>`;
-        if (!onClick) btn.classList.add('disabled'); else btn.onclick = onClick;
-        actionsEl.appendChild(btn);
-    }
-
-    function gameOver(reason) {
-        stopAutoBusiness(); player.stage = 'end'; document.getElementById('end-screen').style.display = 'flex';
-        let title = "人生落幕";
-        if (reason.includes("破產")) title = "💸 破產收場"; else if (reason.includes("猝死") || reason.includes("離世") || reason.includes("過勞") || reason.includes("不治")) title = "💀 過勞死"; else if (reason.includes("停牌")) title = "🚗 停牌收場"; else if (reason.includes("100 歲")) title = "👴 壽終正寢";
-        document.getElementById('end-title').innerText = title;
-        let finalMoney = player.money, mpfText = "", insuranceText = "";
-        if (reason.includes("100 歲") || reason.includes("猝死") || reason.includes("離世") || reason.includes("不治")) {
-            if (player.mpf > 0) { finalMoney += player.mpf; mpfText = `<br>提取 MPF：+$${player.mpf.toLocaleString()}`; }
-            if (player.hasLifeInsurance) { finalMoney += 500000; insuranceText = `<br>人壽賠償：+$500,000`; }
-        }
-        let identityStr = player.isGroup ? '跨國集團總裁' : ((player.luxury.jet || player.luxury.yacht) ? '超級富豪' : (player.reputation >= 5000 ? '🌟 大慈善家' : (player.reputation >= 1000 ? '🏛️ 慈善家' : (player.isListed ? '資本家' : (player.isBoss ? '老闆' : '打工仔')))));
-        let slackText = player.slackCount ? `<br>摸魚次數：${player.slackCount} 次` : '';
-        document.getElementById('end-stats').innerHTML = `${reason}<br><br>終年：${player.age} 歲<br>最終資產：$${finalMoney.toLocaleString()}${mpfText}${insuranceText}<br>最終身份：${identityStr}${slackText}`;
-        localStorage.removeItem(SAVE_KEY);
-    }
-
-    window.onload = () => {
-        document.getElementById('voice-toggle').innerText = "🔊 粵語";
-        try {
-            if (loadGame() && player.stage === 'work') {
-                document.getElementById('dialogue-box').style.display = 'none';
-                document.getElementById('gender-modal').style.display = 'none';
-                updateActionButtons(); startStaffStatusTimer();
-                if (player.autoBusiness && player.isBoss && !player.isListed) startAutoBusiness();
-            } else {
-                player.stage = 'gender_select'; player.money = 0;
-                document.getElementById('gender-modal').style.display = 'flex';
-            }
+    window.addEventListener('DOMContentLoaded', () => {
+        if (loadGame()) {
+            closeModal('gender-modal');
+            updateActionButtons();
             updateHUD();
-        } catch (e) {}
-    };
-</script>
-
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script>
-    (function () {
-        try {
-            var host = document.getElementById('scene3d');
-            var wrap = document.getElementById('scene');
-            if (!host || !wrap || typeof THREE === 'undefined') return;
-
-            var W = function () { return Math.max(1, wrap.clientWidth); };
-            var H = function () { return Math.max(1, wrap.clientHeight); };
-
-            var scene = new THREE.Scene();
-            scene.fog = new THREE.Fog(0x0a0a14, 15, 40);
-
-            var VIEW = 9;
-            var aspect = W() / H();
-            var cam = new THREE.OrthographicCamera(-VIEW * aspect, VIEW * aspect, VIEW, -VIEW, 0.1, 100);
-            cam.position.set(15, 16, 15);
-            cam.lookAt(0, 1, 0);
-            cam.zoom = 1.2; 
-            cam.updateProjectionMatrix();
-
-            var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-            renderer.setSize(W(), H());
-            renderer.setClearColor(0x000000, 0);
-            renderer.shadowMap.enabled = true;
-            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            host.appendChild(renderer.domElement);
-
-            var camRadius = 26; 
-            var camTheta = Math.PI / 4; 
-            var camPhi = 0.92;          
-            var target = new THREE.Vector3(0, 1, 0); 
-
-            function updateCamera() {
-                var x = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
-                var y = camRadius * Math.cos(camPhi);
-                var z = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
-                cam.position.set(x, y, z);
-                cam.lookAt(target);
-                cam.updateProjectionMatrix();
-            }
-            updateCamera();
-
-            var isDragging = false;
-            var prevMouseX = 0, prevMouseY = 0;
-
-            host.addEventListener('mousedown', function(e) { isDragging = true; prevMouseX = e.clientX; prevMouseY = e.clientY; });
-            window.addEventListener('mousemove', function(e) { 
-                if (!isDragging) return; 
-                var deltaX = e.clientX - prevMouseX; var deltaY = e.clientY - prevMouseY; 
-                prevMouseX = e.clientX; prevMouseY = e.clientY; 
-                camTheta -= deltaX * 0.01; camPhi -= deltaY * 0.01; 
-                camPhi = Math.max(0.2, Math.min(1.4, camPhi)); updateCamera(); 
-            });
-            window.addEventListener('mouseup', function() { isDragging = false; });
-            
-            host.addEventListener('touchstart', function(e) { 
-                if (e.touches.length === 1) { isDragging = true; prevMouseX = e.touches[0].clientX; prevMouseY = e.touches[0].clientY; } 
-            }, { passive: false });
-            host.addEventListener('touchmove', function(e) { 
-                if (e.touches.length === 1 && isDragging) { 
-                    e.preventDefault(); 
-                    var deltaX = e.touches[0].clientX - prevMouseX; var deltaY = e.touches[0].clientY - prevMouseY; 
-                    prevMouseX = e.touches[0].clientX; prevMouseY = e.touches[0].clientY; 
-                    camTheta -= deltaX * 0.015; camPhi -= deltaY * 0.015; 
-                    camPhi = Math.max(0.2, Math.min(1.4, camPhi)); updateCamera(); 
-                } 
-            }, { passive: false });
-            host.addEventListener('touchend', function() { isDragging = false; });
-
-            // 光影升級
-            var ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-            scene.add(ambientLight);
-            
-            var hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.5);
-            hemiLight.position.set(0, 20, 0);
-            scene.add(hemiLight);
-
-            var dirLight = new THREE.DirectionalLight(0xffeedd, 1.5);
-            dirLight.position.set(10, 20, 15);
-            dirLight.castShadow = true;
-            dirLight.shadow.mapSize.width = 2048;
-            dirLight.shadow.mapSize.height = 2048;
-            dirLight.shadow.camera.left = -15; dirLight.shadow.camera.right = 15;
-            dirLight.shadow.camera.top = 15; dirLight.shadow.camera.bottom = -15;
-            dirLight.shadow.bias = -0.001;
-            scene.add(dirLight);
-
-            // 材質升級
-            var matWood = new THREE.MeshStandardMaterial({ color: 0x6b3e1b, roughness: 0.8, metalness: 0.1 });
-            var matWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-            var matMetal = new THREE.MeshStandardMaterial({ color: 0xbdc3c7, roughness: 0.2, metalness: 0.8 });
-            var matDark = new THREE.MeshStandardMaterial({ color: 0x2c3e50, roughness: 0.7 });
-            var matGlass = new THREE.MeshStandardMaterial({ color: 0x88ccff, transparent: true, opacity: 0.5, roughness: 0.1, metalness: 0.9 });
-            var matDirt = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 1.0 });
-            var matGold = new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.2, metalness: 0.9 });
-
-            // 人物材質
-            var skinMat = new THREE.MeshStandardMaterial({ color: 0xffe0bd, roughness: 0.5 });
-            var hairMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 });
-            var maleMat = new THREE.MeshStandardMaterial({ color: 0x3498db, roughness: 0.5 }); // 藍色恤衫
-            var femaleMat = new THREE.MeshStandardMaterial({ color: 0xe84393, roughness: 0.5 }); // 粉紅恤衫
-            var pantsMat = new THREE.MeshStandardMaterial({ color: 0x2c3e50, roughness: 0.8 }); // 深色褲
-            var suitMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.3, metalness: 0.2 }); // 西裝
-            var tieMat = new THREE.MeshStandardMaterial({ color: 0xe74c3c, roughness: 0.6 }); // 紅色領帶
-
-            var envGroup = new THREE.Group();
-            scene.add(envGroup);
-            var currentEnv = "";
-
-            var bossGroup = new THREE.Group();
-            bossGroup.visible = false; 
-            bossGroup.scale.set(1.7, 1.7, 1.7); 
-            bossGroup.position.z = 1.5; 
-            scene.add(bossGroup);
-
-            var solo = new THREE.Group();
-            solo.scale.set(1.6, 1.6, 1.6); 
-            solo.position.set(0, 0, 3); 
-            solo.rotation.y = -Math.PI / 4; 
-            scene.add(solo);
-
-            // --- 場景生成 ---
-            function clearEnv() { while(envGroup.children.length > 0){ envGroup.remove(envGroup.children[0]); } }
-
-            function buildOffice() {
-                var floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 22), new THREE.MeshStandardMaterial({ color: 0x2d3436, roughness: 0.6 }));
-                floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; envGroup.add(floor);
-                var wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 10), new THREE.MeshStandardMaterial({ color: 0x1e272e }));
-                wall.position.set(0, 5, -11); envGroup.add(wall);
-                for (var i = 0; i < 4; i++) {
-                    var win = new THREE.Mesh(new THREE.PlaneGeometry(4, 7), matGlass.clone());
-                    win.position.set(-9 + (i * 6), 4, -10.8); win.name = "officeWindow"; envGroup.add(win);
-                }
-                var counter = new THREE.Mesh(new THREE.BoxGeometry(6, 1.2, 2), matWood);
-                counter.position.set(0, 0.6, -6); counter.castShadow = true; envGroup.add(counter);
-                
-                var potMat = new THREE.MeshStandardMaterial({color: 0xd35400});
-                var leafMat = new THREE.MeshStandardMaterial({color: 0x27ae60});
-                for(var p=-1; p<=1; p+=2) {
-                    var pot = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.2, 0.5), potMat);
-                    pot.position.set(p*9, 0.25, -5); pot.castShadow = true; envGroup.add(pot);
-                    var leaf = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 8), leafMat);
-                    leaf.position.set(p*9, 0.9, -5); leaf.castShadow = true; envGroup.add(leaf);
-                }
-            }
-
-            function buildLuxury() {
-                var floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 22), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.1, metalness: 0.8 }));
-                floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; envGroup.add(floor);
-                var windowMat = new THREE.MeshStandardMaterial({color: 0x001a33, emissive: 0x001122, roughness: 0.1});
-                var win = new THREE.Mesh(new THREE.PlaneGeometry(28, 10), windowMat);
-                win.position.set(0, 5, -10.9); win.name = "luxuryWindow"; envGroup.add(win);
-                
-                var starsGroup = new THREE.Group(); starsGroup.name = "luxuryStars"; 
-                for(var i=0; i<50; i++) {
-                    var star = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.1), new THREE.MeshBasicMaterial({color: 0xffffff}));
-                    star.position.set(Math.random()*26-13, Math.random()*8+1, -10.85); starsGroup.add(star);
-                }
-                envGroup.add(starsGroup);
-
-                var deskTop = new THREE.Mesh(new THREE.BoxGeometry(8, 0.2, 3), matWood);
-                deskTop.position.set(0, 0.8, -4); deskTop.castShadow = true; envGroup.add(deskTop);
-                var chair = new THREE.Mesh(new THREE.BoxGeometry(2, 3, 2), matDark);
-                chair.position.set(0, 1.5, -6); chair.castShadow = true; envGroup.add(chair);
-
-                var spotLight = new THREE.SpotLight(0xffd700, 3);
-                spotLight.position.set(0, 15, 5);
-                spotLight.angle = Math.PI / 4; spotLight.penumbra = 0.5; spotLight.castShadow = true;
-                spotLight.target.position.set(0, 0, -4);
-                envGroup.add(spotLight); envGroup.add(spotLight.target);
-            }
-
-            // --- 人物建模大升級 ---
-            // 1. 玩家
-            var sBody = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 1.3, 16), maleMat); 
-            sBody.position.set(0, 1.05, 0); sBody.castShadow = true; solo.add(sBody);
-            
-            var sHead = new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 32), skinMat);
-            sHead.position.set(0, 2.05, 0); sHead.castShadow = true; solo.add(sHead);
-            
-            // 眼睛
-            var eyeGeo = new THREE.SphereGeometry(0.08, 16, 16);
-            var eyeMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
-            var eyeL = new THREE.Mesh(eyeGeo, eyeMat); eyeL.position.set(-0.15, 2.1, 0.4); solo.add(eyeL);
-            var eyeR = new THREE.Mesh(eyeGeo, eyeMat); eyeR.position.set(0.15, 2.1, 0.4); solo.add(eyeR);
-            
-            // 嘴巴 (會隨打字上下開合)
-            var mouth = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.02, 8, 16, Math.PI), new THREE.MeshBasicMaterial({color: 0x333333}));
-            mouth.rotation.x = Math.PI; mouth.position.set(0, 1.9, 0.4); solo.add(mouth);
-
-            // 頭髮
-            var sHairMale = new THREE.Mesh(new THREE.SphereGeometry(0.47, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2), hairMat);
-            sHairMale.position.set(0, 2.1, 0); sHairMale.castShadow = true; solo.add(sHairMale);
-            var sHairFemaleGroup = new THREE.Group();
-            var hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.49, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2), hairMat);
-            sHairFemaleGroup.add(hairTop);
-            var hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.2, 0.3), hairMat);
-            hairBack.position.set(0, -0.4, -0.35); hairBack.castShadow = true; sHairFemaleGroup.add(hairBack);
-            var hairSideL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.9, 0.3), hairMat);
-            hairSideL.position.set(-0.5, -0.2, -0.1); hairSideL.rotation.z = 0.1; hairSideL.castShadow = true; sHairFemaleGroup.add(hairSideL);
-            var hairSideR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.9, 0.3), hairMat);
-            hairSideR.position.set(0.5, -0.2, -0.1); hairSideR.rotation.z = -0.1; hairSideR.castShadow = true; sHairFemaleGroup.add(hairSideR);
-            sHairFemaleGroup.position.set(0, 2.1, 0); sHairFemaleGroup.visible = false; solo.add(sHairFemaleGroup);
-
-            // 領帶
-            var sTie = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.6, 0.05), tieMat);
-            sTie.position.set(0, 1.2, 0.55); solo.add(sTie);
-
-            // 手腳 (用圓柱體更自然)
-            var armL = new THREE.Group(); armL.position.set(-0.55, 1.5, 0); solo.add(armL);
-            var armLMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.9, 16), maleMat); armLMesh.position.y = -0.45; armLMesh.castShadow = true; armL.add(armLMesh);
-            var handL = new THREE.Mesh(new THREE.SphereGeometry(0.15), skinMat); handL.position.y = -0.95; handL.castShadow = true; armL.add(handL);
-
-            var armR = new THREE.Group(); armR.position.set(0.55, 1.5, 0); solo.add(armR);
-            var armRMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.9, 16), maleMat); armRMesh.position.y = -0.45; armRMesh.castShadow = true; armR.add(armRMesh);
-            var handR = new THREE.Mesh(new THREE.SphereGeometry(0.15), skinMat); handR.position.y = -0.95; handR.castShadow = true; armR.add(handR);
-
-            var legL = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.7, 16), pantsMat); legL.position.set(-0.25, 0.35, 0); legL.castShadow = true; solo.add(legL);
-            var legR = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.7, 16), pantsMat); legR.position.set(0.25, 0.35, 0); legR.castShadow = true; solo.add(legR);
-
-            var propGroup = new THREE.Group(); solo.add(propGroup);
-            var workDesk = new THREE.Group(); solo.add(workDesk);
-
-            // 2. 老闆
-            var bBody = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 1.4, 16), suitMat);
-            bBody.position.set(0, 1.1, 0); bBody.castShadow = true; bossGroup.add(bBody);
-            var bHead = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), skinMat);
-            bHead.position.set(0, 2.1, 0); bHead.castShadow = true; bossGroup.add(bHead);
-            // 老闆黑超
-            var bGlasses = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.2, 0.1), matDark);
-            bGlasses.position.set(0, 2.15, 0.45); bossGroup.add(bGlasses);
-            var bHair = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.1, 8, 16), hairMat);
-            bHair.rotation.x = Math.PI / 2; bHair.position.set(0, 2.35, 0); bossGroup.add(bHair);
-            
-            var bArmL = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 1, 16), suitMat); bArmL.position.set(-0.7, 1.1, 0); bArmL.castShadow = true; bossGroup.add(bArmL);
-            var bArmR = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 1, 16), suitMat); bArmR.position.set(0.7, 1.1, 0); bArmR.castShadow = true; bossGroup.add(bArmR);
-            
-            var bLegL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.8, 16), pantsMat); bLegL.position.set(-0.3, 0.4, 0); bLegL.castShadow = true; bossGroup.add(bLegL);
-            var bLegR = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.8, 16), pantsMat); bLegR.position.set(0.3, 0.4, 0); bLegR.castShadow = true; bossGroup.add(bLegR);
-
-            function clearProps() {
-                while(propGroup.children.length > 0){ propGroup.remove(propGroup.children[0]); }
-                while(workDesk.children.length > 0){ workDesk.remove(workDesk.children[0]); }
-                workDesk.visible = false;
-            }
-
-            function createOfficeDesk() {
-                workDesk.visible = true;
-                var deskTop = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.1, 1.4), matWood);
-                deskTop.position.set(0, 0.75, 1.2); deskTop.castShadow = true; workDesk.add(deskTop);
-                var lapBase = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.6), matMetal);
-                lapBase.position.set(0, 0.82, 1.0); workDesk.add(lapBase);
-                var lapScreen = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.05), matDark);
-                lapScreen.position.set(0, 1.05, 0.75); lapScreen.rotation.x = -0.2; workDesk.add(lapScreen);
-                // 電腦螢幕發光
-                var screenLight = new THREE.PointLight(0x00d2d3, 0.5, 3);
-                screenLight.position.set(0, 1.05, 0.8); workDesk.add(screenLight);
-            }
-
-            function updateJobScene(jobType, envType) {
-                clearProps();
-                if (envType === "luxury") {
-                    workDesk.visible = true;
-                    var desk = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.1, 1.8), matWood);
-                    desk.position.set(0, 0.75, 1.2); desk.castShadow = true; workDesk.add(desk);
-                } else {
-                    createOfficeDesk();
-                }
-            }
-
-            function resize() {
-                var a = W() / H();
-                cam.left = -VIEW * a; cam.right = VIEW * a; cam.top = VIEW; cam.bottom = -VIEW;
-                cam.updateProjectionMatrix();
-                renderer.setSize(W(), H());
-            }
-            window.addEventListener('resize', resize);
-            setTimeout(resize, 120); setTimeout(resize, 600);
-
-            var clock = new THREE.Clock();
-            var bossDir = 1;
-            var bossStopTimer = 0;
-
-            function loop() { 
-                requestAnimationFrame(loop); 
-                var time = clock.getElapsedTime();
-                
-                // 玩家動畫絲滑化
-                if (solo.visible) {
-                    if (currentEnv === "luxury") {
-                        // 奢華生活：攤喺度飲酒
-                        armR.rotation.x = -Math.PI / 2 + Math.sin(time * 1.5) * 0.05;
-                        armL.rotation.x = -Math.PI / 4;
-                        sBody.position.y = 1.05 + Math.sin(time * 1.5) * 0.02;
-                    } else if (typeof player !== 'undefined' && player.stage !== 'work') {
-                        // 待機：微微呼吸
-                        armL.rotation.x = Math.sin(time * 2) * 0.05;
-                        armR.rotation.x = -Math.sin(time * 2) * 0.05;
-                        sBody.position.y = 1.05 + Math.sin(time * 2) * 0.03;
-                    } else {
-                        if (currentEnv === "office") {
-                            // 打字：雙手交錯快速敲擊，身體微震，嘴巴開合
-                            armL.rotation.x = -Math.PI / 2.5 + Math.sin(time * 20) * 0.15;
-                            armR.rotation.x = -Math.PI / 2.5 - Math.sin(time * 20) * 0.15;
-                            sBody.position.y = 1.05 + Math.abs(Math.sin(time * 20)) * 0.02;
-                            mouth.scale.y = 1 + Math.sin(time * 10) * 0.5; // 嘴巴郁動
-                        } else {
-                            // 其他工作：規律動作
-                            armL.rotation.x = Math.sin(time * 4) * 0.2 - 0.5;
-                            armR.rotation.x = -Math.sin(time * 4) * 0.2 - 0.5;
-                            sBody.position.y = 1.05 + Math.sin(time * 4) * 0.05;
-                        }
-                    }
-                }
-
-                // 老闆巡視動畫
-                if (bossGroup.visible) {
-                    if (bossStopTimer > 0) {
-                        bossStopTimer -= 1/60;
-                        bossGroup.rotation.y = 0; 
-                        bossGroup.position.y = Math.sin(time * 3) * 0.05; // 停低呼吸
-                        bLegL.rotation.x = 0; bLegR.rotation.x = 0; 
-                    } else {
-                        // 行路時，雙腿交錯，身體上下起伏，手臂自然下垂擺動
-                        bossGroup.position.x += bossDir * 0.04;
-                        bossGroup.rotation.y = bossDir === 1 ? Math.PI/2 : -Math.PI/2;
-                        
-                        bLegL.rotation.x = Math.sin(time * 10) * 0.4;
-                        bLegR.rotation.x = -Math.sin(time * 10) * 0.4;
-                        
-                        bArmL.rotation.x = -Math.sin(time * 10) * 0.3;
-                        bArmR.rotation.x = Math.sin(time * 10) * 0.3;
-                        
-                        // 模擬重心轉移 (左右搖擺)
-                        bossGroup.position.y = Math.abs(Math.sin(time * 10)) * 0.1;
-                        bossGroup.rotation.z = Math.sin(time * 10) * 0.05;
-                        
-                        if (bossGroup.position.x > 4) bossDir = -1;
-                        if (bossGroup.position.x < -4) bossDir = 1;
-                        
-                        if (Math.random() < 0.005) {
-                            bossStopTimer = 2 + Math.random() * 2; 
-                        }
-                    }
-                }
-
-                renderer.render(scene, cam); 
-            }
-            loop();
-
-            // 監聽狀態更新場景
-            setInterval(function () {
-                try {
-                    if (typeof player === 'undefined') return;
-
-                    // 日夜燈光切換
-                    if (typeof timeOfDay !== 'undefined') {
-                        if (timeOfDay === 0) { 
-                            ambientLight.color.setHex(0xffe4b5); ambientLight.intensity = 0.6;
-                            dirLight.color.setHex(0xffa500); dirLight.intensity = 1.0;
-                            scene.fog.color.setHex(0x1a1a2e); scene.background = new THREE.Color(0x1a1a2e); 
-                        } else if (timeOfDay === 1) { 
-                            ambientLight.color.setHex(0xffffff); ambientLight.intensity = 0.8;
-                            dirLight.color.setHex(0xffffff); dirLight.intensity = 1.5;
-                            scene.fog.color.setHex(0x0a0a14); scene.background = new THREE.Color(0x0a0a14);
-                        } else { 
-                            ambientLight.color.setHex(0x4466aa); ambientLight.intensity = 0.4;
-                            dirLight.color.setHex(0x8899bb); dirLight.intensity = 0.6;
-                            scene.fog.color.setHex(0x050510); scene.background = new THREE.Color(0x050510);
-                        }
-
-                        if (currentEnv === "luxury") {
-                            var winMesh = envGroup.getObjectByName("luxuryWindow");
-                            var starsGroup = envGroup.getObjectByName("luxuryStars");
-                            if (winMesh && starsGroup) {
-                                if (timeOfDay === 0) { winMesh.material.color.setHex(0xffccaa); winMesh.material.emissive.setHex(0x552200); starsGroup.visible = false; }
-                                else if (timeOfDay === 1) { winMesh.material.color.setHex(0x87ceeb); winMesh.material.emissive.setHex(0x004466); starsGroup.visible = false; }
-                                else { winMesh.material.color.setHex(0x001a33); winMesh.material.emissive.setHex(0x001122); starsGroup.visible = true; }
-                            }
-                        }
-
-                        if (currentEnv === "office") {
-                            var officeWins = envGroup.children.filter(function(child) { return child.name === "officeWindow"; });
-                            officeWins.forEach(function(w) {
-                                if (timeOfDay === 0) { w.material.color.setHex(0xffccaa); w.material.emissive.setHex(0x552200); }
-                                else if (timeOfDay === 1) { w.material.color.setHex(0x87ceeb); w.material.emissive.setHex(0x004466); }
-                                else { w.material.color.setHex(0x001a33); w.material.emissive.setHex(0x001122); }
-                            });
-                        }
-                    }
-
-                    var isBoss = !!player.isBoss && !player.isListed;
-                    solo.visible = !(player.isBoss && !player.isListed); 
-                    
-                    var envType = "office";
-                    if (player.isListed || player.isGroup || (player.isBoss && player.companyValue > 5000000)) envType = "luxury";
-                    else if (player.isBoss) envType = "office";
-                    else if (player.jobType === 'delivery' || player.jobType === 'driver') envType = "office";
-                    else if (player.jobType === 'chef' || player.jobType === 'waiter') envType = "kitchen";
-                    else if (player.jobType === 'construction' || player.jobType === 'surveyor' || player.jobType === 'engineer') envType = "construction";
-                    else if (player.jobType === 'kol') envType = "studio";
-                    if (player.jobType === 'cleaner') envType = "office";
-
-                    if (currentEnv !== envType) {
-                        currentEnv = envType;
-                        clearEnv();
-                        if (envType === "office") buildOffice();
-                        else if (envType === "construction") buildConstruction();
-                        else if (envType === "kitchen") buildKitchen();
-                        else if (envType === "studio") buildStudio();
-                        else if (envType === "luxury") buildLuxury();
-                    }
-
-                    if (solo.visible) {
-                        if (solo.userData.lastJob !== player.jobType || solo.userData.lastEnv !== envType) {
-                            solo.userData.lastJob = player.jobType;
-                            solo.userData.lastEnv = envType;
-                            updateJobScene(player.jobType, envType);
-                        }
-
-                        var isFemale = player.gender === 'female';
-                        var isLuxury = (envType === "luxury");
-                        
-                        var currentMat = isFemale ? femaleMat : maleMat;
-                        if (isLuxury) currentMat = suitMat;
-
-                        sBody.material = currentMat;
-                        armLMesh.material = currentMat;
-                        armRMesh.material = currentMat;
-                        
-                        sHairMale.visible = !isFemale;
-                        sHairFemaleGroup.visible = isFemale;
-                    }
-
-                    var isWorker = (!player.isBoss && !player.isListed && player.stage === 'work');
-                    
-                    if (isWorker) {
-                        var bossChance = (timeOfDay === 2) ? 0.15 : 0.05; 
-                        
-                        if (!bossActive && Math.random() < bossChance) {
-                            bossActive = true;
-                            bossGroup.visible = true;
-                            bossGroup.position.x = Math.random() > 0.5 ? 5 : -5;
-                            bossStopTimer = 0;
-                        } else if (bossActive && Math.random() < 0.02) {
-                            bossActive = false;
-                            bossGroup.visible = false;
-                        }
-                        
-                        window.isBossWatching = (bossGroup.visible && bossStopTimer > 0);
-                    } else {
-                        bossActive = false;
-                        bossGroup.visible = false;
-                        window.isBossWatching = false;
-                    }
-
-                } catch (e) {}
-            }, 250);
-
-        } catch (e) {
-            console.warn('3D 場景初始化失敗，已自動跳過：', e);
-            var h = document.getElementById('scene3d');
-            if (h) h.style.display = 'none';
+            if (player.isBoss && !player.isListed) startStaffStatusTimer();
+            if (player.autoBusiness) startAutoBusiness();
+        } else {
+            updateActionButtons();
+            updateHUD();
         }
-    })();
-</script>
-
-<!-- 🟢 Firebase 在線統計 (已加入永久裝置 ID) -->
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script>
-    try {
-        const firebaseConfig = { databaseURL: "https://maze-leaderboard-default-rtdb.asia-southeast1.firebasedatabase.app/" };
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-        
-        let userId = localStorage.getItem('global_device_id');
-        if (!userId) {
-            userId = 'user_' + Math.random().toString(36).substr(2, 9);
-            localStorage.setItem('global_device_id', userId);
-        }
-        
-        let pathParts = window.location.pathname.split('/').filter(p => p && p !== 'index.html');
-        let gameId = pathParts[pathParts.length - 1] || 'unknown'; 
-        const userStatusRef = db.ref('online_status/' + gameId + '/' + userId);
-        
-        db.ref('.info/connected').on('value', (snap) => {
-            if (snap.val() === true) {
-                userStatusRef.onDisconnect().remove();
-                userStatusRef.set(true);
-            }
-        });
-    } catch(e) { console.error("Firebase Error:", e); }
+    });
 </script>
 </body>
 </html>
