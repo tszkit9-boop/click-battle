@@ -15,7 +15,6 @@
         background: radial-gradient(circle at center, #1a1a2e 0%, #050510 100%);
     }
 
-    /* 👇 返回大廳 (標準三件套) 👇 */
     .back-btn {
         position: fixed; top: 15px; left: 15px; z-index: 99999;
         padding: 8px 16px; background: rgba(10,10,20,0.85); color: #ffd32a;
@@ -25,7 +24,6 @@
     }
     .back-btn:active { transform: scale(0.95); background: #ffd32a; color: #000; }
 
-    /* 頂部 HUD */
     #hud {
         height: 60px; background: rgba(15, 15, 15, 0.95);
         border-bottom: 2px solid #ffd32a; display: flex; align-items: center;
@@ -46,19 +44,18 @@
     }
     .upgrade-btn:active { transform: translateY(4px); box-shadow: none; }
 
-    /* 遊戲主畫面 */
     #game-area {
         flex: 1; position: relative; display: flex; justify-content: center;
         align-items: flex-end; padding-bottom: 20px; gap: 15px; overflow: hidden;
-        background: 
-            linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)),
-            repeating-linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%, #1a1a1a), 
+        background:
+            linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.72)),
+            url('./snack_stall_bg.jpg') center/cover no-repeat,
+            repeating-linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%, #1a1a1a),
             repeating-linear-gradient(45deg, #1a1a1a 25%, #111 25%, #111 75%, #1a1a1a 75%, #1a1a1a);
-        background-position: 0 0, 0 0, 10px 10px;
-        background-size: 20px 20px;
+        background-position: center, center, 0 0, 10px 10px;
+        background-size: cover, cover, 20px 20px, 20px 20px;
     }
 
-    /* 👇 動畫人仔 (客人) 👇 */
     .customer-container {
         position: relative; display: flex; flex-direction: column; align-items: center;
         transition: transform 0.3s; width: 110px;
@@ -68,7 +65,7 @@
 
     .speech-bubble {
         background: #fff; color: #000; border-radius: 15px; padding: 8px 10px;
-        font-weight: 900; font-size: 14px; position: relative; margin-bottom: 15px;
+        font-weight: 900; font-size: 14px; position: relative; margin-bottom: 12px;
         box-shadow: 0 5px 15px rgba(0,0,0,0.5); border: 2px solid #ddd;
         text-align: center; min-width: 90px; max-width: 130px; z-index: 2;
         word-wrap: break-word;
@@ -78,6 +75,25 @@
         border-width: 10px 10px 0; border-style: solid; border-color: #fff transparent transparent transparent;
     }
     .order-item { font-size: 14px; margin: 2px 0; display: block; color: #ff0055; line-height: 1.2;}
+
+    .customer-sprite-wrap {
+        width: 92px; height: 96px; position: relative;
+        display: flex; justify-content: center; align-items: center;
+        animation: customer-bob 1.2s infinite ease-in-out;
+    }
+    .customer-sprite-wrap img {
+        width: 100%; height: 100%; object-fit: contain;
+        filter: drop-shadow(0 6px 10px rgba(0,0,0,0.65));
+    }
+    .customer-mood-badge {
+        position: absolute; top: -6px; right: 2px;
+        background: rgba(15,15,25,0.85); border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 999px; padding: 1px 6px; font-size: 12px; z-index: 3;
+    }
+    @keyframes customer-bob {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-4px); }
+    }
 
     .customer-body-wrap {
         width: 75px; height: 95px; position: relative;
@@ -115,14 +131,13 @@
     .face-angry::before { content: '> <'; font-size: 16px; position: absolute; top: 10px; left: 4px; font-weight: bold; letter-spacing: 2px; color: #ff0055;}
 
     .patience-bar-container {
-        width: 75px; height: 8px; background: #333; border-radius: 5px; margin-top: 20px;
+        width: 75px; height: 8px; background: #333; border-radius: 5px; margin-top: 12px;
         overflow: hidden; border: 1px solid #000;
     }
     .patience-bar {
         height: 100%; width: 100%; background: #2ed573; transition: width 0.1s linear, background 0.3s;
     }
 
-    /* 👇 下方控制區 & 烘烤區 👇 */
     #controls {
         height: auto; max-height: 65vh; background: rgba(20, 20, 20, 0.95);
         border-top: 4px solid #ffd32a; display: flex; flex-direction: column;
@@ -131,7 +146,6 @@
         border-radius: 20px 20px 0 0; overflow: hidden;
     }
     
-    /* 烤爐區 */
     .cooking-station {
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         background: #1a1a1a; border: 2px dashed #555; border-radius: 12px;
@@ -140,6 +154,11 @@
     .current-order-display {
         font-size: 15px; font-weight: bold; color: #fff; margin-bottom: 8px;
         min-height: 24px; text-align: center; line-height: 1.4;
+        display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+    }
+    .tray-thumb {
+        width: 28px; height: 28px; object-fit: contain; vertical-align: middle;
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
     }
     .cook-progress-bg {
         width: 80%; height: 12px; background: #333; border-radius: 6px; overflow: hidden;
@@ -149,7 +168,6 @@
         height: 100%; width: 0%; background: #ffd32a; transition: width 0.1s linear;
     }
 
-    /* 配料區 */
     .menu-scroll-area {
         flex: 1; overflow-y: auto; margin-bottom: 10px; padding-right: 2px;
         scrollbar-width: none;
@@ -166,14 +184,16 @@
     .menu-btn {
         background: linear-gradient(180deg, #333, #111); border: 1px solid #555;
         border-radius: 10px; color: #fff; font-size: 13px; font-weight: bold;
-        display: flex; align-items: center; justify-content: center; gap: 4px;
+        display: flex; align-items: center; justify-content: center; gap: 5px;
         box-shadow: 0 3px 0 #000; transition: 0.1s; cursor: pointer;
         padding: 8px 4px; white-space: nowrap;
+    }
+    .menu-btn img {
+        width: 20px; height: 20px; object-fit: contain; flex-shrink: 0;
     }
     .menu-btn:active { transform: translateY(3px); box-shadow: none; background: linear-gradient(180deg, #555, #333); }
     .menu-btn:disabled { opacity: 0.3; }
 
-    /* 底部按鈕 */
     .action-row { display: flex; gap: 10px; height: 50px; flex-shrink: 0; }
     .btn-action {
         flex: 1; border: none; border-radius: 10px; font-size: 18px; font-weight: 900;
@@ -185,7 +205,6 @@
     
     .btn-action:active { transform: translateY(4px); box-shadow: none; }
 
-    /* 彈窗 */
     .modal {
         position: absolute; inset: 0; background: rgba(0, 0, 0, 0.85);
         display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -320,7 +339,17 @@
     const introModal = document.getElementById('intro-modal');
     const shopModal = document.getElementById('shop-modal');
 
-    // LocalStorage Key 保持不變
+    const ASSETS = {
+        eggWaffle: './snack_egg_waffle.png',
+        gridWaffle: './snack_grid_waffle.png',
+        customer: './snack_customer.png'
+    };
+
+    function renderItemIcon(emoji, imgSrc, alt) {
+        if (!imgSrc) return `<span>${emoji}</span>`;
+        return `<img class="tray-thumb" src="${imgSrc}" alt="${alt}" onerror="this.outerHTML='<span>${emoji}</span>'">`;
+    }
+
     let totalMoney = parseInt(localStorage.getItem('eggWaffle_money') || '0');
     let upgrades = JSON.parse(localStorage.getItem('eggWaffle_upgrades') || '{"ac":0,"staff":0}');
     let bestScore = parseInt(localStorage.getItem('eggWaffle_best') || '0');
@@ -340,13 +369,12 @@
     let isCooking = false; 
     let isCooked = false; 
 
-    // 🍳 餐點選項
     const EGG_BASES = [
-        { name: '原味雞蛋仔', emoji: '🧇' }, { name: '朱古力雞蛋仔', emoji: '🍫' },
-        { name: '抹茶雞蛋仔', emoji: '🍵' }, { name: '斑蘭雞蛋仔', emoji: '🌿' }
+        { name: '原味雞蛋仔', emoji: '🧇', img: ASSETS.eggWaffle }, { name: '朱古力雞蛋仔', emoji: '🍫', img: ASSETS.eggWaffle },
+        { name: '抹茶雞蛋仔', emoji: '🍵', img: ASSETS.eggWaffle }, { name: '斑蘭雞蛋仔', emoji: '🌿', img: ASSETS.eggWaffle }
     ];
     const WAFFLE_BASES = [
-        { name: '原味格仔餅', emoji: '🥞' }, { name: '朱古力格仔餅', emoji: '🍫' }
+        { name: '原味格仔餅', emoji: '🥞', img: ASSETS.gridWaffle }, { name: '朱古力格仔餅', emoji: '🍫', img: ASSETS.gridWaffle }
     ];
     const TOPPINGS = [
         { name: '加煉奶', emoji: '🥛' }, { name: '加花生醬', emoji: '🥜' },
@@ -354,10 +382,11 @@
         { name: '加果醬', emoji: '🍓' }
     ];
 
+    const ALL_ITEMS = [...EGG_BASES, ...WAFFLE_BASES, ...TOPPINGS];
+
     const NAMES = ['陳生', '李太', '張小姐', '王叔', '呀明', '阿珍', '劉經理', '黃師傅'];
     const SHIRTS = ['#e74c3c', '#3498db', '#9b59b6', '#1abc9c', '#f1c40f', '#e67e22'];
     
-    // 音效系統
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playSound(type) {
         try {
@@ -380,22 +409,22 @@
         EGG_BASES.forEach(b => {
             let btn = document.createElement('button');
             btn.className = 'menu-btn';
-            btn.innerHTML = `${b.emoji} ${b.name.replace('雞蛋仔','')}`;
-            btn.onclick = () => addToTray(b.name, b.emoji);
+            btn.innerHTML = `${renderItemIcon(b.emoji, b.img, b.name)} ${b.name.replace('雞蛋仔','')}`;
+            btn.onclick = () => addToTray(b.name, b.emoji, b.img);
             eggGrid.appendChild(btn);
         });
         WAFFLE_BASES.forEach(b => {
             let btn = document.createElement('button');
             btn.className = 'menu-btn';
-            btn.innerHTML = `${b.emoji} ${b.name.replace('格仔餅','')}`;
-            btn.onclick = () => addToTray(b.name, b.emoji);
+            btn.innerHTML = `${renderItemIcon(b.emoji, b.img, b.name)} ${b.name.replace('格仔餅','')}`;
+            btn.onclick = () => addToTray(b.name, b.emoji, b.img);
             waffleGrid.appendChild(btn);
         });
         TOPPINGS.forEach(t => {
             let btn = document.createElement('button');
             btn.className = 'menu-btn';
-            btn.innerHTML = `${t.emoji} ${t.name.replace('加','')}`;
-            btn.onclick = () => addToTray(t.name, t.emoji);
+            btn.innerHTML = `<span>${t.emoji}</span> ${t.name.replace('加','')}`;
+            btn.onclick = () => addToTray(t.name, t.emoji, '');
             toppingsGrid.appendChild(btn);
         });
     }
@@ -438,15 +467,18 @@
                     if (hp <= 0) gameOver();
                 } else {
                     let bar = c.element.querySelector('.patience-bar');
+                    let badge = c.element.querySelector('.customer-mood-badge');
                     if (bar) {
                         bar.style.width = c.patience + '%';
                         if (c.patience < 30) {
                             bar.style.background = '#ff4757';
                             c.element.classList.add('angry');
-                            c.element.querySelector('.customer-face').className = 'customer-face face-angry';
+                            if (badge) badge.textContent = '😡';
                         } else if (c.patience < 60) {
                             bar.style.background = '#f39c12';
-                            c.element.querySelector('.customer-face').className = 'customer-face face-neutral';
+                            if (badge) badge.textContent = '😐';
+                        } else {
+                            if (badge) badge.textContent = '😋';
                         }
                     }
                 }
@@ -466,11 +498,9 @@
             let shirt = SHIRTS[Math.floor(Math.random() * SHIRTS.length)];
             
             let orders = [];
-            // 隨機決定要雞蛋仔定格仔餅
-            let isWaffle = Math.random() < 0.4; // 40% 機會要格仔餅
+            let isWaffle = Math.random() < 0.4;
             if (isWaffle) {
                 orders.push(WAFFLE_BASES[Math.floor(Math.random() * WAFFLE_BASES.length)].name);
-                // 格仔餅通常必配醬
                 orders.push(TOPPINGS[Math.floor(Math.random() * TOPPINGS.length)].name);
             } else {
                 orders.push(EGG_BASES[Math.floor(Math.random() * EGG_BASES.length)].name);
@@ -487,13 +517,9 @@
             
             el.innerHTML = `
                 <div class="speech-bubble">${orderHtml}</div>
-                <div class="customer-body-wrap" style="--c-color: ${shirt};">
-                    <div class="arm left"></div>
-                    <div class="arm right"></div>
-                    <div class="torso"></div>
-                    <div class="leg left"></div>
-                    <div class="leg right"></div>
-                    <div class="customer-face face-happy"></div>
+                <div class="customer-sprite-wrap">
+                    <span class="customer-mood-badge">😋</span>
+                    <img src="${ASSETS.customer}" alt="${name}" onerror="this.parentElement.outerHTML=\`<div class='customer-body-wrap' style='--c-color: ${shirt};'><div class='arm left'></div><div class='arm right'></div><div class='torso'></div><div class='leg left'></div><div class='leg right'></div><div class='customer-face face-happy'></div></div>\`">
                 </div>
                 <div class="patience-bar-container">
                     <div class="patience-bar" style="width: 100%"></div>
@@ -511,12 +537,12 @@
         spawnTimer = setTimeout(spawnCustomer, nextSpawn);
     }
 
-    function addToTray(item, emoji) {
+    function addToTray(item, emoji, img) {
         if (state !== 'playing' || isCooking || isCooked) return;
         if (currentTray.length >= 2) return; 
         
         playSound('click');
-        currentTray.push({ name: item, emoji: emoji });
+        currentTray.push({ name: item, emoji: emoji, img: img || '' });
         updateTrayDisplay();
     }
 
@@ -539,7 +565,7 @@
         if (currentTray.length === 0) {
             currentOrderDisplay.innerHTML = '紙袋空空的... 請選擇配料';
         } else {
-            currentOrderDisplay.innerHTML = '紙袋入面：' + currentTray.map(t => t.emoji + t.name).join(' + ');
+            currentOrderDisplay.innerHTML = '<span>紙袋入面：</span>' + currentTray.map(t => `${renderItemIcon(t.emoji, t.img, t.name)}<span>${t.name}</span>`).join('<span> + </span>');
         }
     }
 
@@ -715,42 +741,47 @@
         }
     }
 
-    // 加返個 CSS 飛行動畫
     const style = document.createElement('style');
     style.innerHTML = `@keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-80px) scale(1.5); } }`;
     document.head.appendChild(style);
 
     initMenuButtons();
     clearTray();
-    
 </script>
 
-<!-- 🟢 Firebase 在線統計 (已加入永久裝置 ID) -->
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script>
     try {
-        const firebaseConfig = { databaseURL: "https://maze-leaderboard-default-rtdb.asia-southeast1.firebasedatabase.app/" };
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-        
-        let userId = localStorage.getItem('global_device_id');
-        if (!userId) {
-            userId = 'user_' + Math.random().toString(36).substr(2, 9);
-            localStorage.setItem('global_device_id', userId);
+        const firebaseConfig = {
+            apiKey: "AIzaSyCWnZhZ0jDnabSTa8L1jkPXfJE6yGhxeqw",
+            authDomain: "maze-leaderboard.firebaseapp.com",
+            databaseURL: "https://maze-leaderboard-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "maze-leaderboard",
+            storageBucket: "maze-leaderboard.firebasestorage.app",
+            messagingSenderId: "190428470547",
+            appId: "1:190428470547:web:4504389a73ef7190f0ee6",
+            measurementId: "G-TV593P37E"
+        };
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
         }
-        
-        let pathParts = window.location.pathname.split('/').filter(p => p && p !== 'index.html');
-        let gameId = pathParts[pathParts.length - 1] || 'unknown'; 
-        const userStatusRef = db.ref('online_status/' + gameId + '/' + userId);
-        
-        db.ref('.info/connected').on('value', (snap) => {
+        const db8 = firebase.database();
+        let uid = localStorage.getItem('global_device_id');
+        if (!uid) {
+            uid = 'user_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('global_device_id', uid);
+        }
+        let parts = window.location.pathname.split('/').filter(p => p && p !== 'index.html');
+        let gId = parts[parts.length - 1] || 'egg-waffle';
+        const statusRef = db8.ref('online_status/' + gId + '/' + uid);
+        db8.ref('.info/connected').on('value', (snap) => {
             if (snap.val() === true) {
-                userStatusRef.onDisconnect().remove();
-                userStatusRef.set(true);
+                statusRef.onDisconnect().remove();
+                statusRef.set(true);
             }
         });
-    } catch(e) { console.error("Firebase Error:", e); }
+    } catch (e) { console.warn('Firebase 在線統計略過:', e); }
 </script>
 </body>
 </html>
