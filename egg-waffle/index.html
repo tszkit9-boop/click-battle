@@ -6,49 +6,93 @@
 <title>🧇 雞蛋仔 & 格仔餅大挑戰</title>
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Noto+Sans+HK:wght@700;900&display=swap');
-    
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
-    
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
+    }
+
     body {
-        background-color: #0d0d0d; color: #fff; font-family: 'Noto Sans HK', sans-serif;
-        height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
+        color: #fff;
+        font-family: 'Noto Sans HK', sans-serif;
+        height: 100dvh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
         background: radial-gradient(circle at center, #1a1a2e 0%, #050510 100%);
     }
 
     .back-btn {
-        position: fixed; top: 15px; left: 15px; z-index: 99999;
-        padding: 8px 16px; background: rgba(10,10,20,0.85); color: #ffd32a;
-        border: 2px solid #ffd32a; border-radius: 8px; text-decoration: none;
-        font-weight: bold; font-size: 14px; box-shadow: 0 0 10px rgba(255,211,42,0.5); transition: 0.2s;
+        position: fixed;
+        top: calc(10px + env(safe-area-inset-top));
+        left: 10px;
+        z-index: 99999;
+        padding: 6px 12px;
+        background: rgba(10,10,20,0.9);
+        color: #ffd32a;
+        border: 2px solid #ffd32a;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 12px;
+        box-shadow: 0 0 10px rgba(255,211,42,0.4);
+        transition: 0.15s;
         font-family: 'Orbitron', sans-serif;
     }
     .back-btn:active { transform: scale(0.95); background: #ffd32a; color: #000; }
 
     #hud {
-        height: 60px; background: rgba(15, 15, 15, 0.95);
-        border-bottom: 2px solid #ffd32a; display: flex; align-items: center;
-        justify-content: space-between; padding: 0 15px 0 140px; z-index: 10;
-        flex-shrink: 0; box-shadow: 0 4px 20px rgba(255, 211, 42, 0.2);
+        height: 54px;
+        background: rgba(15, 15, 15, 0.95);
+        border-bottom: 2px solid #ffd32a;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px 0 112px;
+        z-index: 10;
+        flex-shrink: 0;
+        box-shadow: 0 4px 16px rgba(255, 211, 42, 0.2);
     }
-    .stats { display: flex; gap: 15px; font-family: 'Orbitron', sans-serif; text-align: center; align-items: center; }
-    .stat-box { display: flex; flex-direction: column; min-width: 60px; }
-    .stat-label { font-size: 10px; color: #aaa; letter-spacing: 1px; }
-    .stat-val { font-size: 18px; font-weight: 900; color: #ffd32a; text-shadow: 0 0 10px #ffd32a; }
-    .stat-val.hp { color: #ff4757; text-shadow: 0 0 10px #ff4757; }
-    .stat-val.score { color: #00d2d3; text-shadow: 0 0 10px #00d2d3; }
-    
+    .stats { display: flex; gap: 12px; font-family: 'Orbitron', sans-serif; text-align: center; align-items: center; }
+    .stat-box { display: flex; flex-direction: column; min-width: 52px; }
+    .stat-label { font-size: 9px; color: #aaa; letter-spacing: 1px; }
+    .stat-val { font-size: 16px; font-weight: 900; color: #ffd32a; text-shadow: 0 0 8px #ffd32a; }
+    .stat-val.hp { color: #ff4757; text-shadow: 0 0 8px #ff4757; }
+    .stat-val.score { color: #00d2d3; text-shadow: 0 0 8px #00d2d3; }
+
     .upgrade-btn {
-        padding: 8px 12px; background: linear-gradient(180deg, #2ed573, #27ae60); border: none;
-        border-radius: 8px; color: #fff; font-weight: 900; cursor: pointer;
-        box-shadow: 0 4px 0 #145a32; transition: 0.1s; font-family: 'Noto Sans HK', sans-serif; font-size: 13px;
+        padding: 7px 11px;
+        background: linear-gradient(180deg, #2ed573, #27ae60);
+        border: none;
+        border-radius: 8px;
+        color: #fff;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 3px 0 #145a32;
+        transition: 0.1s;
+        font-family: 'Noto Sans HK', sans-serif;
+        font-size: 12px;
+        white-space: nowrap;
     }
-    .upgrade-btn:active { transform: translateY(4px); box-shadow: none; }
+    .upgrade-btn:active { transform: translateY(3px); box-shadow: none; }
 
     #game-area {
-        flex: 1; position: relative; display: flex; justify-content: center;
-        align-items: flex-end; padding-bottom: 20px; gap: 15px; overflow: hidden;
+        flex: 0 1 210px;
+        min-height: 150px;
+        max-height: 220px;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        padding: 8px 10px 10px;
+        gap: 10px;
+        overflow: hidden;
         background:
-            linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.72)),
+            linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.75)),
             url('./snack_stall_bg.jpg') center/cover no-repeat,
             repeating-linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%, #1a1a1a),
             repeating-linear-gradient(45deg, #1a1a1a 25%, #111 25%, #111 75%, #1a1a1a 75%, #1a1a1a);
@@ -57,81 +101,113 @@
     }
 
     .customer-container {
-        position: relative; display: flex; flex-direction: column; align-items: center;
-        transition: transform 0.3s; width: 110px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: transform 0.25s;
+        width: 96px;
+        flex-shrink: 0;
     }
     .customer-container.angry { animation: shake 0.3s infinite; }
-    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
     .speech-bubble {
-        background: #fff; color: #000; border-radius: 15px; padding: 8px 10px;
-        font-weight: 900; font-size: 14px; position: relative; margin-bottom: 12px;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.5); border: 2px solid #ddd;
-        text-align: center; min-width: 90px; max-width: 130px; z-index: 2;
-        word-wrap: break-word;
+        background: #fff;
+        color: #000;
+        border-radius: 11px;
+        padding: 4px 7px;
+        font-weight: 900;
+        font-size: 11px;
+        position: relative;
+        margin-bottom: 6px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        border: 2px solid #ddd;
+        text-align: center;
+        min-width: 76px;
+        max-width: 105px;
+        z-index: 2;
+        line-height: 1.25;
     }
     .speech-bubble::after {
-        content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
-        border-width: 10px 10px 0; border-style: solid; border-color: #fff transparent transparent transparent;
+        content: '';
+        position: absolute;
+        bottom: -7px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-width: 7px 7px 0;
+        border-style: solid;
+        border-color: #fff transparent transparent transparent;
     }
-    .order-item { font-size: 14px; margin: 2px 0; display: block; color: #ff0055; line-height: 1.2;}
+    .order-item { font-size: 11px; margin: 1px 0; display: block; color: #ff0055; line-height: 1.2; }
 
     .customer-sprite-wrap {
-        width: 92px; height: 96px; position: relative;
-        display: flex; justify-content: center; align-items: center;
+        width: 68px;
+        height: 70px;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
         animation: customer-bob 1.2s infinite ease-in-out;
     }
     .customer-sprite-wrap img {
-        width: 100%; height: 100%; object-fit: contain;
-        filter: drop-shadow(0 6px 10px rgba(0,0,0,0.65));
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: drop-shadow(0 4px 8px rgba(0,0,0,0.65));
     }
     .customer-mood-badge {
-        position: absolute; top: -6px; right: 2px;
-        background: rgba(15,15,25,0.85); border: 1px solid rgba(255,255,255,0.3);
-        border-radius: 999px; padding: 1px 6px; font-size: 12px; z-index: 3;
+        position: absolute;
+        top: -5px;
+        right: -2px;
+        background: rgba(15,15,25,0.88);
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 999px;
+        padding: 0 5px;
+        font-size: 11px;
+        z-index: 3;
     }
     @keyframes customer-bob {
         0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-4px); }
+        50% { transform: translateY(-3px); }
     }
 
     .customer-body-wrap {
-        width: 75px; height: 95px; position: relative;
+        width: 60px; height: 70px; position: relative;
         display: flex; justify-content: center; align-items: flex-end;
     }
     .torso {
-        position: absolute; bottom: 15px;
-        width: 45px; height: 45px; background: var(--c-color, #3498db);
-        border-radius: 15px 15px 5px 5px; box-shadow: inset -5px -5px 10px rgba(0,0,0,0.3); z-index: 2;
+        position: absolute; bottom: 12px;
+        width: 36px; height: 34px; background: var(--c-color, #3498db);
+        border-radius: 12px 12px 4px 4px; z-index: 2;
     }
     .arm {
-        position: absolute; bottom: 30px;
-        width: 10px; height: 25px; background: #f5cba7; border-radius: 5px;
+        position: absolute; bottom: 24px;
+        width: 8px; height: 20px; background: #f5cba7; border-radius: 4px;
         transform-origin: top center; z-index: 1;
     }
-    .arm.left { left: 5px; animation: walk-arm 0.4s infinite alternate ease-in-out; }
-    .arm.right { right: 5px; animation: walk-arm 0.4s infinite alternate-reverse ease-in-out; }
+    .arm.left { left: 6px; animation: walk-arm 0.4s infinite alternate ease-in-out; }
+    .arm.right { right: 6px; animation: walk-arm 0.4s infinite alternate-reverse ease-in-out; }
     .leg {
         position: absolute; bottom: 0;
-        width: 10px; height: 20px; background: #2c3e50; border-radius: 5px;
+        width: 8px; height: 15px; background: #2c3e50; border-radius: 4px;
         transform-origin: top center;
     }
-    .leg.left { left: 18px; animation: walk-leg 0.4s infinite alternate ease-in-out; }
-    .leg.right { right: 18px; animation: walk-leg 0.4s infinite alternate-reverse ease-in-out; }
-
+    .leg.left { left: 16px; animation: walk-leg 0.4s infinite alternate ease-in-out; }
+    .leg.right { right: 16px; animation: walk-leg 0.4s infinite alternate-reverse ease-in-out; }
     @keyframes walk-arm { 0% { transform: rotate(-15deg); } 100% { transform: rotate(15deg); } }
     @keyframes walk-leg { 0% { transform: rotate(10deg); } 100% { transform: rotate(-10deg); } }
 
     .customer-face {
-        width: 40px; height: 40px; background: #ffccaa; border-radius: 50%;
-        position: absolute; top: -15px; left: 50%; transform: translateX(-50%); border: 2px solid rgba(0,0,0,0.2); z-index: 3;
+        width: 32px; height: 32px; background: #ffccaa; border-radius: 50%;
+        position: absolute; top: 2px; left: 50%; transform: translateX(-50%); border: 2px solid rgba(0,0,0,0.2); z-index: 3;
     }
-    .face-happy::before { content: '^ ^'; font-size: 16px; position: absolute; top: 10px; left: 4px; font-weight: bold; letter-spacing: 2px;}
-    .face-neutral::before { content: 'o o'; font-size: 16px; position: absolute; top: 10px; left: 4px; font-weight: bold; letter-spacing: 2px;}
-    .face-angry::before { content: '> <'; font-size: 16px; position: absolute; top: 10px; left: 4px; font-weight: bold; letter-spacing: 2px; color: #ff0055;}
+    .face-happy::before { content: '^ ^'; font-size: 12px; position: absolute; top: 8px; left: 4px; font-weight: bold; }
+    .face-neutral::before { content: 'o o'; font-size: 12px; position: absolute; top: 8px; left: 4px; font-weight: bold; }
+    .face-angry::before { content: '> <'; font-size: 12px; position: absolute; top: 8px; left: 4px; font-weight: bold; color: #ff0055; }
 
     .patience-bar-container {
-        width: 75px; height: 8px; background: #333; border-radius: 5px; margin-top: 12px;
+        width: 64px; height: 6px; background: #333; border-radius: 4px; margin-top: 5px;
         overflow: hidden; border: 1px solid #000;
     }
     .patience-bar {
@@ -139,113 +215,235 @@
     }
 
     #controls {
-        height: auto; max-height: 65vh; background: rgba(20, 20, 20, 0.95);
-        border-top: 4px solid #ffd32a; display: flex; flex-direction: column;
-        padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
-        z-index: 20; flex-shrink: 0; box-shadow: 0 -10px 30px rgba(0,0,0,0.8);
-        border-radius: 20px 20px 0 0; overflow: hidden;
+        flex: 1;
+        min-height: 0;
+        background: rgba(20, 20, 20, 0.97);
+        border-top: 3px solid #ffd32a;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        z-index: 20;
+        box-shadow: 0 -8px 24px rgba(0,0,0,0.8);
+        border-radius: 18px 18px 0 0;
+        gap: 6px;
     }
-    
+
     .cooking-station {
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        background: #1a1a1a; border: 2px dashed #555; border-radius: 12px;
-        padding: 10px; margin-bottom: 10px; height: 100px; flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #181822;
+        border: 1.5px dashed #666;
+        border-radius: 10px;
+        padding: 6px 10px;
+        min-height: 54px;
+        max-height: 68px;
+        flex-shrink: 0;
     }
     .current-order-display {
-        font-size: 15px; font-weight: bold; color: #fff; margin-bottom: 8px;
-        min-height: 24px; text-align: center; line-height: 1.4;
-        display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+        font-size: 13px;
+        font-weight: bold;
+        color: #fff;
+        text-align: center;
+        line-height: 1.25;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        flex-wrap: wrap;
     }
     .tray-thumb {
-        width: 28px; height: 28px; object-fit: contain; vertical-align: middle;
-        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+        vertical-align: middle;
     }
     .cook-progress-bg {
-        width: 80%; height: 12px; background: #333; border-radius: 6px; overflow: hidden;
-        display: none; margin-top: 5px;
+        width: 85%;
+        height: 9px;
+        background: #333;
+        border-radius: 5px;
+        overflow: hidden;
+        display: none;
+        margin-top: 4px;
     }
     .cook-progress-bar {
-        height: 100%; width: 0%; background: #ffd32a; transition: width 0.1s linear;
+        height: 100%;
+        width: 0%;
+        background: #ffd32a;
+        transition: width 0.08s linear;
     }
 
     .menu-scroll-area {
-        flex: 1; overflow-y: auto; margin-bottom: 10px; padding-right: 2px;
-        scrollbar-width: none;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-evenly;
+        gap: 6px;
     }
-    .menu-scroll-area::-webkit-scrollbar { display: none; }
 
-    .menu-section { margin-bottom: 10px; }
-    .category-title { font-size: 13px; color: #888; font-weight: bold; margin-bottom: 6px; text-align: left; padding-left: 5px; }
-    
-    .menu-grid {
-        display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    .menu-section {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
     }
-    
+    .category-title {
+        font-size: 11px;
+        color: #ffd32a;
+        font-weight: bold;
+        padding-left: 2px;
+        line-height: 1.1;
+    }
+
+    .menu-row {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .menu-row::-webkit-scrollbar { display: none; }
+
     .menu-btn {
-        background: linear-gradient(180deg, #333, #111); border: 1px solid #555;
-        border-radius: 10px; color: #fff; font-size: 13px; font-weight: bold;
-        display: flex; align-items: center; justify-content: center; gap: 5px;
-        box-shadow: 0 3px 0 #000; transition: 0.1s; cursor: pointer;
-        padding: 8px 4px; white-space: nowrap;
+        flex: 1 0 auto;
+        min-width: 78px;
+        background: linear-gradient(180deg, #323244, #171722);
+        border: 1px solid #555;
+        border-radius: 9px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        box-shadow: 0 2px 0 #000;
+        transition: 0.1s;
+        cursor: pointer;
+        padding: 7px 8px;
+        white-space: nowrap;
     }
     .menu-btn img {
-        width: 20px; height: 20px; object-fit: contain; flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+        flex-shrink: 0;
     }
-    .menu-btn:active { transform: translateY(3px); box-shadow: none; background: linear-gradient(180deg, #555, #333); }
-    .menu-btn:disabled { opacity: 0.3; }
+    .menu-btn:active { transform: translateY(2px); box-shadow: none; background: linear-gradient(180deg, #555, #333); }
 
-    .action-row { display: flex; gap: 10px; height: 50px; flex-shrink: 0; }
+    .action-row { display: flex; gap: 8px; height: 44px; flex-shrink: 0; }
     .btn-action {
-        flex: 1; border: none; border-radius: 10px; font-size: 18px; font-weight: 900;
-        cursor: pointer; transition: 0.1s; font-family: 'Noto Sans HK', sans-serif;
+        flex: 1;
+        border: none;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 900;
+        cursor: pointer;
+        transition: 0.1s;
+        font-family: 'Noto Sans HK', sans-serif;
     }
-    .btn-cook { background: linear-gradient(180deg, #00d2d3, #008b8b); color: #fff; box-shadow: 0 4px 0 #004d4d; }
-    .btn-serve { background: linear-gradient(180deg, #2ed573, #27ae60); color: #fff; box-shadow: 0 4px 0 #145a32; display: none;}
-    .btn-clear { background: linear-gradient(180deg, #ff4757, #c0392b); color: #fff; box-shadow: 0 4px 0 #7b241c; flex: 0.5;}
-    
-    .btn-action:active { transform: translateY(4px); box-shadow: none; }
+    .btn-cook { background: linear-gradient(180deg, #00d2d3, #008b8b); color: #fff; box-shadow: 0 3px 0 #004d4d; }
+    .btn-serve { background: linear-gradient(180deg, #2ed573, #27ae60); color: #fff; box-shadow: 0 3px 0 #145a32; display: none; }
+    .btn-clear { background: linear-gradient(180deg, #ff4757, #c0392b); color: #fff; box-shadow: 0 3px 0 #7b241c; flex: 0.45; }
+    .btn-action:active { transform: translateY(3px); box-shadow: none; }
 
     .modal {
-        position: absolute; inset: 0; background: rgba(0, 0, 0, 0.85);
-        display: none; flex-direction: column; align-items: center; justify-content: center;
-        z-index: 30; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 20px; text-align: center;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 30;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: 20px;
+        text-align: center;
     }
     .modal.active { display: flex; }
-    .modal h2 { color: #ffd32a; font-size: 32px; font-family: 'Orbitron', sans-serif; text-shadow: 0 0 20px #ffd32a; margin-bottom: 15px; }
-    .modal p { font-size: 16px; color: #ccc; line-height: 1.6; margin-bottom: 20px; }
+    .modal h2 { color: #ffd32a; font-size: 28px; font-family: 'Orbitron', sans-serif; text-shadow: 0 0 16px #ffd32a; margin-bottom: 12px; }
+    .modal p { font-size: 15px; color: #ccc; line-height: 1.6; margin-bottom: 18px; }
     .modal button {
-        padding: 15px 40px; background: linear-gradient(135deg, #ffd32a, #ff9f43);
-        color: #000; border: none; border-radius: 12px; font-family: 'Orbitron', sans-serif;
-        font-size: 18px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 #b38f00;
-        margin-top: 10px; width: 100%; max-width: 300px;
+        padding: 13px 32px;
+        background: linear-gradient(135deg, #ffd32a, #ff9f43);
+        color: #000;
+        border: none;
+        border-radius: 12px;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 16px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #b38f00;
+        margin-top: 8px;
+        width: 100%;
+        max-width: 300px;
     }
-    .modal button:active { transform: translateY(5px); box-shadow: none; }
+    .modal button:active { transform: translateY(4px); box-shadow: none; }
 
     .shop-item {
-        display: flex; justify-content: space-between; align-items: center;
-        background: rgba(255,255,255,0.05); border: 1px solid #444;
-        padding: 15px; border-radius: 12px; margin-bottom: 12px; width: 100%; max-width: 350px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid #444;
+        padding: 12px 14px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        width: 100%;
+        max-width: 350px;
+        gap: 10px;
     }
-    .shop-info b { display: block; font-size: 16px; color: #fff; text-align: left; }
-    .shop-info small { font-size: 13px; color: #aaa; display: block; text-align: left; margin-top: 4px;}
+    .shop-info b { display: block; font-size: 15px; color: #fff; text-align: left; }
+    .shop-info small { font-size: 12px; color: #aaa; display: block; text-align: left; margin-top: 3px; }
     .buy-btn {
-        padding: 10px 18px; background: linear-gradient(180deg, #2ed573, #27ae60); color: #000; 
-        border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin: 0; font-size: 16px;
-        box-shadow: 0 3px 0 #145a32; white-space: nowrap;
+        padding: 8px 14px;
+        background: linear-gradient(180deg, #2ed573, #27ae60);
+        color: #000;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        margin: 0 !important;
+        width: auto !important;
+        font-size: 14px;
+        box-shadow: 0 3px 0 #145a32;
+        white-space: nowrap;
     }
-    .buy-btn:disabled { background: #333; color: #666; box-shadow: none; cursor: not-allowed; }
+    .buy-btn:disabled { background: #333; color: #777; box-shadow: none; cursor: not-allowed; }
 
     #status-text {
-        position: absolute; top: 20%; left: 50%; transform: translate(-50%, -50%);
-        font-size: 28px; font-weight: 900; color: #fff; text-shadow: 0 0 20px #ffd32a;
-        pointer-events: none; opacity: 0; transition: 0.3s; z-index: 25; text-align: center; width: 90%;
+        position: fixed;
+        top: 22%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 20px;
+        font-weight: 900;
+        color: #fff;
+        text-shadow: 0 0 16px #ffd32a;
+        pointer-events: none;
+        opacity: 0;
+        transition: 0.25s;
+        z-index: 25;
+        text-align: center;
+        width: 90%;
     }
-    #status-text.show { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    #status-text.show { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+
+    @keyframes floatUp {
+        0% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(-45px); }
+    }
 </style>
 </head>
 <body>
 
-    <a href="../" class="back-btn">⬅ 返回大廳</a>
+    <a href="../" class="back-btn">⬅ 大廳</a>
 
     <div id="hud">
         <div class="stats">
@@ -275,16 +473,16 @@
 
         <div class="menu-scroll-area">
             <div class="menu-section">
-                <div class="category-title">🧇 雞蛋仔底</div>
-                <div class="menu-grid" id="egg-bases-grid"></div>
+                <div class="category-title">🧇 雞蛋仔底（左右滑動）</div>
+                <div class="menu-row" id="egg-bases-grid"></div>
             </div>
             <div class="menu-section">
                 <div class="category-title">🥞 格仔餅底</div>
-                <div class="menu-grid" id="waffle-bases-grid"></div>
+                <div class="menu-row" id="waffle-bases-grid"></div>
             </div>
             <div class="menu-section">
-                <div class="category-title">✨ 加料 / 醬料</div>
-                <div class="menu-grid" id="toppings-grid"></div>
+                <div class="category-title">✨ 加料 / 醬料（左右滑動）</div>
+                <div class="menu-row" id="toppings-grid"></div>
             </div>
         </div>
 
@@ -297,29 +495,30 @@
 
     <div id="intro-modal" class="modal active">
         <h2>🧇 雞蛋仔 & 格仔餅</h2>
-        <p>挑戰極速整小食！<br>1. 點擊下方配料 (留意客人的要求)<br>2. 倒入模具烘烤<br>3. 起出並交俾客人！</p>
+        <p>挑戰極速整小食！<br>1. 點擊下方配料（最多 2 項）<br>2. 倒入模具烘烤<br>3. 起出並交俾客人！</p>
         <button onclick="startGame()">開爐</button>
     </div>
 
     <div id="shop-modal" class="modal">
         <h2>🏪 店鋪升級</h2>
+        <p style="margin-bottom:12px; font-size:14px;">可用資金：<span id="shop-total-money" style="color:#ffd32a; font-weight:bold;">$0</span></p>
         <div class="shop-item">
             <div class="shop-info"><b>❄️ 強力冷氣</b><small>客人耐心消耗減少 (Lv.<span id="lvl-ac">0</span>)</small></div>
             <button class="buy-btn" id="buy-ac" onclick="buyUpgrade('ac')">$300</button>
         </div>
         <div class="shop-item">
-            <div class="shop-info"><b>👨‍🍳 熟手師傅</b><small>出餐正確額外獎金增加 (Lv.<span id="lvl-staff">0</span>)</small></div>
+            <div class="shop-info"><b>👨‍🍳 熟手師傅</b><small>出餐正確額外獎金 +$20 (Lv.<span id="lvl-staff">0</span>)</small></div>
             <button class="buy-btn" id="buy-staff" onclick="buyUpgrade('staff')">$500</button>
         </div>
-        <button onclick="closeShop()" style="background:#444; color:#fff; box-shadow: 0 4px 0 #111; margin-top:10px;">關閉</button>
+        <button onclick="closeShop()" style="background:#444; color:#fff; box-shadow: 0 4px 0 #111; margin-top:8px;">關閉</button>
     </div>
 
     <div id="gameover" class="modal">
         <h2>執笠啦！</h2>
-        <p>單日最高營業額：<span id="final-score" style="color:#ffd32a; font-weight:bold; font-size:28px;">0</span></p>
-        <p style="font-size:14px; margin-top:5px;">歷史最高：<span id="best-score" style="color:#00d2d3;">0</span></p>
+        <p>單日最高營業額：<span id="final-score" style="color:#ffd32a; font-weight:bold; font-size:26px;">$0</span></p>
+        <p style="font-size:14px; margin-top:4px;">歷史最高：<span id="best-score" style="color:#00d2d3;">$0</span></p>
         <button onclick="retryCurrentLevel()">🔄 重試本日</button>
-        <button onclick="backToLobby()" style="background:#444; color:#fff; box-shadow:0 4px 0 #111; margin-top:10px;">🏠 返回大廳</button>
+        <button onclick="backToLobby()" style="background:#444; color:#fff; box-shadow:0 4px 0 #111; margin-top:8px;">🏠 返回大廳</button>
     </div>
 
 <script>
@@ -334,7 +533,7 @@
     const cookProgressBar = document.getElementById('cook-progress-bar');
     const btnCook = document.getElementById('btn-cook');
     const btnServe = document.getElementById('btn-serve');
-    
+
     const gameoverScreen = document.getElementById('gameover');
     const introModal = document.getElementById('intro-modal');
     const shopModal = document.getElementById('shop-modal');
@@ -350,78 +549,104 @@
         return `<img class="tray-thumb" src="${imgSrc}" alt="${alt}" onerror="this.outerHTML='<span>${emoji}</span>'">`;
     }
 
-    let totalMoney = parseInt(localStorage.getItem('eggWaffle_money') || '0');
-    let upgrades = JSON.parse(localStorage.getItem('eggWaffle_upgrades') || '{"ac":0,"staff":0}');
-    let bestScore = parseInt(localStorage.getItem('eggWaffle_best') || '0');
-    
-    let state = 'menu'; 
+    let totalMoney = parseInt(localStorage.getItem('eggWaffle_money') || '0', 10) || 0;
+    let upgrades = Object.assign({ ac: 0, staff: 0 }, JSON.parse(localStorage.getItem('eggWaffle_upgrades') || '{}'));
+    let bestScore = parseInt(localStorage.getItem('eggWaffle_best') || '0', 10) || 0;
+
+    let state = 'menu';
     let currentDayMoney = 0;
     let hp = 100;
     let gameTimer = null;
     let spawnTimer = null;
     let statusTimer = null;
     let cookTimer = null;
-    
+
     let customers = [];
     let customerIdCounter = 0;
 
-    let currentTray = []; 
-    let isCooking = false; 
-    let isCooked = false; 
+    let currentTray = [];
+    let isCooking = false;
+    let isCooked = false;
 
     const EGG_BASES = [
-        { name: '原味雞蛋仔', emoji: '🧇', img: ASSETS.eggWaffle }, { name: '朱古力雞蛋仔', emoji: '🍫', img: ASSETS.eggWaffle },
-        { name: '抹茶雞蛋仔', emoji: '🍵', img: ASSETS.eggWaffle }, { name: '斑蘭雞蛋仔', emoji: '🌿', img: ASSETS.eggWaffle }
+        { name: '原味雞蛋仔', emoji: '🧇', img: ASSETS.eggWaffle },
+        { name: '朱古力雞蛋仔', emoji: '🍫', img: ASSETS.eggWaffle },
+        { name: '抹茶雞蛋仔', emoji: '🍵', img: ASSETS.eggWaffle },
+        { name: '斑蘭雞蛋仔', emoji: '🌿', img: ASSETS.eggWaffle }
     ];
     const WAFFLE_BASES = [
-        { name: '原味格仔餅', emoji: '🥞', img: ASSETS.gridWaffle }, { name: '朱古力格仔餅', emoji: '🍫', img: ASSETS.gridWaffle }
+        { name: '原味格仔餅', emoji: '🥞', img: ASSETS.gridWaffle },
+        { name: '朱古力格仔餅', emoji: '🍫', img: ASSETS.gridWaffle }
     ];
     const TOPPINGS = [
-        { name: '加煉奶', emoji: '🥛' }, { name: '加花生醬', emoji: '🥜' },
-        { name: '加朱古力醬', emoji: '🍫' }, { name: '加OREO碎', emoji: '🍪' },
+        { name: '加煉奶', emoji: '🥛' },
+        { name: '加花生醬', emoji: '🥜' },
+        { name: '加朱古力醬', emoji: '🍫' },
+        { name: '加OREO碎', emoji: '🍪' },
         { name: '加果醬', emoji: '🍓' }
     ];
 
-    const ALL_ITEMS = [...EGG_BASES, ...WAFFLE_BASES, ...TOPPINGS];
-
     const NAMES = ['陳生', '李太', '張小姐', '王叔', '呀明', '阿珍', '劉經理', '黃師傅'];
     const SHIRTS = ['#e74c3c', '#3498db', '#9b59b6', '#1abc9c', '#f1c40f', '#e67e22'];
-    
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = AudioContextClass ? new AudioContextClass() : null;
+
     function playSound(type) {
+        if (!audioCtx) return;
         try {
             if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            if (type === 'click') { osc.type = 'triangle'; osc.frequency.setValueAtTime(600, audioCtx.currentTime); gain.gain.setValueAtTime(0.05, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1); osc.start(); osc.stop(audioCtx.currentTime + 0.1); }
-            else if (type === 'success') { osc.type = 'sine'; osc.frequency.setValueAtTime(800, audioCtx.currentTime); osc.frequency.linearRampToValueAtTime(1200, audioCtx.currentTime + 0.1); gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3); osc.start(); osc.stop(audioCtx.currentTime + 0.3); }
-            else if (type === 'fail') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, audioCtx.currentTime); osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 0.3); gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3); osc.start(); osc.stop(audioCtx.currentTime + 0.3); }
-        } catch (e) { console.error(e); }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            if (type === 'click') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'success') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'fail') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            }
+        } catch (e) {}
     }
 
     function initMenuButtons() {
         const eggGrid = document.getElementById('egg-bases-grid');
         const waffleGrid = document.getElementById('waffle-bases-grid');
         const toppingsGrid = document.getElementById('toppings-grid');
-        
+
         eggGrid.innerHTML = ''; waffleGrid.innerHTML = ''; toppingsGrid.innerHTML = '';
-        
+
         EGG_BASES.forEach(b => {
-            let btn = document.createElement('button');
+            const btn = document.createElement('button');
             btn.className = 'menu-btn';
             btn.innerHTML = `${renderItemIcon(b.emoji, b.img, b.name)} ${b.name.replace('雞蛋仔','')}`;
             btn.onclick = () => addToTray(b.name, b.emoji, b.img);
             eggGrid.appendChild(btn);
         });
         WAFFLE_BASES.forEach(b => {
-            let btn = document.createElement('button');
+            const btn = document.createElement('button');
             btn.className = 'menu-btn';
             btn.innerHTML = `${renderItemIcon(b.emoji, b.img, b.name)} ${b.name.replace('格仔餅','')}`;
             btn.onclick = () => addToTray(b.name, b.emoji, b.img);
             waffleGrid.appendChild(btn);
         });
         TOPPINGS.forEach(t => {
-            let btn = document.createElement('button');
+            const btn = document.createElement('button');
             btn.className = 'menu-btn';
             btn.innerHTML = `<span>${t.emoji}</span> ${t.name.replace('加','')}`;
             btn.onclick = () => addToTray(t.name, t.emoji, '');
@@ -431,30 +656,31 @@
 
     function startGame() {
         introModal.classList.remove('active');
+        shopModal.classList.remove('active');
         gameoverScreen.classList.remove('active');
         state = 'playing';
         currentDayMoney = 0;
         hp = 100;
         customers = [];
         customerIdCounter = 0;
-        
+
         document.querySelectorAll('.customer-container').forEach(el => el.remove());
         clearTray();
         updateHUD();
-        
+
         if (gameTimer) clearInterval(gameTimer);
         if (spawnTimer) clearTimeout(spawnTimer);
 
         gameTimer = setInterval(() => {
             if (state !== 'playing') return;
-            
+
             for (let i = customers.length - 1; i >= 0; i--) {
-                let c = customers[i];
-                let decreaseRate = 0.5 + (upgrades.ac * -0.05); 
+                const c = customers[i];
+                let decreaseRate = 0.45 - (upgrades.ac * 0.05);
                 if (decreaseRate < 0.15) decreaseRate = 0.15;
-                
+
                 c.patience -= decreaseRate;
-                
+
                 if (c.patience <= 0) {
                     c.patience = 0;
                     customers.splice(i, 1);
@@ -463,11 +689,11 @@
                     playSound('fail');
                     showStatus('😡 客人等到發脾氣！扣減聲譽！', '#ff4757');
                     updateHUD();
-                    
+
                     if (hp <= 0) gameOver();
                 } else {
-                    let bar = c.element.querySelector('.patience-bar');
-                    let badge = c.element.querySelector('.customer-mood-badge');
+                    const bar = c.element.querySelector('.patience-bar');
+                    const badge = c.element.querySelector('.customer-mood-badge');
                     if (bar) {
                         bar.style.width = c.patience + '%';
                         if (c.patience < 30) {
@@ -490,15 +716,15 @@
 
     function spawnCustomer() {
         if (state !== 'playing') return;
-        
-        let maxCustomers = Math.min(3, 1 + Math.floor(currentDayMoney / 500));
+
+        const maxCustomers = Math.min(3, 1 + Math.floor(currentDayMoney / 500));
         if (customers.length < maxCustomers) {
-            let id = customerIdCounter++;
-            let name = NAMES[Math.floor(Math.random() * NAMES.length)];
-            let shirt = SHIRTS[Math.floor(Math.random() * SHIRTS.length)];
-            
-            let orders = [];
-            let isWaffle = Math.random() < 0.4;
+            const id = customerIdCounter++;
+            const name = NAMES[Math.floor(Math.random() * NAMES.length)];
+            const shirt = SHIRTS[Math.floor(Math.random() * SHIRTS.length)];
+
+            const orders = [];
+            const isWaffle = Math.random() < 0.4;
             if (isWaffle) {
                 orders.push(WAFFLE_BASES[Math.floor(Math.random() * WAFFLE_BASES.length)].name);
                 orders.push(TOPPINGS[Math.floor(Math.random() * TOPPINGS.length)].name);
@@ -509,12 +735,12 @@
                 }
             }
 
-            let el = document.createElement('div');
+            const el = document.createElement('div');
             el.className = 'customer-container';
             el.id = 'customer-' + id;
-            
-            let orderHtml = orders.map(o => `<span class="order-item">${o}</span>`).join('');
-            
+
+            const orderHtml = orders.map(o => `<span class="order-item">${o}</span>`).join('');
+
             el.innerHTML = `
                 <div class="speech-bubble">${orderHtml}</div>
                 <div class="customer-sprite-wrap">
@@ -525,35 +751,33 @@
                     <div class="patience-bar" style="width: 100%"></div>
                 </div>
             `;
-            
+
             customerArea.appendChild(el);
-            
-            customers.push({
-                id: id, name: name, orders: orders, patience: 100, element: el
-            });
+            customers.push({ id, name, orders, patience: 100, element: el });
         }
 
-        let nextSpawn = Math.max(2000, 5000 - currentDayMoney);
+        const nextSpawn = Math.max(2200, 5000 - currentDayMoney);
         spawnTimer = setTimeout(spawnCustomer, nextSpawn);
     }
 
     function addToTray(item, emoji, img) {
         if (state !== 'playing' || isCooking || isCooked) return;
-        if (currentTray.length >= 2) return; 
-        
+        if (currentTray.length >= 2) {
+            showStatus('紙袋最多放 2 項配料！', '#ffd32a');
+            return;
+        }
         playSound('click');
-        currentTray.push({ name: item, emoji: emoji, img: img || '' });
+        currentTray.push({ name: item, emoji, img: img || '' });
         updateTrayDisplay();
     }
 
     function clearTray() {
-        if (state !== 'playing' && state !== 'menu') return;
-        if (isCooking) return;
+        if ((state !== 'playing' && state !== 'menu') || isCooking) return;
         playSound('click');
         currentTray = [];
         isCooking = false;
         isCooked = false;
-        
+
         cookProgressBg.style.display = 'none';
         cookProgressBar.style.width = '0%';
         btnCook.style.display = 'block';
@@ -565,7 +789,7 @@
         if (currentTray.length === 0) {
             currentOrderDisplay.innerHTML = '紙袋空空的... 請選擇配料';
         } else {
-            currentOrderDisplay.innerHTML = '<span>紙袋入面：</span>' + currentTray.map(t => `${renderItemIcon(t.emoji, t.img, t.name)}<span>${t.name}</span>`).join('<span> + </span>');
+            currentOrderDisplay.innerHTML = '<span>紙袋：</span>' + currentTray.map(t => `${renderItemIcon(t.emoji, t.img, t.name)}<span>${t.name}</span>`).join('<span> + </span>');
         }
     }
 
@@ -585,11 +809,11 @@
 
         let progress = 0;
         if (cookTimer) clearInterval(cookTimer);
-        
+
         cookTimer = setInterval(() => {
-            progress += 2; 
-            cookProgressBar.style.width = progress + '%';
-            
+            progress += 3;
+            cookProgressBar.style.width = Math.min(100, progress) + '%';
+
             if (progress >= 100) {
                 clearInterval(cookTimer);
                 isCooking = false;
@@ -598,7 +822,7 @@
                 currentOrderDisplay.innerHTML = '✅ 烘烤完成！請起出餐點';
                 btnServe.style.display = 'block';
             }
-        }, 50);
+        }, 45);
     }
 
     function serveCustomer() {
@@ -606,18 +830,18 @@
 
         let matchedCustomerIndex = -1;
         for (let i = 0; i < customers.length; i++) {
-            let c = customers[i];
-            let trayCopy = [...currentTray.map(t => t.name)];
+            const c = customers[i];
+            const trayCopy = currentTray.map(t => t.name);
             let matchCount = 0;
-            
-            for (let orderItem of c.orders) {
-                let idx = trayCopy.indexOf(orderItem);
+
+            for (const orderItem of c.orders) {
+                const idx = trayCopy.indexOf(orderItem);
                 if (idx !== -1) {
                     matchCount++;
                     trayCopy.splice(idx, 1);
                 }
             }
-            
+
             if (matchCount === c.orders.length && trayCopy.length === 0) {
                 matchedCustomerIndex = i;
                 break;
@@ -625,40 +849,40 @@
         }
 
         if (matchedCustomerIndex !== -1) {
-            let c = customers[matchedCustomerIndex];
-            let rect = c.element.getBoundingClientRect();
-            
+            const c = customers[matchedCustomerIndex];
+            const rect = c.element.getBoundingClientRect();
+
             customers.splice(matchedCustomerIndex, 1);
             c.element.remove();
-            
-            let baseMoney = 50;
-            let bonus = upgrades.staff * 20;
-            let earned = baseMoney + bonus + Math.floor(c.patience);
+
+            const baseMoney = 50;
+            const bonus = upgrades.staff * 20;
+            const earned = baseMoney + bonus + Math.floor(c.patience);
             currentDayMoney += earned;
             totalMoney += earned;
-            localStorage.setItem('eggWaffle_money', totalMoney);
-            
+            localStorage.setItem('eggWaffle_money', String(totalMoney));
+
             playSound('success');
             showStatus(`✅ 出餐成功！賺取 $${earned}`, '#2ed573');
-            
+
             try {
-                let coin = document.createElement('div');
-                coin.style.cssText = "position:absolute;font-size:24px;font-weight:900;color:#ffd32a;text-shadow:0 0 10px #ffd32a;pointer-events:none;z-index:25;animation:floatUp 1s forwards;";
+                const coin = document.createElement('div');
+                coin.style.cssText = 'position:fixed;font-size:20px;font-weight:900;color:#ffd32a;text-shadow:0 0 10px #ffd32a;pointer-events:none;z-index:26;animation:floatUp 0.9s forwards;';
                 coin.innerText = '+$' + earned;
                 coin.style.left = (rect.left + rect.width / 2) + 'px';
-                coin.style.top = (rect.top + 50) + 'px';
+                coin.style.top = (rect.top + 30) + 'px';
                 document.body.appendChild(coin);
-                setTimeout(() => coin.remove(), 1000);
-            } catch(e){}
-            
-            clearTray(); 
+                setTimeout(() => coin.remove(), 900);
+            } catch (e) {}
+
+            clearTray();
             updateHUD();
         } else {
             playSound('fail');
             showStatus('❌ 錯單！客人唔係叫呢啲！', '#ff4757');
             hp = Math.max(0, hp - 5);
             updateHUD();
-            clearTray(); 
+            clearTray();
             if (hp <= 0) gameOver();
         }
     }
@@ -673,11 +897,11 @@
         if (statusTimer) clearTimeout(statusTimer);
         statusText.innerText = text;
         statusText.style.color = color;
-        statusText.style.textShadow = `0 0 20px ${color}`;
+        statusText.style.textShadow = `0 0 16px ${color}`;
         statusText.classList.add('show');
         statusTimer = setTimeout(() => {
             statusText.classList.remove('show');
-        }, 1500);
+        }, 1400);
     }
 
     function gameOver() {
@@ -685,103 +909,73 @@
         if (gameTimer) clearInterval(gameTimer);
         if (spawnTimer) clearTimeout(spawnTimer);
         if (cookTimer) clearInterval(cookTimer);
-        
+
         if (currentDayMoney > bestScore) {
             bestScore = currentDayMoney;
-            localStorage.setItem('eggWaffle_best', bestScore);
+            localStorage.setItem('eggWaffle_best', String(bestScore));
         }
-        
+
         document.getElementById('final-score').innerText = '$' + currentDayMoney;
         document.getElementById('best-score').innerText = '$' + bestScore;
         gameoverScreen.classList.add('active');
     }
 
     function retryCurrentLevel() {
-        try {
-            gameoverScreen.classList.remove('active');
-            startGame();
-        } catch (e) { console.error(e); }
+        gameoverScreen.classList.remove('active');
+        startGame();
     }
 
     function backToLobby() {
-        try { location.href = '../'; } catch (e) { console.error(e); }
+        location.href = '../';
+    }
+
+    function getUpgradeCost(type) {
+        if (type === 'ac') return 300 + upgrades.ac * 200;
+        return 500 + upgrades.staff * 300;
+    }
+
+    function updateShopUI() {
+        document.getElementById('shop-total-money').innerText = '$' + totalMoney;
+        document.getElementById('lvl-ac').innerText = upgrades.ac;
+        document.getElementById('lvl-staff').innerText = upgrades.staff;
+
+        const acCost = getUpgradeCost('ac');
+        const staffCost = getUpgradeCost('staff');
+        const btnAc = document.getElementById('buy-ac');
+        const btnStaff = document.getElementById('buy-staff');
+
+        btnAc.innerText = '$' + acCost;
+        btnStaff.innerText = '$' + staffCost;
+        btnAc.disabled = totalMoney < acCost;
+        btnStaff.disabled = totalMoney < staffCost;
     }
 
     function openShop() {
         if (state === 'gameover' || state === 'menu') return;
-        if (state === 'playing') state = 'paused';
-        shopModal.classList.add('active');
+        playSound('click');
         updateShopUI();
+        shopModal.classList.add('active');
     }
 
     function closeShop() {
+        playSound('click');
         shopModal.classList.remove('active');
-        if (state === 'paused') state = 'playing';
-    }
-
-    function updateShopUI() {
-        document.getElementById('lvl-ac').innerText = upgrades.ac;
-        document.getElementById('lvl-staff').innerText = upgrades.staff;
-        document.getElementById('buy-ac').innerText = `$${300 * (upgrades.ac + 1)}`;
-        document.getElementById('buy-staff').innerText = `$${500 * (upgrades.staff + 1)}`;
-        document.getElementById('buy-ac').disabled = totalMoney < 300 * (upgrades.ac + 1);
-        document.getElementById('buy-staff').disabled = totalMoney < 500 * (upgrades.staff + 1);
     }
 
     function buyUpgrade(type) {
-        let cost = type === 'ac' ? 300 * (upgrades.ac + 1) : 500 * (upgrades.staff + 1);
-        if (totalMoney >= cost) {
-            totalMoney -= cost;
-            upgrades[type]++;
-            localStorage.setItem('eggWaffle_money', totalMoney);
-            localStorage.setItem('eggWaffle_upgrades', JSON.stringify(upgrades));
-            playSound('success');
-            updateHUD();
-            updateShopUI();
-        }
+        const cost = getUpgradeCost(type);
+        if (totalMoney < cost) return;
+        totalMoney -= cost;
+        upgrades[type] = (upgrades[type] || 0) + 1;
+        localStorage.setItem('eggWaffle_money', String(totalMoney));
+        localStorage.setItem('eggWaffle_upgrades', JSON.stringify(upgrades));
+        playSound('success');
+        updateShopUI();
+        showStatus(`🎉 升級成功！`, '#2ed573');
     }
 
-    const style = document.createElement('style');
-    style.innerHTML = `@keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-80px) scale(1.5); } }`;
-    document.head.appendChild(style);
-
     initMenuButtons();
-    clearTray();
-</script>
-
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script>
-    try {
-        const firebaseConfig = {
-            apiKey: "AIzaSyCWnZhZ0jDnabSTa8L1jkPXfJE6yGhxeqw",
-            authDomain: "maze-leaderboard.firebaseapp.com",
-            databaseURL: "https://maze-leaderboard-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "maze-leaderboard",
-            storageBucket: "maze-leaderboard.firebasestorage.app",
-            messagingSenderId: "190428470547",
-            appId: "1:190428470547:web:4504389a73ef7190f0ee6",
-            measurementId: "G-TV593P37E"
-        };
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-        }
-        const db8 = firebase.database();
-        let uid = localStorage.getItem('global_device_id');
-        if (!uid) {
-            uid = 'user_' + Math.random().toString(36).substr(2, 9);
-            localStorage.setItem('global_device_id', uid);
-        }
-        let parts = window.location.pathname.split('/').filter(p => p && p !== 'index.html');
-        let gId = parts[parts.length - 1] || 'egg-waffle';
-        const statusRef = db8.ref('online_status/' + gId + '/' + uid);
-        db8.ref('.info/connected').on('value', (snap) => {
-            if (snap.val() === true) {
-                statusRef.onDisconnect().remove();
-                statusRef.set(true);
-            }
-        });
-    } catch (e) { console.warn('Firebase 在線統計略過:', e); }
+    updateHUD();
 </script>
 </body>
 </html>
