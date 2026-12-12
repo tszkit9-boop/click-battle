@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>隨機迷宮</title>
+<title>隨機迷宮 3D 升級版</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html, body {
@@ -33,7 +33,6 @@
   @keyframes pulse{to{opacity:.45}}
   #buffs {font-size: 13px; color: #ffd23f; margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap;}
 
-  /* 返回大廳按鈕 (融入原版 UI 風格) */
   .back-btn {
     position: absolute; top: 12px; left: 12px; z-index: 999;
     padding: 6px 12px; background: rgba(255,255,255,0.1); 
@@ -43,7 +42,6 @@
     transition: background 0.2s; backdrop-filter: blur(8px);
   }
   .back-btn:hover { background: rgba(255,255,255,0.2); }
-  /* 將原本嘅左邊 HUD 向下移，避免被返回掣擋住 */
   #hud .left { margin-top: 35px; }
 
   #btnPlayerName, #btnShowLB {
@@ -128,7 +126,6 @@
 <body>
 
 <div id="wrap">
-  <!-- 完美置入嘅返回大廳按鈕 -->
   <a href="../" class="back-btn">⬅ 返回大廳</a>
 
   <canvas id="game"></canvas>
@@ -174,13 +171,11 @@
       </div>
     </div>
   </div>
-
 </div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  // 👇 新增 set, onDisconnect, remove 用於在線統計 👇
-  import { getDatabase, ref, push, onValue, query, orderByChild, limitToLast, set, onDisconnect, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import { getDatabase, ref, push, onValue, query, orderByChild, limitToLast, set, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCWnZhZ0jDnabSTa8L1jkPXfJE6yGhxeqw",
@@ -197,7 +192,6 @@
   const db = getDatabase(app);
   const leaderboardRef = ref(db, 'leaderboard');
 
-  // 👇 綁定永久裝置 ID，防止刷新重複計算在線人數 👇
   let userId = localStorage.getItem('global_device_id');
   if (!userId) {
       userId = 'user_' + Math.random().toString(36).substr(2, 9);
@@ -215,7 +209,26 @@
           set(userStatusRef, true);
       }
   });
-  // 👆 在線統計結束 👆
+
+  /* ================= 遊戲素材圖片載入器 ================= */
+  const SPRITES = {
+    player: { img: new Image(), loaded: false, src: './maze_player.png' },
+    exit:   { img: new Image(), loaded: false, src: './maze_exit.png' },
+    trap:   { img: new Image(), loaded: false, src: './maze_trap.png' },
+    floor:  { img: new Image(), loaded: false, src: './maze_floor.jpg' }
+  };
+
+  let floorPattern = null;
+  Object.entries(SPRITES).forEach(([key, item]) => {
+    item.img.onload = () => {
+      item.loaded = true;
+      if (key === 'floor') {
+        try { floorPattern = ctx.createPattern(item.img, 'repeat'); } catch (e) {}
+      }
+    };
+    item.img.onerror = () => { item.loaded = false; };
+    item.img.src = item.src;
+  });
 
   const TILE = 32;
   let VIEW_W = 960, VIEW_H = 640; 
@@ -299,9 +312,7 @@
       setTimeout(() => nameInput.focus(), 100);
   };
 
-  btnCancelName.onclick = () => {
-      nameModal.classList.remove('show');
-  };
+  btnCancelName.onclick = () => { nameModal.classList.remove('show'); };
 
   btnConfirmName.onclick = () => {
       let newName = nameInput.value.trim();
@@ -338,7 +349,6 @@
           localMaxLevel = lv;
           localStorage.setItem('mazeMaxLevel', localMaxLevel);
           updateBestUI();
-          
           push(leaderboardRef, {
               name: playerName,
               level: lv,
@@ -350,22 +360,16 @@
 
   function renderLeaderboard() {
       lbList.innerHTML = '<li style="justify-content:center;opacity:0.5">載入中...</li>';
-      
       const timeoutId = setTimeout(() => {
           lbList.innerHTML = '<li style="justify-content:center;color:red;font-size:12px;">連線逾時，請檢查網絡或規則</li>';
       }, 6000);
 
       const topScoresQuery = query(leaderboardRef, orderByChild('level'), limitToLast(5));
-      
       onValue(topScoresQuery, (snapshot) => {
           clearTimeout(timeoutId); 
-          
           lbList.innerHTML = '';
           const scores = [];
-          snapshot.forEach((childSnapshot) => {
-              scores.push(childSnapshot.val());
-          });
-
+          snapshot.forEach((childSnapshot) => { scores.push(childSnapshot.val()); });
           scores.sort((a, b) => b.level - a.level || b.time - a.time);
 
           if (scores.length === 0) {
@@ -386,7 +390,6 @@
           });
       }, (error) => {
           clearTimeout(timeoutId);
-          console.error("讀取排行榜失敗:", error);
           lbList.innerHTML = `<li style="justify-content:center;color:red;font-size:12px;">錯誤: ${error.code}</li>`;
       });
   }
@@ -560,7 +563,7 @@
 
     grid = g; cols = w; rows = h;
     const baseSpeed = 170;
-    player = { x:1.5*TILE, y:1.5*TILE, r: TILE*0.35, speed: baseSpeed * playerStats.speedMult };
+    player = { x:1.5*TILE, y:1.5*TILE, r: TILE*0.35, speed: baseSpeed * playerStats.speedMult, facing: 1 };
     
     let baseTime = cfg.time;
     currentCarry = (lv === 1) ? 0 : Math.min(carriedTime, 30); 
@@ -611,11 +614,11 @@
     }
 
     if(dx === 0 && dy === 0) return;
+    if (dx < -0.05) player.facing = -1;
+    else if (dx > 0.05) player.facing = 1;
     
     const len = Math.hypot(dx, dy);
-    if (len > 1) {
-        dx = dx / len; dy = dy / len;
-    }
+    if (len > 1) { dx = dx / len; dy = dy / len; }
 
     const s = player.speed * dt;
     const nx = player.x + dx*s;
@@ -683,6 +686,7 @@
     ovText.innerHTML = `你嘅無盡旅程喺第 <b>${level}</b> 層結束。`;
     upgradeUI.style.display = 'none';
     lbContainer.style.display = 'block'; 
+    renderLeaderboard();
     ovBtn.style.display = 'block';
     btnQuit.style.display = 'block'; 
     saveScore(level, timeLeft);
@@ -749,21 +753,34 @@
   function drawTile(v, px, py, t){
     if(v === 4 || v === 7){ 
       const glow = 0.5 + 0.5*Math.sin(t*4);
-      ctx.save();
-      ctx.shadowColor = '#39d353';
-      ctx.shadowBlur = 20 + glow*20;
-      ctx.fillStyle = '#39d353';
-      ctx.fillRect(px+2, py+2, TILE-4, TILE-4);
-      ctx.restore();
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.6 + glow*0.4) + ')';
-      ctx.fillRect(px+10, py+10, TILE-20, TILE-20);
+      if (SPRITES.exit.loaded) {
+        ctx.save();
+        ctx.shadowColor = '#39d353';
+        ctx.shadowBlur = 12 + glow * 10;
+        const pad = 2;
+        ctx.drawImage(SPRITES.exit.img, px - pad, py - pad, TILE + pad * 2, TILE + pad * 2);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.shadowColor = '#39d353';
+        ctx.shadowBlur = 20 + glow*20;
+        ctx.fillStyle = '#39d353';
+        ctx.fillRect(px+2, py+2, TILE-4, TILE-4);
+        ctx.restore();
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.6 + glow*0.4) + ')';
+        ctx.fillRect(px+10, py+10, TILE-20, TILE-20);
+      }
     }
     else if(v === 5){
-      ctx.fillStyle = '#2a0e12'; ctx.fillRect(px, py, TILE, TILE);
-      ctx.fillStyle = '#ff4b4b';
-      for(let i=0;i<3;i++){
-        const bx = px+5+i*8;
-        ctx.beginPath(); ctx.moveTo(bx, py+TILE-5); ctx.lineTo(bx+4, py+6); ctx.lineTo(bx+8, py+TILE-5); ctx.fill();
+      if (SPRITES.trap.loaded) {
+        ctx.drawImage(SPRITES.trap.img, px, py, TILE, TILE);
+      } else {
+        ctx.fillStyle = '#2a0e12'; ctx.fillRect(px, py, TILE, TILE);
+        ctx.fillStyle = '#ff4b4b';
+        for(let i=0;i<3;i++){
+          const bx = px+5+i*8;
+          ctx.beginPath(); ctx.moveTo(bx, py+TILE-5); ctx.lineTo(bx+4, py+6); ctx.lineTo(bx+8, py+TILE-5); ctx.fill();
+        }
       }
     }
   }
@@ -805,10 +822,14 @@
         const v = grid[y][x];
         if(v === 1){
           ctx.fillStyle = '#1c2536'; ctx.fillRect(px, py, TILE, TILE);
-          ctx.fillStyle = '#26314a'; ctx.fillRect(px, py, TILE, 3);
-          ctx.fillStyle = '#141b28'; ctx.fillRect(px, py+TILE-2, TILE, 2);
+          ctx.fillStyle = '#38bdf8'; ctx.globalAlpha = 0.25; ctx.fillRect(px, py, TILE, 2); ctx.globalAlpha = 1;
+          ctx.fillStyle = '#141b28'; ctx.fillRect(px, py+TILE-3, TILE, 3);
         } else {
-          ctx.fillStyle = ((x+y) & 1) ? '#101620' : '#0e131b'; ctx.fillRect(px, py, TILE, TILE);
+          if (SPRITES.floor.loaded) {
+            ctx.drawImage(SPRITES.floor.img, (x % 4) * 64, (y % 4) * 64, 64, 64, px, py, TILE, TILE);
+          } else {
+            ctx.fillStyle = ((x+y) & 1) ? '#101620' : '#0e131b'; ctx.fillRect(px, py, TILE, TILE);
+          }
         }
       }
     }
@@ -827,13 +848,23 @@
     if(!blink){
       if (currentShield > 0) {
           ctx.beginPath(); ctx.arc(ppx, ppy, player.r + 6 + Math.sin(t*10)*2, 0, Math.PI*2);
-          ctx.strokeStyle = 'rgba(79, 209, 255, 0.8)'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.strokeStyle = 'rgba(79, 209, 255, 0.85)'; ctx.lineWidth = 2; ctx.stroke();
       }
-      ctx.save();
-      ctx.shadowColor = '#4fd1ff'; ctx.shadowBlur = 20;
-      ctx.fillStyle = '#4fd1ff'; ctx.beginPath(); ctx.arc(ppx, ppy, player.r, 0, Math.PI*2); ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = '#eaf9ff'; ctx.beginPath(); ctx.arc(ppx, ppy, player.r*0.45, 0, Math.PI*2); ctx.fill();
+      if (SPRITES.player.loaded) {
+        const bob = Math.sin(t * 10) * 1.5;
+        const size = TILE * 1.15;
+        ctx.save();
+        ctx.translate(ppx, ppy + bob);
+        ctx.scale(player.facing, 1);
+        ctx.drawImage(SPRITES.player.img, -size / 2, -size / 2, size, size);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.shadowColor = '#4fd1ff'; ctx.shadowBlur = 20;
+        ctx.fillStyle = '#4fd1ff'; ctx.beginPath(); ctx.arc(ppx, ppy, player.r, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#eaf9ff'; ctx.beginPath(); ctx.arc(ppx, ppy, player.r*0.45, 0, Math.PI*2); ctx.fill();
+      }
     }
 
     for(const p of particles){
@@ -960,7 +991,6 @@
   canvas.addEventListener('touchcancel', handleTouchEnd, {passive: false});
 
   buildLevel(1);
-  renderLeaderboard();
   requestAnimationFrame(loop);
 </script>
 </body>
